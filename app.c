@@ -162,6 +162,12 @@ static struct {
     char info[36];
     int count, file, connected, loading, capSlot, showpct;
 
+    uint16_t link25;
+    uint8_t perf25,scale25,last25;
+    int8_t oct25;
+    volatile uint8_t gen25,vel25;
+    uint8_t hits25,shift25,accent25;
+    volatile uint16_t mask25,strong25;
     uint8_t peaks[208];
 } tk;
 static void cpy_t(char *d, const char *s, int size) {

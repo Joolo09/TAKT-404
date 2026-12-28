@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-enum { KEYSRC = 32, SEQSRC = 33, ARPSRC = 34, HOLDSRC = 35, DJSRC = 36, CHOPSRC=37, ROLLSRC=38, PADSRC = 40 };
+enum { KEYSRC = 32, SEQSRC = 33, ARPSRC = 34, HOLDSRC = 35, DJSRC = 36, CHOPSRC=37, ROLLSRC=38, PERFSRC=39, PADSRC = 40 };
 typedef struct {
     int on, note, source, mode, stage, lo, hi, lane, pad, held;
     float last,level;
@@ -262,7 +262,7 @@ static void fire_t(int source, int note, int vel, int id) {
     v->source = source;
     v->note = note;
     v->lane = l;
-    v->mode = source == SEQSRC && mode < SHOT ? SHOT : mode;
+    v->mode = (source == SEQSRC || source==PERFSRC) && mode < SHOT ? SHOT : mode;
     v->fraction = 0;
     v->pos = (float)(v->mode == BACK ? hi - 1 : lo);
     v->step = c->hz / 44100.0f * fm_exp2f(pitch / 12.0f);
@@ -550,7 +550,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
     unsigned started=0;
     while (qr != qw) {
         unsigned x = qr & 63;
-        if (queue_t[x].src>=PADSRC && queue_t[x].vel) {
+        if (queue_t[x].src>=PERFSRC && queue_t[x].vel) {
             unsigned bit=BIT_T(queue_t[x].lane);
             if (started&bit) break;
             started|=bit;

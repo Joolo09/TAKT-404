@@ -54,6 +54,7 @@ static void port_t(void) {
 #include "fx_controls.inc"
 #include "chop.inc"
 static void toggle_step(int j);
+#include "play25.inc"
 #include "seq_controls.inc"
 static void adjust_t(int knob, int d, int fine) {
     int i = fields[tk.page][knob], gl = tk.page >= ARPSET;
@@ -158,6 +159,27 @@ static void turn_t(int role, int d) {
     }
     if (tk.dj) {
         deck_turn(role, d);
+        return;
+    }
+    if (tk.gen25) { gen_turn25(role,d);return; }
+    if (tk.perf25 && (role==EN_PRESET || role==EN_ALGO)) {
+        if (tk.perf25==LINK25) {app_say("White keys to link","");return;}
+        if (role==EN_ALGO) {
+            if (tk.perf25==SCALE25) tk.scale25=(tk.scale25+6+d%6)%6;
+            else app_say("LFO for Scale","");
+        } else {
+            int id=(ID_T+16+d%16)%16;
+            if (!ramclip[id].len || song.mode[id]==SLICE) {
+                int step=d<0?-1:1;
+                for (int j=0;j<16 && (!ramclip[id].len || song.mode[id]==SLICE);j++)
+                    id=(id+16+step)%16;
+            }
+            song.pick[LANE(id)]=id/4;
+            G(USER)=song.slot=LANE(id);
+            tk.dirty=1;
+        }
+        tk.last25=0;
+        range25();
         return;
     }
     if (tk.page==STEPS && seq_turn(role,d)) return;
@@ -282,6 +304,8 @@ static void button_t(int b) {
         project_button(b);
         return;
     }
+    if (tk.gen25) {gen_button25(b);return;}
+    if (tk.perf25 && button25(b)) return;
     if (tk.dj) {
         deck_button(b);
         return;
@@ -310,6 +334,8 @@ static void button_t(int b) {
     if (tk.page==FXPAGE && button11(b))
         return;
     if (tk.groupPad) {
+        if (b==B_FX) {enter25(LINK25);return;}
+        if (b==B_ENV || b==B_LFO) {enter25(b==B_ENV?LEVELS25:SCALE25);return;}
         if (b == B_HOME || b == B_OCTDN) {
             tk.groupPad = 0;
             return;
@@ -775,6 +801,7 @@ static void key13(int k,int velocity) {
         tk.clearPad = tk.replace = 0;
         int note = 53 + k + 12 * G(OCT);
         int vel = G(VEL) == 1 ? 100 : G(VEL) == 2 ? 127 : velocity;
+        if (tk.perf25) {perform25(k,vel);return;}
         if (tk.page==TRIM && IS_PADS && CURRENT_MODE!=SLICE) {
             int id=ID_T;
             if (live_key_t(k,vel)) {
@@ -882,7 +909,7 @@ static void poll_t(void) {
                 int project=pr.open && (b==B_SAVE || b==B_SEL || b==B_EDIT || b==B_PLAY || b==B_SEQ);
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
                     (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
-                if ((project || file) && !tk.loading) {
+                if ((project || file || (tk.gen25 && b==B_EDIT)) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
                         br.pendingDir=pr.confirm=tk.replace=0;
@@ -1063,6 +1090,10 @@ static int consistent_t(void) {
         tk.playingBar < 0 || tk.playingBar >= bank12.len[sq.current] || tk.file < 0 || tk.count > ROWS_T ||
         (tk.count ? tk.file >= tk.count : tk.file != 0) || voices_on > NUMV)
         return 0;
+    if ((tk.perf25 && (!IS_PADS || tk.page!=MAIN || !ramclip[ID_T].len ||
+         CURRENT_MODE==SLICE || tk.scale25>=6 || pitch25(0)<1 || pitch25(15)>127)) ||
+        (tk.gen25 && (tk.page!=STEPS || !sq.setup || tk.rec || tk.hits25>G(LENGTH) ||
+         tk.shift25>=G(LENGTH) || tk.playingBar>=song.bars))) return 0;
     if ((tk.padRec && (!tk.play || !tk.rec || tk.page != MAIN)) ||
         (region.active && (!tk.connected || tk.page != FILES || region.length < 256 ||
                            region.first > region.total || region.length > region.total - region.first)) ||
@@ -1204,6 +1235,14 @@ int app_expect(const char *s, int *got) {
     CHECK("pad", ID_T);
     CHECK("targetpad", TARGET_T);
     CHECK("padmask", pad_mask);
+    CHECK("perf25",tk.perf25);
+    CHECK("link25",tk.link25);
+    CHECK("gen25",tk.gen25);
+    CHECK("mask25",tk.mask25);
+    CHECK("last25",tk.last25);
+    CHECK("scale25",tk.scale25);
+    CHECK("oct25",tk.oct25);
+    CHECK("notes25",step_lights15(EDITBAR,ID_T));
     CHECK("padrec", tk.padRec);
     CHECK("bounce", tk.bouncing);
     CHECK("layout", G(HUE));

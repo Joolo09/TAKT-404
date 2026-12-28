@@ -16,7 +16,8 @@ static void transport12(int run,int chain,int count) {
     sq.queued=-1;
     sq.pre=run?count*16:0;
     sq.erasing=sq.undoPass=sq.skip=sq.clickLeft=0;
-    tk.playingBar=tk.step=0;
+    tk.step=0;
+    tk.playingBar=(run && tk.gen25)?tk.bar:0;
     tk.play=run;
     if (!run) tk.padRec=tk.rec=tk.motionRec=0;
     reset_seq=1;
@@ -26,6 +27,7 @@ static int next12(void) {
     if (sq.pre) { --sq.pre; return 1; }
     if (++tk.step<G(LENGTH)) return 1;
     tk.step=0;
+    if (tk.gen25) return 1;
     if (++tk.playingBar<bank12.len[sq.current]) return 1;
     tk.playingBar=0;
     if (sq.queued>=0) {
@@ -47,9 +49,14 @@ static int next12(void) {
     }
     return 1;
 }
+static int velocity25(int j) {
+    return clamp(tk.vel25+((tk.strong25&BIT_T(j))?24:0),3,127);
+}
 static void play12(int at,int tick) {
     int b=at/16,j=at%16;
     if (!tick) {
+        if (tk.gen25 && (tk.mask25&BIT_T(j)) && !(song.mute&BIT_T(song.slot)))
+            fire_t(SEQSRC,P(ROOT),velocity25(j),ID_T);
         if (sq.erasing && sq.erase && sq.view==LIVE12 && !sq.chain) {
             for (int id=0;id<16;id++)
                 if (sq.erasing&BIT_T(id)) put12(at,id,0,0,0,1);

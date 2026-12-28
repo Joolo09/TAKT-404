@@ -1,0 +1,65 @@
+wait 920
+master 3760
+usbdrive build/host/kit24.img
+tap SEL
+tap SEL
+wait 750
+tap FX
+tap FX
+wait 1800
+expect pad 0
+tap OCT-
+tap FX
+expect perf25 3
+tapkey w3
+expect link25 9
+tapkey w4
+tapkey w5
+tapkey w6
+expect link25 57
+tapkey w5
+expect link25 25
+shot link25.png
+stallpanel 160
+press REC
+wait 12
+release REC
+key w0 down
+wait 20
+key w0 up
+wait 200
+expect padrec 1
+expect attacks13 3
+expect step0 60
+expect layers 1
+tapkey w3
+expect link25 25
+tap REC
+tap PLAY
+tap HOME
+turn PRESET 3
+expect notes25 1
+turn PRESET 1
+expect notes25 1
+tap SEQ
+tapkey b5
+expect notes25 0
+expect layers 0
+turn PRESET -1
+expect notes25 0
+tapkey b5
+expect notes25 1
+expect layers 1
+expect consistent 1
+tap HOME
+turn PRESET -1
+expect pad 2
+tapkey b4
+turn PRESET 4
+tapkey b4
+tap OCT-
+tap FX
+expect link25 64
+tapkey w2
+expect link25 64
+expect consistent 1

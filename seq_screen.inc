@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 static void title12(void) {
-    const char *name=sq.setup?"SEQ SET":sq.view==LIVE12?sq.pre?"COUNT IN":sq.erase?"ERASE":tk.rec?"OVERDUB":"REHEARSE":
+    const char *name=tk.gen25?"EUCLID":sq.setup?"SEQ SET":sq.view==LIVE12?sq.pre?"COUNT IN":sq.erase?"ERASE":tk.rec?"OVERDUB":"REHEARSE":
         sq.view==PAT12?"PATTERNS":sq.view==CHAIN12?"CHAIN":sq.view==DETAIL12?"STEP EDIT":tk.rec?"KEY REC":"TR-REC";
     int p=tk.play?sq.current:bank12.selected;
     int x=(240-text_w(&FONT_B,name)-44)/2;
@@ -13,6 +13,7 @@ static void title12(void) {
 }
 static void screen12(void) {
     char label[32],*d;
+    if (tk.gen25) {gen_screen25();return;}
     if (sq.setup) {
         static const char *const labels[]={"Follow bar","Auto next","Step sound","Wrap bars"};
         for (int i=0;i<4;i++) {
@@ -21,7 +22,7 @@ static void screen12(void) {
             TXT(45,y,B,labels[i],hot?INK:PAPER);
             mid_t(177,y,&FONT_B,enabled17(i)?"ON":"OFF",hot?INK:FAINT);
         }
-        mid_t(120,149,&FONT_XS,"SELECT   /   EDIT   /   GLO",FAINT);
+        mid_t(120,149,&FONT_XS,"LFO Euclid   GLO Exit",FAINT);
         return;
     }
     if (sq.view==PAT12) {

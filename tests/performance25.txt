@@ -1,0 +1,77 @@
+wait 920
+master 2450
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 500
+tap OCT-
+shot menu25.png
+tap ENV
+expect perf25 1
+tapkey w7
+wait 1100
+shot levels25.png
+stallpanel 160
+press REC
+wait 12
+release REC
+key w15 down
+wait 20
+key w15 up
+wait 200
+expect padrec 1
+expect step0 60
+expect vel12 127
+tap REC
+tap PLAY
+tap LFO
+expect perf25 2
+turn ALGO 2
+expect scale25 2
+tap OCT-
+expect oct25 -1
+tap OCT+
+tapkey w3
+shot scale25.png
+wait 1000
+stallpanel 160
+press REC
+wait 12
+release REC
+key w3 down
+wait 20
+key w3 up
+wait 200
+expect padrec 1
+expect step0 67
+tap REC
+tap PLAY
+turn SELECT 4
+expect bpm 124
+turn PRESET 1
+expect pad 0
+tap HOME
+expect perf25 0
+expect consistent 1
+tap SAVE
+turn SELECT 25
+wait 500
+expect project 26
+tap SAVE
+wait 1800
+expect presult 2
+tap SEQ
+tapkey w0
+expect step0 0
+tap HOME
+tap SAVE
+wait 500
+tap SEL
+expect pconfirm 2
+tap SEL
+wait 1800
+expect presult 3
+expect step0 67
+expect consistent 1

@@ -125,6 +125,7 @@ static void seconds_t(char *s, unsigned frames) {
     *end = 0;
 }
 static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7", "8"};
+#include "screen25.inc"
 #include "seq_screen.inc"
 static void dials_t(void) {
     if (pr.open) {
@@ -231,7 +232,13 @@ static void dials_t(void) {
             static const char *const repeats[]={"All","Hold","Once"};
             int at=16*EDITBAR+tk.cursor,max=127;
             value=s;
-            if (sq.setup) {
+            if (tk.gen25) {
+                if (k==0) { name="Hits"; v=tk.hits25; max=G(LENGTH); }
+                if (k==1) { name="Rotate"; v=tk.shift25; max=G(LENGTH); }
+                if (k==2) { name="Accent"; v=tk.accent25; max=8; if (!v) value="Off"; }
+                if (k==3) { name="Vel"; v=tk.vel25; }
+                pct=v*100/max;
+            } else if (sq.setup) {
                 static const char *const trims[]={"0 dB","+3 dB","+6 dB","+9 dB"};
                 if (k<2) { name=k?"Cue":"Pads"; v=boost17(k); value=trims[v]; max=3; }
                 if (k==2) { name="Steps"; v=G(LENGTH); max=16; }
@@ -346,7 +353,8 @@ static void title_t(void) {
     if (chop.parts) name=chop.edit?"MARKERS":chop.parts==1?"COPY":"CHOP";
     else if (tk.page==TRIM && locked15(ID_T)) name="TRIM  LOCK";
     if (tk.page == MAIN && IS_PADS)
-        name = tk.groupPad ? "MUTE GROUPS" : "PAD BANK";
+        name = tk.perf25==LINK25?"PAD LINK":tk.perf25==LEVELS25?"16 LEVELS":tk.perf25?"SCALE":
+               tk.groupPad ? "MUTE GROUPS" : "PAD BANK";
     if (tk.page == FILES && G(PORT) && tk.connected)
         name = br.folders ? "FOLDERS" : "ALL WAV";
     if (region.active)
@@ -363,6 +371,7 @@ static void title_t(void) {
     mid_t(x + 11, 35, &FONT_B, padname[id], INK);
 }
 static void pad_screen(void) {
+    if (tk.perf25 && tk.perf25!=LINK25) {play_screen25();return;}
     int id = tk.groupPad ? tk.groupPad - 1 : tk.bouncing ? bounce_id : ID_T;
     const Clip *c = ramclip + id;
     int group = song.group[id];
@@ -370,6 +379,7 @@ static void pad_screen(void) {
         int x = 24 + (i & 3) * 22, y = 62 + (i / 4) * 21;
         if (y+cv_oy>=24 || y+cv_oy+18<=0) continue;
         int on = (pad_mask | tk.padHeld) & BIT_T(i), loaded = ramclip[i].len > 0;
+        if (tk.perf25==LINK25) on=!!(tk.link25&BIT_T(i));
         if (tk.groupPad) {
             on = group && song.group[i] == group;
             loaded = song.group[i] != 0;
@@ -392,11 +402,22 @@ static void pad_screen(void) {
         else if (loaded && i != id)
             cv_rect(x + 8, y + 15, 4, 2, on ? INK : PAPER);
     }
+    if (tk.perf25==LINK25) {
+        mid_t(166,62,&FONT_XS,tk.padRec?"REC PAD":"PLAY PAD",FAINT);
+        mid_t(166,80,&FONT_L,padname[id],PAPER);
+        char line[]="1 / 4";
+        line[0]='0'+linked25();
+        mid_t(166,117,&FONT_B,line,FAINT);
+        mid_t(120,146,&FONT_XS,tk.padRec?"REC to finish":"White keys to link",PAPER);
+        mid_t(120,157,&FONT_T,"HOME to pads",FAINT);
+        return;
+    }
     if (tk.groupPad) {
         mid_t(166, 62, &FONT_XS, "GROUP", FAINT);
         mid_t(166, 80, &FONT_L, group_text[group], PAPER);
         mid_t(166, 117, &FONT_XS, "SELECT", FAINT);
-        mid_t(120, 151, &FONT_XS, "OCT-   /   Exit", PAPER);
+        mid_t(120,143,&FONT_XS,"ENV Levels   LFO Scale",PAPER);
+        mid_t(120,157,&FONT_T,"FX Link    OCT- Exit",FAINT);
         return;
     }
     paint4(numerals_404 + 912 * ((id + 1) / 10), 129, 59, 38, 48);
@@ -661,7 +682,7 @@ static void middle_t(int head) {
             mid_t(120,54,&FONT_XS,locked15(ID_T)?"OCT- Unlock    + Chop":"OCT- Lock    + Chop",PAPER);
         } else {
             mid_t(120,54,&FONT_XS,modes[CURRENT_MODE],FAINT);
-            mid_t(120,161,&FONT_T,"PRESET Pad   HOME Pads",FAINT);
+            mid_t(120,156,&FONT_T,"PRESET Pad   HOME Pads",FAINT);
         }
     } else if (pg == ADSR || pg == MOD || pg == FXPAGE) {
         graph_t();

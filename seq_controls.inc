@@ -201,6 +201,16 @@ static int seq_turn(int role,int d) {
     return 0;
 }
 static int seq_button(int b,int confirmed) {
+    if (sq.setup && b==B_LFO) {
+        if (tk.play || tk.rec || tk.arp || tk.keys) {app_say("Stop first","");return 1;}
+        view12(TR12);
+        sq.setup=tk.gen25=1;
+        tk.hits25=clamp(4,1,G(LENGTH));
+        tk.shift25=tk.accent25=0;
+        tk.vel25=95;
+        rhythm25();
+        return 1;
+    }
     if (b==B_GLO || (sq.setup && (b==B_SEQ || b==B_SEL))) {
         sq.setup=!sq.setup;
         sq.erasing=sq.erase=0;
@@ -259,6 +269,16 @@ static void duplicate12(void) {
     app_say("Bar copied","");
 }
 static int seq_key(int k) {
+    if (tk.gen25) {
+        tk.pads|=BIT_T(k);
+        for (int j=0;j<G(LENGTH);j++) if (k==whites[j]) {
+            tk.hits25=j+1;
+            tk.focus=tk.notice=0;
+            rhythm25();
+            tk.redraw=1;
+        }
+        return 1;
+    }
     if (sq.setup) {
         tk.pads|=BIT_T(k);
         for (int j=0;j<PADS;j++) if (k==whites[j] && G(LOCAL) && ramclip[j].len)
