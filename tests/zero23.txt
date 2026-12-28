@@ -1,0 +1,20 @@
+wait 920
+master 4096
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 500
+tapkey b1
+tapkey w0
+wait 220
+expect voices 1
+master 0
+wait 1300
+expect voices 1
+master 4096
+wait 200
+tapkey w0
+wait 250
+expect voices 0

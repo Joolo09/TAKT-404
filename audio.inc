@@ -740,6 +740,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master) {
         base += frames;
     }
 
+    // A gain ramp towards zero otherwise stalls in subnormal floats.
+    // Once per 128 frames is early enough even for the 0.012 cue ramp.
+    if (cue_level < 1.e-25f) cue_level=0;
+    for (int l=0;l<LANES;l++)
+        if (gain_t[l] < 1.e-25f) gain_t[l]=0;
     unsigned mask = 0, active_pads = 0, latched = 0;
     int active = 0, head = -1;
     unsigned latest = 0;
