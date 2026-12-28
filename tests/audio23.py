@@ -65,4 +65,25 @@ print('Tone/level sweep max sample delta',max(abs(np.diff(x))))
 for dest in range(4):
  x=render(f'lfo{dest}',base+f'tapkey b1\ntap LFO\nspin K3 45\nturn K4 {dest}\nWAV\nmidi TRS 90 3c 60\nwait 1700\nmidi TRS 80 3c 00\nwait 400\nwavstop\nexpect voices 0\n')
  assert rms(x)>.01 and not x[-4000:].any()
-print('PASS: 12 WAV byte comparisons, no full scale samples')
+
+ with wave.open(str(out/f'lfo{dest}.wav')) as w:
+  lr=np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,2)/32768.
+ e=np.mean(lr[4410:70410].reshape(300,220,2)**2,axis=1)**.5
+ if dest==0:
+  dt=np.diff(np.where(np.diff(np.signbit(x[4410:66150])))[0])
+  print('Pitch LFO half-period samples',np.percentile(dt,[5,95]))
+  assert np.percentile(dt,5)<48 and np.percentile(dt,95)>52
+ else:
+  z=abs(np.fft.rfft(e[:,0]-np.mean(e[:,0]),4096))
+  freq=(25+np.argmax(z[25:100]))*fs/4096/220
+  print('LFO dest',dest,'Hz',freq,'L/R RMS delta',np.ptp(e[:,0]))
+  assert abs(freq-2.2)<.1 and np.ptp(e[:,0])>.035
+  if dest==3:assert max(abs(e[:,0]-e[:,1]))>.18
+x=render('adsr',start+'master 2480\ntap SEL\nwait 500\ntapkey b0\nWAV\nmidi TRS 90 3c 60\nwait 520\nmidi TRS 80 3c 00\nwait 400\nwavstop\nexpect voices 0\n')
+en=np.array([rms(x[i:i+100]) for i in range(0,len(x)-100,100)])
+sus=np.mean(en[161:215])/np.max(en)
+peak=np.argmax(en)*100/fs
+end=np.flatnonzero(en>.0005)[-1]*100/fs
+print('Gate ADSR peak time',peak,'relative sustain',sus,'release end',end)
+assert .001<=peak<.015 and .80<sus<.84 and .67<end<.69
+print('PASS: 13 WAV byte comparisons, no full scale samples')
