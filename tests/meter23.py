@@ -27,6 +27,12 @@ with tempfile.TemporaryDirectory() as d:
         return 1;
     }
     if (!strcmp(cmd,"pressure14"))''')
+ if '--against' in sys.argv:
+  old=(Path(sys.argv[sys.argv.index('--against')+1])/'audio.inc').read_text()
+  ref=old[old.index('static void voice_block('):old.index('static int cue_sample(')].replace('voice_block(', 'ref23(')
+  extra=Path(__file__).with_name('diff23.inc').read_text()
+  change('audio.inc','static int cue_sample(',ref+extra+'\nstatic int cue_sample(')
+  change('controls.inc','    if (!strcmp(cmd,"time23"))', '    if (!strcmp(cmd,"compare23")) {compare23();return 1;}\n    if (!strcmp(cmd,"time23"))')
  if '--check' in sys.argv:
   change('audio.inc','void app_render(',r'''
 static void check23(float v, const char *name) {

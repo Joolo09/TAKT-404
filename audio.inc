@@ -346,6 +346,27 @@ static void voice_block(VoiceT *v, float *dst, unsigned count) {
     const int reverse=v->mode==BACK, loop=v->mode==LOOP;
     const float increment=reverse?-speed:speed;
     const float fade=loop?fm_minf((v->hi-v->lo)*.08f,speed*32.f):speed*46.f;
+    // Sustain in the interior of a clip: no gain, edge or envelope
+    // transitions in this block. Guard both ends, including the second
+    // interpolation sample. Two samples exceed the float ULP at CAP.
+    if (v->stage==2 && target==v->level &&
+        v->pos-v->lo>fade+2.f+(reverse ? speed*count : 0.f) &&
+        v->hi-v->pos>fade+2.f+(reverse ? 0.f : speed*count)) {
+        float pos=v->pos, correction=v->fraction;
+        for (unsigned i=0;i<count;i++) {
+            int k=(int)pos;
+            float a=data[k]+(pos-k)*(data[k+1]-data[k]);
+            dst[i]=a*v->amp*v->vel*v->level;
+            float diff=increment-correction;
+            float next=pos+diff;
+            correction=(next-pos)-diff;
+            pos=next;
+        }
+        v->last=dst[count-1];
+        v->pos=pos;
+        v->fraction=correction;
+        return;
+    }
     for (unsigned t = 0; t < count; t++) {
         if (!v->on) {
             dst[t] = 0;
