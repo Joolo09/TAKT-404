@@ -1,0 +1,23 @@
+wait 920
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 500
+expect loaded 42000
+tapkey b1
+expect mode 1
+midi TRS 90 3c 60
+wait 100
+expect voices 1
+tapkey w0
+wait 100
+expect voices 2
+midi TRS 80 3c 00
+wait 450
+expect voices 1
+tapkey w0
+wait 240
+expect voices 0
+expect consistent 1

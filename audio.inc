@@ -217,7 +217,8 @@ static void fire_t(int source, int note, int vel, int id) {
     VoiceT *v = 0;
     for (unsigned i = 0; i < limit_t; i++) {
         VoiceT *old = voices + i;
-        if (old->on && (source >= PADSRC || source==ROLLSRC) && old->pad == id && old->mode == LOOP) {
+        if (old->on && (source >= PADSRC || source==ROLLSRC) &&
+            old->source >= PADSRC && old->pad == id && old->mode == LOOP) {
             cut_t(old);
             if (mode == LOOP) return;
         }
