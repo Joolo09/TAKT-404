@@ -797,6 +797,10 @@ static void key13(int k,int velocity) {
             tk.redraw = 1;
             return;
         }
+        if (tk.page==STEPS && sq.view==PIANO26) {
+            key26(k,G(VEL)==1?100:G(VEL)==2?127:velocity);
+            return;
+        }
         if (tk.page==STEPS && (sq.setup || !tk.rec || sq.view==LIVE12) && seq_key(k)) return;
         tk.clearPad = tk.replace = 0;
         int note = 53 + k + 12 * G(OCT);
@@ -838,6 +842,7 @@ static void dispatch13(int k,int v) {
     key13(k,v);
     if (v) tk.keys|=bit;
     else tk.keys&=~bit;
+    if (!v && !tk.keys && tk.page==STEPS && sq.view==PIANO26 && sq.advance26) step26(1);
 #ifdef PLAT_HOST
     if (v) downs13++; else ups13++;
 #endif
@@ -909,7 +914,7 @@ static void poll_t(void) {
                 int project=pr.open && (b==B_SAVE || b==B_SEL || b==B_EDIT || b==B_PLAY || b==B_SEQ);
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
                     (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
-                if ((project || file || (tk.gen25 && b==B_EDIT)) && !tk.loading) {
+                if ((project || file || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
                         br.pendingDir=pr.confirm=tk.replace=0;
@@ -1082,7 +1087,7 @@ static int consistent_t(void) {
         for (int j=0;j<chop.parts;j++) if (chop.mark[j]+256>chop.mark[j+1]) return 0;
     }
     if (!mix_valid(&mix15) || !bank_ok(&bank12,&song) || sq.current<0 || sq.current>15 || !bank12.len[sq.current] ||
-        sq.view<0 || sq.view>DETAIL12 || sq.queued>15 || sq.queued< -1 || sq.pos>16 ||
+        sq.view<0 || sq.view>PIANO26 || sq.queued>15 || sq.queued< -1 || sq.pos>16 ||
         (sq.chain && (!bank12.used || sq.index>=bank12.used))) return 0;
     if (!rack_ok(&rack_t) || !valid_song() || tk.page < MAIN || tk.page > FILES || tk.target < 0 || tk.target >= PADS ||
         tk.focus < 0 || tk.focus > 3 || tk.cursor < 0 || tk.cursor >= G(LENGTH) ||
@@ -1090,6 +1095,8 @@ static int consistent_t(void) {
         tk.playingBar < 0 || tk.playingBar >= bank12.len[sq.current] || tk.file < 0 || tk.count > ROWS_T ||
         (tk.count ? tk.file >= tk.count : tk.file != 0) || voices_on > NUMV)
         return 0;
+    if (sq.view==PIANO26 && (tk.page!=STEPS || sq.setup || tk.rec || sq.pitch26<1 ||
+        sq.pitch26>127 || sq.len26>15 || sq.oct26< -3 || sq.oct26>3)) return 0;
     if ((tk.perf25 && (!IS_PADS || tk.page!=MAIN || !ramclip[ID_T].len ||
          CURRENT_MODE==SLICE || tk.scale25>=6 || pitch25(0)<1 || pitch25(15)>127)) ||
         (tk.gen25 && (tk.page!=STEPS || !sq.setup || tk.rec || tk.hits25>G(LENGTH) ||
@@ -1235,6 +1242,11 @@ int app_expect(const char *s, int *got) {
     CHECK("pad", ID_T);
     CHECK("targetpad", TARGET_T);
     CHECK("padmask", pad_mask);
+    CHECK("piano",sq.view==PIANO26);
+    CHECK("write26",sq.write26);
+    CHECK("pitch26",sq.pitch26);
+    CHECK("len26",length26(cell26(),ID_T));
+    CHECK("velocity26",velocity_at26(sq.pitch26));
     CHECK("perf25",tk.perf25);
     CHECK("link25",tk.link25);
     CHECK("gen25",tk.gen25);

@@ -60,6 +60,22 @@ static void update_lights13(uint32_t now) {
             if (rack_t.direct[i]==rack_t.id) keys|=BIT_T(black[i]);
             else dim|=BIT_T(black[i]);
 
+    } else if (tk.page==STEPS && sq.view==PIANO26) {
+        if (sq.write26) led|=BIT_T(B_REC);
+        led|=BIT_T(B_ENV);
+        int root=53+12*sq.oct26,at=cell26(),id=ID_T;
+        for (int k=0;k<NKEYS;k++) if ((root+k)%12==0) dim|=BIT_T(k);
+        if (main12(at,id)) {
+            int k=CELL(tk.cursor)-root;
+            if (k>=0 && k<NKEYS) mid|=BIT_T(k);
+        }
+        for (int j=0;j<EXTRAS;j++) {
+            Layer *e=bank12.layer+j;
+            int k=e->note-root;
+            if (member26(e,at,id) && k>=0 && k<NKEYS) mid|=BIT_T(k);
+        }
+        int k=sq.pitch26-root;
+        if (k>=0 && k<NKEYS) keys|=BIT_T(k);
     } else if (tk.gen25) {
         led|=BIT_T(B_LFO)|BIT_T(B_EDIT);
         unsigned old=step_lights15(EDITBAR,ID_T);

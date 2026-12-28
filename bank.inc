@@ -13,7 +13,7 @@ typedef struct {
     Layer layer[EXTRAS];
 } Bank;
 #define bank12 studio.bank
-enum { TR12, LIVE12, PAT12, CHAIN12, DETAIL12 };
+enum { TR12, LIVE12, PAT12, CHAIN12, DETAIL12, PIANO26 };
 static struct {
     int setup, row, view, focus, pos, copy, confirm, erase, vel;
     volatile int current, queued, chain, index, pre, full;
@@ -22,6 +22,8 @@ static struct {
     unsigned undoBar, undoPass, knobTime, redo;
     uint8_t notes[4][16], hits[4][16];
     Layer layers[EXTRAS];
+    uint8_t pitch26, len26, write26, advance26, help26;
+    int8_t oct26;
 } sq;
 static int bank_ok(const Bank *b,const Project *p) {
     if (b->tag!=BANK_TAG || b->selected>=16 || b->used>16 || b->repeat>2 ||

@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as work:
     exec(compile(src.read_text().split("\nwire()\n")[0], str(src), "exec"), ns)
     package = sys.argv[1]
     ident, image, digest = ns["I"].load_package(package, False)
-    assert ident == "FM-1_89500"
+    assert ident == "FM-1_89600"
     assert ns["I"].LOADER_MARK in image
     class FullRead(ns["FakeFM1"]):
         def next(self):

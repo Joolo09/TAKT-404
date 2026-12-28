@@ -126,6 +126,7 @@ static void seconds_t(char *s, unsigned frames) {
 }
 static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7", "8"};
 #include "screen25.inc"
+#include "roll_screen26.inc"
 #include "seq_screen.inc"
 static void dials_t(void) {
     if (pr.open) {
@@ -232,7 +233,17 @@ static void dials_t(void) {
             static const char *const repeats[]={"All","Hold","Once"};
             int at=16*EDITBAR+tk.cursor,max=127;
             value=s;
-            if (tk.gen25) {
+            if (sq.view==PIANO26) {
+                if (k==0) { name="Pitch";v=sq.pitch26; }
+                if (k==1) {
+                    name="Gate";v=note12(at,ID_T)?length26(at,ID_T):sq.len26;
+                    max=15;
+                    if (!v) value="Full";
+                }
+                if (k==2) { name="Vel";v=velocity_at26(sq.pitch26);if (!v) v=sq.vel; }
+                if (k==3) { name="Move";v=tk.cursor+1;max=G(LENGTH); }
+                pct=v*100/max;
+            } else if (tk.gen25) {
                 if (k==0) { name="Hits"; v=tk.hits25; max=G(LENGTH); }
                 if (k==1) { name="Rotate"; v=tk.shift25; max=G(LENGTH); }
                 if (k==2) { name="Accent"; v=tk.accent25; max=8; if (!v) value="Off"; }
@@ -262,7 +273,8 @@ static void dials_t(void) {
                 if (sq.view==DETAIL12 && k==1) { name="Shift"; v=tick12(at,ID_T); max=15; }
                 if (k || sq.view==DETAIL12) pct=v*100/max;
             }
-            num_t(s,v);
+            if (!k && sq.view==PIANO26) name26(s,v);
+            else num_t(s,v);
         }
         if (tk.page == FILES && k == 3) {
             name = "Pad";

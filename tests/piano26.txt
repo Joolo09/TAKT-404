@@ -1,0 +1,146 @@
+wait 920
+master 2590
+usbdrive build/host/piano.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 500
+expect loaded 42000
+tap SEQ
+tap GLO
+shot setup26.png
+tap ENV
+expect piano 1
+expect pitch26 60
+tap EDIT
+expect step0 60
+turn K2 2
+expect len26 2
+turn K3 -9
+expect velocity26 93
+wait 1150
+wav gate26.wav
+tap PLAY
+wait 600
+wavstop
+expect voices 0
+tap PLAY
+turn K1 2
+expect step0 62
+tap ENV
+expect step0 60
+tap ENV
+expect step0 62
+turn K4 4
+expect step0 0
+expect step4 62
+expect len26 2
+expect cursor 4
+tap ENV
+expect step4 0
+expect step0 62
+tap ENV
+expect step4 62
+turn SELECT -4
+expect len26 0
+tap REC
+expect write26 1
+key 7 down
+wait 20
+key 10 down
+wait 20
+key 14 down
+wait 50
+key 7 up
+key 10 up
+wait 90
+expect cursor 0
+key 14 up
+wait 100
+expect cursor 1
+expect step0 60
+expect layers 3
+tap REC
+turn SELECT -1
+turn K2 3
+expect len26 3
+expect layers 4
+spin K4 4
+wait 100
+expect cursor 0
+expect step4 62
+turn ALGO 3
+expect pitch26 63
+expect velocity26 >0
+spin K1 4
+wait 100
+expect pitch26 63
+tap EDIT
+expect velocity26 0
+expect len26 3
+expect layers 3
+tap ENV
+turn ALGO 3
+expect velocity26 >0
+turn K1 1
+expect pitch26 64
+turn K3 -7
+turn SELECT 7
+turn ALGO 3
+tap EDIT
+turn K2 2
+turn SELECT 3
+turn ALGO -2
+tap EDIT
+turn K2 4
+turn SELECT 4
+turn ALGO -2
+tap EDIT
+wait 1600
+shot roll26.png
+tap LFO
+shot help26.png
+tap LFO
+tap PLAY
+wait 600
+shot play26.png
+tap PLAY
+tap SAVE
+turn SELECT 26
+wait 500
+expect project 27
+tap SAVE
+wait 1800
+expect presult 2
+tap HOME
+tap SEQ
+tapkey w0
+expect step0 0
+tap HOME
+tap SAVE
+wait 500
+tap SEL
+expect pconfirm 2
+tap SEL
+wait 1800
+expect presult 3
+expect step0 60
+expect step4 62
+tap SEQ
+tap GLO
+tap ENV
+expect len26 3
+turn ALGO 4
+expect velocity26 >0
+turn SELECT 4
+expect len26 2
+expect velocity26 93
+tap HOME
+tapkey b4
+expect bars 2
+expect bar 1
+expect len26 2
+turn SELECT -4
+expect len26 3
+expect consistent 1

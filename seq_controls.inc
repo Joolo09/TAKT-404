@@ -13,6 +13,7 @@ static void view12(int view) {
         select12(sq.current);
     tk.redraw=1;
 }
+#include "piano26.inc"
 static void playLive12(void) {
     if (sq.chain || sq.queued>=0) { app_say("Stop chain first",""); return; }
     if (sq.view!=LIVE12) view12(LIVE12);
@@ -100,6 +101,16 @@ static void edit12(int knob,int d) {
         Layer *e=bank12.layer+i;
         if (e->note && e->at==at && (e->padTick&15)==id) hits++;
     }
+    if (hits>1) {
+        for (int i=0;i<EXTRAS;i++) {
+            Layer *e=bank12.layer+i;
+            if (member26(e,at,id) && e->note!=oldN) {
+                plat_unlock(irq);
+                app_say("Chord  GLO ENV","");
+                return;
+            }
+        }
+    }
     if (hits<2) put12(at,id,n?n:P(ROOT),vel,tick,pass);
     else if (knob!=1) {
         // Velocity and pitch change the whole roll without moving its hits.
@@ -159,6 +170,7 @@ static void manual_bar17(int bar) {
     tk.bar=bar;
 }
 static int seq_turn(int role,int d) {
+    if (sq.view==PIANO26) {turn26(role,d);return 1;}
     int k=role-EN_K1;
     sq.confirm=0;
     if (k>=0 && k<4) tk.focus=k;
@@ -201,6 +213,18 @@ static int seq_turn(int role,int d) {
     return 0;
 }
 static int seq_button(int b,int confirmed) {
+    if (sq.view==PIANO26) return button26(b);
+    if (sq.setup && b==B_ENV) {
+        if (tk.rec || tk.arp || tk.keys || sq.pre || sq.chain || sq.queued>=0 || sq.current!=bank12.selected) {
+            app_say("Stop / release keys","");return 1;
+        }
+        view12(PIANO26);
+        sq.oct26=G(OCT);
+        sq.pitch26=P(ROOT);
+        sq.len26=sq.write26=sq.advance26=sq.help26=0;
+        focus26();
+        return 1;
+    }
     if (sq.setup && b==B_LFO) {
         if (tk.play || tk.rec || tk.arp || tk.keys) {app_say("Stop first","");return 1;}
         view12(TR12);

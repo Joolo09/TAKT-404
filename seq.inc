@@ -45,6 +45,24 @@ static int tick12(int at,int id) {
     int i=extra12(at,id);
     return i<0?0:bank12.layer[i].padTick>>4;
 }
+// Spare layer with zero pitch AND velocity: high nibble is a 1..15 step
+// gate for the pad at this cell. Normal notes always have nonzero pitch.
+// An all-zero layer is free. Older readers ignore metadata as a silent event.
+static int gate26(const Layer *e) {
+    return !e->note && !e->velocity && (e->padTick>>4);
+}
+static int used26(const Layer *e) { return e->note || gate26(e); }
+static int gate_index26(int at,int id) {
+    for (int i=0;i<EXTRAS;i++) {
+        const Layer *e=bank12.layer+i;
+        if (e->at==at && (e->padTick&15)==id && gate26(e)) return i;
+    }
+    return -1;
+}
+static int length26(int at,int id) {
+    int i=gate_index26(at,id);
+    return i<0?0:bank12.layer[i].padTick>>4;
+}
 static void snapshot12(int b) {
     sq.redo=0;
     sq.undoBar=b;
@@ -83,7 +101,7 @@ static int put12(int at,int id,int note,int vel,int tick,int take) {
     if (!note && !isMain && i<0) return 0;
     int side=note && (tick || (*n && !isMain));
     if (side && i<0) {
-        for (i=0;i<EXTRAS && bank12.layer[i].note;i++) {}
+        for (i=0;i<EXTRAS && used26(bank12.layer+i);i++) {}
         if (i==EXTRAS) { sq.full=1; return 0; }
     }
     if (!take || sq.undoPass!=(unsigned)take || sq.undoBar!=(unsigned)b) snapshot12(b);
@@ -94,18 +112,18 @@ static int put12(int at,int id,int note,int vel,int tick,int take) {
     if (isMain && (!note || tick)) {
         for (int k=0;k<EXTRAS;k++) {
             Layer *e=bank12.layer+k;
-            if (e->note && e->at==at && e->padTick<16 && LANE(e->padTick)==l) {
+            if (e->note && e->at==at && e->padTick<16 && e->padTick!=id && LANE(e->padTick)==l) {
                 *h=(e->padTick/4<<6)|clamp(e->velocity/2,1,63);
                 *n=e->note;
-                e->note=0;
+                *e=(Layer){0};
                 break;
             }
         }
     }
     // A TR cell can hold a burst. Erase or replace the entire group.
-    if (i>=0) for (int k=0;k<EXTRAS;k++) {
+    if (i>=0 || !note) for (int k=0;k<EXTRAS;k++) {
         Layer *e=bank12.layer+k;
-        if (e->at==at && (e->padTick&15)==id) e->note=0;
+        if (e->at==at && (e->padTick&15)==id && (e->note || !note)) *e=(Layer){0};
     }
     if (side) bank12.layer[i]=(Layer){at,id+16*tick,note,vel};
     else if (note) {
@@ -126,12 +144,12 @@ static void blank12(int b) {
     __builtin_memset(song.grid[b],0,64);
     __builtin_memset(song.hit[b],0,64);
     for (int i=0;i<EXTRAS;i++)
-        if (bank12.layer[i].at/16==b) bank12.layer[i].note=0;
+        if (bank12.layer[i].at/16==b) bank12.layer[i]=(Layer){0};
 }
 static int layercount12(int b) {
     int n=0;
     for (int i=0;i<EXTRAS;i++)
-        if (bank12.layer[i].note && (b<0 || bank12.layer[i].at/16==b)) n++;
+        if (used26(bank12.layer+i) && (b<0 || bank12.layer[i].at/16==b)) n++;
     return n;
 }
 static void clone12(int src,int dst) {
@@ -139,10 +157,10 @@ static void clone12(int src,int dst) {
     __builtin_memcpy(song.hit[dst],song.hit[src],64);
     for (int i=0;i<EXTRAS;i++) {
         Layer e=bank12.layer[i];
-        if (!e.note || e.at/16!=src) continue;
+        if (!used26(&e) || e.at/16!=src) continue;
         e.at=dst*16+e.at%16;
         for (int j=0;j<EXTRAS;j++)
-            if (!bank12.layer[j].note) { bank12.layer[j]=e; break; }
+            if (!used26(bank12.layer+j)) { bank12.layer[j]=e; break; }
     }
 }
 static void select12(int p) {

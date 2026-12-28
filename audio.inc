@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 enum { KEYSRC = 32, SEQSRC = 33, ARPSRC = 34, HOLDSRC = 35, DJSRC = 36, CHOPSRC=37, ROLLSRC=38, PERFSRC=39, PADSRC = 40 };
 typedef struct {
-    int on, note, source, mode, stage, lo, hi, lane, pad, held;
+    int on, note, source, mode, stage, lo, hi;
+    uint8_t lane, pad, held, gate;
     float last,level;
     float pos, fraction, step, amp, vel, release;
     uint32_t birth;
@@ -260,6 +261,8 @@ static void fire_t(int source, int note, int vel, int id) {
     v->lo = lo;
     v->hi = hi;
     v->source = source;
+    v->gate = source==SEQSRC && tk.play ?
+        length26(16*bar12(sq.current,tk.playingBar)+tk.step,id):0;
     v->note = note;
     v->lane = l;
     v->mode = (source == SEQSRC || source==PERFSRC) && mode < SHOT ? SHOT : mode;

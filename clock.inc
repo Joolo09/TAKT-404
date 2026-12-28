@@ -23,8 +23,22 @@ static void transport12(int run,int chain,int count) {
     reset_seq=1;
     plat_unlock(irq);
 }
+// Advance real voices at musical boundaries (also follows tempo and swing
+// edits). One-shots without a gate never take this release path.
+static void gates26(int finish) {
+    for (int i=0;i<NUMV;i++) {
+        VoiceT *v=voices+i;
+        if (!v->on || !v->gate || v->stage>=3) continue;
+        if (finish || !--v->gate) {
+            v->gate=0;
+            v->stage=3;
+            v->release=v->amp*(1.f/128.f);
+        }
+    }
+}
 static int next12(void) {
     if (sq.pre) { --sq.pre; return 1; }
+    gates26(0);
     if (++tk.step<G(LENGTH)) return 1;
     tk.step=0;
     if (tk.gen25) return 1;
@@ -38,6 +52,7 @@ static int next12(void) {
         if (++sq.index>=bank12.used) {
             sq.index=0;
             if (offline24 || bank12.repeat==2) {
+                gates26(1);
                 sq.chain=tk.play=tk.rec=tk.padRec=tk.motionRec=0;
                 sq.current=bank12.selected;
                 sq.clickLeft=0;
@@ -172,7 +187,7 @@ static void capture_roll15(int id,int note,int vel) {
     if (!direct) {
         for (int i=0;i<EXTRAS;i++) {
             Layer *e=bank12.layer+i;
-            if (!e->note) { if (pos<0) pos=i; }
+            if (!e->note) { if (!gate26(e) && pos<0) pos=i; }
             else if (e->at==at && e->padTick==id+16*tick) { pos=i; break; }
         }
         if (pos<0) { sq.full=1; return; }
