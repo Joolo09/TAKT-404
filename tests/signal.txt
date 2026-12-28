@@ -1,0 +1,37 @@
+wait 600
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 600
+tap SEL
+wait 600
+master 4096
+tap FX
+spin K1 -100
+spin K4 -100
+tap ENV
+spin K3 100
+tap HOME
+wait 200
+wav sine.wav
+midi TRS 90 3c 7f
+wait 700
+wavstop
+midi TRS 80 3c 00
+wait 500
+tap SEL
+spin K1 -1
+wait 350
+tap HOME
+wait 400
+usb_play input.wav
+wav mix.wav
+midi TRS 90 3c 7f
+midi TRS 90 3c 7f
+midi TRS 90 3c 7f
+midi TRS 90 3c 7f
+midi TRS 90 3c 7f
+midi TRS 90 3c 7f
+wait 800
+wavstop
+usb_play off

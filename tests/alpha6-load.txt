@@ -1,0 +1,38 @@
+wait 900
+flash_load out:alpha6.bin
+reboot
+wait 900
+expect consistent 1
+expect dirty 0
+expect pad 4
+expect checksum 1953260345
+expect mode 3
+expect start 15
+expect mute 4
+expect bars 2
+expect bpm 129
+expect step0 60
+expect step1 0
+expect row0 1
+tap SEQ
+turn K3 1
+expect row0 1
+expect row1 1
+expect step1 60
+tap HOME
+turn PRESET -4
+expect pad 0
+expect start 0
+expect checksum 1308617023
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 1900
+reboot
+wait 900
+expect consistent 1
+expect checksum 1308617023
+turn PRESET 4
+expect start 15
+expect checksum 1953260345

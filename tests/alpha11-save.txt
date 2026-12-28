@@ -1,0 +1,123 @@
+wait 920
+master 3680
+usbdrive build/host/alpha11.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 650
+expect loaded 42000
+tapkey b1
+tap SEQ
+tapkey w0
+tapkey w8
+tap HOME
+tap FX
+expect mfx 0
+tapkey b0
+expect mfx 1
+expect fx1 55
+expect fxlive 1
+turn K1 -8
+expect fx1 39
+turn SELECT 1
+expect fx1 40
+tapkey b1
+expect mfx 2
+tapkey b2
+expect mfx 3
+tapkey b3
+expect mfx 4
+tapkey b4
+expect mfx 5
+tap PLAY
+wait 460
+expect fxloop 1
+shot old11-djfx.png
+turn K3 -1
+expect fxloop 0
+tap EDIT
+expect fxon 0
+key b6 down
+wait 50
+expect fxactive 1
+key b6 up
+wait 60
+expect fxactive 0
+tapkey b0
+expect fxon 1
+expect fx1 40
+tapkey b10
+expect fxmask 7
+tapkey b9
+expect fxmask 3
+tapkey b8
+expect fxmask 1
+turn ALGO 2
+wait 110
+press ENV
+wait 230
+expect mute_fx 1
+shot old11-mutebus.png
+release ENV
+wait 100
+expect mute_fx 0
+turn PRESET 3
+expect mfx 18
+turn K2 6
+expect fx2 31
+tap ARP
+tapkey b3
+wait 1670
+tapkey b1
+tapkey b3
+expect mfx 18
+expect fx2 31
+shot old11-vinyl303.png
+tap REC
+expect motionrec 1
+turn K3 5
+wait 310
+turn K3 -3
+wait 420
+turn K3 13
+expect motion >0
+wait 150
+shot old11-motion.png
+tap REC
+expect motionrec 0
+tap OCT+
+expect bus 2
+turn ALGO 1
+expect bus2 1
+tap GLO
+expect parallel 1
+shot old11-bus2.png
+tap OCT+
+expect bus 3
+tap EDIT
+expect post 3
+turn K1 5
+tap OCT+
+expect bus 4
+tap EDIT
+expect post 7
+shot old11-bus4.png
+tap OCT+
+expect bus 1
+expect mfx 18
+tapkey b5
+expect bypass 1
+expect fxactive 0
+tapkey b5
+expect bypass 0
+tap PLAY
+expect seq 0
+tap SAVE
+expect project 1
+tap SAVE
+wait 2000
+expect presult 2
+expect dirty 0
+reboot
+flash_dump out:alpha11.bin

@@ -1,0 +1,114 @@
+wait 920
+master 3360
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 420
+tap SEL
+wait 500
+expect loaded 42000
+tapkey b0
+expect mode 0
+spin K1 -24
+tap SEL
+tapkey w1
+tap SEL
+wait 500
+tapkey b0
+spin K1 -24
+tap SEL
+turn K1 -1
+wait 200
+tap HOME
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+expect dirty 0
+key w0 down
+wait 60
+expect_out USB 90 24 64
+tap OCT+
+expect hold 1
+expect oct 0
+key w0 up
+wait 350
+expect_out USB 80 24 00
+expect voices 1
+expect hold 1
+expect dirty 0
+shot hold.png
+key w1 down
+wait 110
+tap OCT+
+key w1 up
+wait 340
+expect hold 3
+expect voices 2
+expect consistent 1
+tap OCT+
+wait 300
+expect hold 0
+expect voices 0
+key w0 down
+key w1 down
+wait 120
+tap OCT+
+key w0 up
+key w1 up
+wait 320
+expect hold 3
+tapkey w0
+wait 330
+expect hold 2
+expect padmask 2
+tap HOME
+expect hold 0
+expect voices 0
+expect layout 0
+tapkey b3
+key w0 down
+wait 70
+tap OCT+
+key w0 up
+wait 320
+expect mode 2
+expect hold 0
+expect voices 1
+tap HOME
+tapkey b0
+key w0 down
+wait 60
+tap OCT+
+key w0 up
+wait 4200
+expect hold 0
+expect voices 0
+tap REC
+expect padrec 1
+key w0 down
+wait 50
+tap OCT+
+key w0 up
+wait 300
+expect padrec 1
+expect hold 1
+tap REC
+expect padrec 0
+tap HOME
+expect hold 0
+expect seq 0
+expect layout 0
+expect consistent 1
+reboot
+wait 950
+expect hold 0
+expect layout 0
+tap HOME
+expect layout 1
+tap OCT+
+expect oct 1
+tap OCT-
+expect oct 0
+expect group_pad 0

@@ -1,0 +1,25 @@
+wait 920
+flash_load out:alpha12.bin
+reboot
+wait 930
+expect consistent 1
+expect loaded 42000
+expect layers 2
+expect pat 2
+expect links 3
+expect swing 14
+expect light13 1
+usbdrive build/host/alpha12.img
+tap SAVE
+turn K1 1
+wait 680
+tap SEL
+wait 850
+expect presult 3
+expect loaded 42000
+expect layers 2
+expect pat 2
+expect links 3
+expect swing 14
+expect light13 1
+expect consistent 1

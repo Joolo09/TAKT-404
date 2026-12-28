@@ -1,0 +1,17 @@
+wait 920
+usbdrive build/host/legacy.img
+tap FX
+tapkey b4
+expect mfx 5
+tap SAVE
+turn K1 1
+wait 650
+expect pvalid 1
+tap SEL
+tap SEL
+wait 900
+expect presult 3
+expect bpm 128
+expect checksum 1308617023
+expect mfx 0
+expect consistent 1

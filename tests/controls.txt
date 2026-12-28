@@ -1,0 +1,119 @@
+wait 550
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 260
+tap OCT+
+wait 750
+tap SEL
+wait 400
+expect loaded 31752
+tap SEL
+spin K1 -1
+wait 200
+tap HOME
+tap HOME
+wait 500
+expect slot 0
+expect mode 2
+turn ALGO -2
+expect mode 0
+master 3700
+key 7 down
+wait 80
+expect_out USB 90 3C 64
+expect voices 1
+tap OCT+
+expect oct 1
+key 7 up
+wait 280
+expect_out USB 80 3C 00
+expect voices 0
+tap OCT-
+turn ALGO 1
+expect mode 1
+turn PRESET 1
+expect slot 1
+expect mode 2
+turn PRESET -1
+expect mode 1
+spin K4 3
+turn SELECT -1
+expect level 91
+expect bpm 119
+tap FX
+spin K1 15
+expect heat 30
+tap LFO
+spin K3 12
+expect depth 24
+tap ENV
+turn K1 2
+expect attack 24
+tap EDIT
+spin K1 150
+spin K2 -200
+expect start 99
+expect end 100
+spin K1 -150
+tap GLO
+turn K2 2
+expect rx 2
+midi 90 3C 7F
+wait 50
+expect voices 0
+midi TRS 91 3C 7F
+wait 50
+expect voices 1
+midi TRS 81 3C 00
+wait 300
+expect voices 0
+tap GLO
+spin K2 -50
+expect usb_play_gain 0
+turn K3 1
+expect usb_audio_full 1
+tap GLO
+tap HOME
+tap SEQ
+tap REC
+tapkey 7
+tapkey 10
+tap REC
+expect step0 60
+expect step1 63
+turn SELECT -1
+tap EDIT
+expect step1 0
+tap PLAY
+expect seq 1
+wait 300
+tap PLAY
+expect seq 0
+tap ARP
+expect arp 1
+key 7 down
+key 11 down
+wait 250
+expect voices >0
+key 7 up
+key 11 up
+tap ARP
+wait 400
+expect arp 0
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+expect dirty 0
+expect store_writes 1
+reboot
+wait 500
+expect mode 1
+expect heat 30
+expect level 91
+expect bpm 119
+expect rx 2
+expect step0 60
+expect usb_play_gain 0
+expect usb_audio_full 1

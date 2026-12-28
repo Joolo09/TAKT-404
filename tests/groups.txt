@@ -1,0 +1,143 @@
+wait 920
+master 3500
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 420
+tap SEL
+wait 500
+tapkey b0
+spin K1 -24
+tap SEL
+tapkey w1
+tap SEL
+wait 500
+spin K1 -24
+tap SEL
+tapkey w2
+tap SEL
+wait 500
+spin K1 -24
+tap SEL
+tapkey w3
+tap SEL
+wait 500
+spin K1 -24
+expect pad 3
+tap OCT-
+expect group_pad 4
+turn K1 1
+expect group 1
+turn K2 1
+expect group 1
+turn K3 2
+expect group 2
+turn K4 2
+expect group 2
+expect pad 3
+tapkey w0
+expect group_pad 1
+expect voices 0
+expect group 1
+shot groups.png
+turn ALGO -1
+expect group_pad 13
+turn PRESET -1
+expect group_pad 12
+spin SELECT 12
+expect group 8
+turn PRESET 1
+expect group 0
+turn PRESET -1
+expect group 8
+spin SELECT -12
+expect group 0
+tapkey w2
+expect group 2
+tap HOME
+expect layout 0
+expect pad 3
+expect group_pad 0
+expect voices 0
+key w0 down
+wait 60
+tap OCT+
+key w0 up
+wait 300
+expect hold 1
+tapkey w2
+expect padmask 5
+expect hold 1
+tapkey w1
+expect padmask 6
+expect hold 0
+expect voices 2
+tapkey w3
+expect padmask 10
+expect voices 2
+tap HOME
+expect voices 0
+expect consistent 1
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+expect dirty 0
+flash_dump out:groups8.bin
+reboot
+wait 900
+expect group_pad 0
+expect group 2
+expect hold 0
+expect consistent 1
+tap OCT-
+tapkey w0
+expect group 1
+tapkey w1
+expect group 1
+tapkey w2
+expect group 2
+tapkey w3
+expect group 2
+tap OCT-
+expect pad 3
+expect voices 0
+expect dirty 0
+midi TRS 99 26 7F
+wait 50
+expect padmask 4
+midi TRS 99 25 7F
+wait 50
+expect padmask 6
+midi TRS 99 27 7F
+wait 50
+expect padmask 10
+tap HOME
+tapkey b4
+expect group 0
+tapkey w2
+tapkey w3
+expect padmask 12
+tap HOME
+tap OCT-
+turn SELECT 2
+tap OCT-
+tap SEQ
+tapkey w0
+turn PRESET -1
+turn SELECT 1
+tap EDIT
+tap PLAY
+wait 200
+expect padmask 4
+expect voices 1
+tap PLAY
+tap HOME
+expect pad 2
+tap EDIT
+tap REC
+tap REC
+expect loaded 0
+expect group 0
+expect consistent 1

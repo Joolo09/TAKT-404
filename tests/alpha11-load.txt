@@ -1,0 +1,47 @@
+wait 920
+flash_load out:alpha11.bin
+reboot
+wait 920
+expect consistent 1
+expect pat 1
+expect allocated 1
+expect loaded 42000
+expect mfx 18
+expect motion >0
+expect post 7
+expect step0 60
+expect step8 60
+usbdrive build/host/alpha11.img
+tap SAVE
+turn K1 1
+wait 600
+tap SEL
+wait 880
+expect presult 3
+expect loaded 42000
+expect mfx 18
+expect motion >0
+expect pat 1
+expect allocated 1
+expect step0 60
+expect step8 60
+expect consistent 1
+tap SEQ
+tap OCT+
+tap REC
+tapkey w1
+expect allocated 2
+expect step0 60
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 1950
+reboot
+wait 920
+expect consistent 1
+expect mfx 18
+expect motion >0
+expect step8 60
+expect pat 2
+expect allocated 2

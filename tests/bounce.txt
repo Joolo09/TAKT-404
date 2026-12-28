@@ -1,0 +1,55 @@
+wait 650
+master 3900
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 500
+turn SELECT 1
+tap SEL
+wait 400
+expect loaded 9500
+tapkey w4
+expect pad 4
+expect loaded 0
+tap REC
+expect bounce 1
+tapkey w0
+wait 190
+shot dub.png
+tap REC
+expect bounce 0
+wait 200
+tapkey w4
+expect loaded >4500
+expect rate 22050
+wait 500
+peakreset
+tapkey w4
+wait 120
+expect peak_db_min -37
+tap SEL
+turn SELECT 1
+tapkey w0
+tap SEL
+expect confirm 1
+tap SEL
+wait 500
+expect loaded 9500
+tapkey w4
+expect rate 22050
+expect loaded >4500
+wait 500
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+reboot
+wait 500
+expect pad 4
+expect rate 22050
+expect loaded >4500
+peakreset
+tapkey w4
+wait 150
+expect peak_db_min -37

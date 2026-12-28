@@ -1,0 +1,40 @@
+wait 920
+usbdrive build/host/legacy.img
+tap SEL
+tap SEL
+wait 440
+turn SELECT 1
+tap SEL
+wait 500
+expect checksum 1308617023
+turn SELECT 8
+tap SAVE
+expect manager 1
+expect project 1
+expect pvalid 0
+shot empty.png
+tap EDIT
+expect pnaming 1
+turn SELECT -14
+turn PRESET 1
+turn SELECT -13
+turn PRESET 1
+turn SELECT -14
+turn PRESET 1
+turn SELECT 10
+turn PRESET 1
+turn SELECT -5
+turn PRESET 1
+turn SELECT -3
+turn PRESET 1
+turn SELECT -20
+wait 110
+shot rename.png
+tap SEL
+expect pnaming 0
+tap SAVE
+wait 2000
+expect presult 2
+expect dirty 0
+expect manager 0
+expect bpm 128

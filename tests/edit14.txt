@@ -1,0 +1,102 @@
+wait 920
+master 3680
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 500
+expect root 1
+expect folders 1
+turn SELECT 1
+tap EDIT
+expect folder 1
+expect index 1
+expect depth14 0
+expect folders 1
+expect region 0
+expect count 6
+tap SEL
+wait 350
+expect count 2
+expect depth14 1
+turn SELECT 1
+tap EDIT
+expect index 1
+expect folder 1
+expect folders 1
+expect depth14 1
+tap SEL
+wait 260
+expect depth14 2
+expect folder 0
+expect count 1
+tap EDIT
+expect depth14 2
+expect region 1
+expect folders 1
+expect index 0
+expect length 4032
+tap EDIT
+expect region 0
+expect depth14 2
+expect count 1
+tap HOME
+wait 250
+expect depth14 1
+expect index 1
+tap OCT+
+wait 400
+expect folders 0
+expect root 0
+expect count 3
+turn SELECT 2
+tap EDIT
+expect region 1
+expect length 4032
+tap EDIT
+expect folders 0
+expect depth14 1
+expect index 2
+tap OCT+
+wait 300
+expect folders 1
+expect depth14 1
+expect index 1
+tap HOME
+wait 300
+expect root 1
+expect index 1
+turn SELECT 4
+tap SEL
+wait 500
+expect depth14 1
+spin SELECT 65
+wait 800
+expect index 65
+tap EDIT
+expect region 1
+tap HOME
+expect index 65
+tap OCT+
+wait 500
+expect folders 0
+tap OCT+
+wait 800
+expect index 65
+expect folders 1
+expect depth14 1
+tap HOME
+wait 500
+expect root 1
+expect index 5
+turn SELECT -1
+tap SEL
+wait 300
+tap EDIT
+expect count 0
+expect folders 1
+expect depth14 1
+expect region 0
+tap HOME
+wait 300
+expect index 4
+expect consistent 1

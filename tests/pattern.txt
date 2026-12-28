@@ -1,0 +1,56 @@
+wait 900
+tap SEQ
+expect pad 0
+turn ALGO 1
+expect pad 4
+expect mode 2
+tapkey w0
+expect step0 60
+expect row0 1
+turn ALGO 1
+expect pad 8
+turn SELECT 1
+tap EDIT
+expect row1 2
+turn K4 2
+expect step1 62
+expect row1 2
+turn ALGO -2
+expect pad 0
+expect row0 1
+expect row1 2
+turn PRESET 1
+expect slot 1
+expect page 6
+turn ALGO -1
+expect pad 13
+turn SELECT -1
+tap EDIT
+expect row0 3
+tapkey b4
+expect bars 2
+expect bar 1
+turn K3 -1
+expect bar 0
+tap PLAY
+wait 2000
+expect playingBar 1
+expect bar 0
+shot playing.png
+tap PLAY
+expect seq 0
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 1900
+reboot
+wait 950
+expect row0 3
+tap SEQ
+turn PRESET -1
+expect row0 1
+expect row1 2
+expect step1 62
+turn K3 1
+expect step1 62

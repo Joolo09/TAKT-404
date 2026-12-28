@@ -1,0 +1,86 @@
+wait 920
+master 3680
+usbdrive build/host/alpha16.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 500
+expect loaded 42000
+turn K1 -5
+turn K4 -10
+expect level 65
+expect tune -5
+turn PRESET 4
+expect level 85
+expect tune 0
+turn PRESET -4
+tap EDIT
+tap OCT-
+expect lock15 1
+tap REC
+tap REC
+expect loaded 42000
+tap OCT+
+turn ALGO 2
+expect parts15 16
+tapkey w15
+expect part15 15
+expect attacks13 1
+turn ALGO -2
+spin SELECT -12
+wait 100
+expect parts15 4
+expect dest15 1
+wait 500
+shot chop15.png
+turn K3 3
+tapkey w2
+expect part15 2
+expect attacks13 3
+tap SEL
+expect part15 3
+expect dest15 2
+tap SEL
+expect parts15 4
+turn PRESET -3
+tap SEL
+expect loaded 42000
+tap EDIT
+expect parts15 0
+tap HOME
+turn PRESET 1
+expect loaded 10500
+expect level 65
+expect tune -5
+expect group 3
+turn K1 8
+turn K4 5
+tap EDIT
+tap OCT+
+spin ALGO -7
+wait 100
+expect parts15 1
+expect dest15 3
+tap SEL
+tap HOME
+turn PRESET 2
+expect pad 3
+expect loaded 10500
+expect tune 3
+expect level 75
+turn PRESET -3
+expect lock15 1
+tap SEL
+turn SELECT 1
+tap SEL
+tap SEL
+expect confirm 0
+expect page 10
+expect loaded 42000
+tap HOME
+tap SAVE
+tap SAVE
+wait 2300
+expect presult 2
+flash_dump out:alpha16.bin

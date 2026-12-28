@@ -1,0 +1,47 @@
+wait 900
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 650
+tap OCT+
+wait 950
+expect more 1
+spin ALGO 9
+spin SELECT 4
+wait 1500
+expect index 76
+expect count 18
+expect seeking 0
+spin ALGO -9
+spin SELECT 6
+wait 1500
+expect index 10
+expect seeking 0
+spin ALGO 8
+spin ALGO -5
+spin SELECT -1
+wait 1500
+expect index 33
+expect seeking 0
+spin SELECT 48
+wait 1500
+expect index 81
+expect more 0
+spin SELECT -81
+wait 1800
+expect index 0
+expect mode 2
+expect quiet 0
+turn SELECT 1
+wait 260
+expect cue_open 1
+usbdrive out
+wait 250
+expect cue_open 0
+expect cue 0
+expect count 0
+usbdrive build/host/stick.img
+wait 950
+expect root 1
+expect folders 1
+expect index 0

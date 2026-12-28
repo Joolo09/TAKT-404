@@ -1,0 +1,286 @@
+wait 500
+expect layout 0
+expect mode 2
+expect splash_lit.0.160 >600
+master 3800
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 500
+turn K2 -1
+turn SELECT 1
+tapkey w0
+expect targetpad 0
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 0
+tap SEL
+turn SELECT 1
+tapkey w1
+expect targetpad 1
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 1
+tap SEL
+turn SELECT 1
+tapkey w2
+expect targetpad 2
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 2
+tap SEL
+turn SELECT 1
+tapkey w3
+expect targetpad 3
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 3
+tap SEL
+turn SELECT 1
+tapkey w4
+expect targetpad 4
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 4
+tap SEL
+turn SELECT 1
+tapkey w5
+expect targetpad 5
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 5
+tap SEL
+turn SELECT 1
+tapkey w6
+expect targetpad 6
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 6
+tap SEL
+turn SELECT 1
+tapkey w7
+expect targetpad 7
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 7
+tap SEL
+turn SELECT 1
+tapkey w8
+expect targetpad 8
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 8
+tap SEL
+turn SELECT 1
+tapkey w9
+expect targetpad 9
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 9
+tap SEL
+turn SELECT 1
+tapkey w10
+expect targetpad 10
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 10
+tap SEL
+turn SELECT 1
+tapkey w11
+expect targetpad 11
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 11
+tap SEL
+turn SELECT 1
+tapkey w12
+expect targetpad 12
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 12
+tap SEL
+turn SELECT 1
+tapkey w13
+expect targetpad 13
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 13
+tap SEL
+turn SELECT 1
+tapkey w14
+expect targetpad 14
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 14
+tap SEL
+turn SELECT 1
+tapkey w15
+expect targetpad 15
+tap SEL
+wait 300
+expect loaded 9500
+expect pad 15
+expect used 38000
+shot bank.png
+tapkey w0
+expect padmask 1
+tapkey w4
+expect padmask 17
+wait 400
+tapkey b1
+expect mode 1
+tapkey w4
+wait 450
+expect padmask 16
+tapkey w4
+expect padmask 0
+tapkey b3
+expect mode 2
+tapkey b4
+expect choke 1
+tapkey w0
+tapkey b4
+wait 250
+tapkey w4
+tapkey w0
+expect padmask 1
+tapkey b5
+expect bypass 1
+tapkey b5
+key b6 down
+key w3 down
+wait 400
+expect roll 1
+key w3 up
+key b6 up
+wait 75
+expect roll 0
+tapkey b7
+expect mute 1
+tapkey b7
+expect mute 0
+wait 400
+press REC
+wait 8
+release REC
+expect padrec 1
+key w4 down
+wait 25
+key w4 up
+wait 95
+tapkey w0
+tap REC
+expect padrec 0
+tap PLAY
+expect seq 0
+expect row0 1
+expect row1 0
+tap EDIT
+spin K1 17
+spin K2 -5
+expect start 17
+expect end 90
+shot trim.png
+tap HOME
+tapkey w4
+expect start 0
+expect end 100
+tapkey b2
+expect mode 3
+wait 500
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2200
+expect dirty 0
+reboot
+wait 600
+expect used 38000
+expect pad 4
+expect loaded 9500
+expect mode 3
+expect choke 1
+expect row0 1
+tapkey w0
+expect start 17
+expect end 90
+tapkey w15
+expect pad 15
+expect loaded 9500
+expect used 38000
+tapkey w14
+expect loaded 9500
+expect used 38000
+tapkey w13
+expect loaded 9500
+expect used 38000
+wait 450
+turn PRESET 3
+expect pad 0
+turn PRESET -1
+expect pad 15
+tap SEL
+turn K4 -10
+expect targetpad 5
+tap HOME
+midi 99 24 7F
+wait 45
+expect padmask 1
+midi 89 24 00
+wait 300
+key w15 down
+wait 60
+expect_out USB 90 33 65
+key w15 up
+wait 55
+expect_out USB 80 33 00
+wait 350
+tap EDIT
+tap REC
+expect loaded 9500
+wait 2700
+tap REC
+expect loaded 9500
+tap HOME
+expect loaded 9500
+tap EDIT
+tap REC
+tap REC
+expect loaded 0
+expect used 28500
+tap HOME
+tapkey w3
+expect loaded 9500
+wait 500
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+expect dirty 0
+reboot
+wait 900
+tapkey w15
+expect loaded 0
+tapkey w11
+expect loaded 9500
+tapkey w7
+expect loaded 9500
+tapkey w3
+expect loaded 9500

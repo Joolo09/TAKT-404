@@ -1,0 +1,163 @@
+wait 920
+usbdrive build/host/projects.img
+tap SEL
+tap SEL
+wait 440
+turn SELECT 1
+tap SEL
+wait 500
+expect checksum 1308617023
+turn SELECT 8
+tap SAVE
+expect manager 1
+expect project 1
+expect pvalid 0
+shot empty.png
+tap EDIT
+expect pnaming 1
+turn SELECT -14
+turn PRESET 1
+turn SELECT -13
+turn PRESET 1
+turn SELECT -14
+turn PRESET 1
+turn SELECT 10
+turn PRESET 1
+turn SELECT -5
+turn PRESET 1
+turn SELECT -3
+turn PRESET 1
+turn SELECT -20
+wait 110
+shot rename.png
+tap SEL
+expect pnaming 0
+tap SAVE
+wait 2000
+expect presult 2
+expect dirty 0
+expect manager 0
+expect bpm 128
+tap SAVE
+expect pvalid 1
+expect ppads 1
+expect pmap 1
+wait 180
+shot projects.png
+tap SAVE
+expect pconfirm 1
+wait 100
+shot overwrite.png
+wait 3700
+expect pconfirm 0
+tap SAVE
+expect pconfirm 1
+turn SELECT 1
+expect pconfirm 0
+expect project 2
+tap SEL
+expect presult 6
+expect manager 1
+tap HOME
+tap SEL
+turn SELECT 1
+tapkey w4
+tap SEL
+wait 500
+expect checksum 1953260345
+turn SELECT 9
+tap SEQ
+tapkey w0
+tap HOME
+tap SAVE
+turn SELECT 1
+expect project 2
+tap SAVE
+wait 2000
+expect presult 2
+expect bpm 137
+expect dirty 0
+flash_dump out:first.bin
+turn SELECT 1
+tap SAVE
+expect project 2
+expect pmap 3
+expect ppads 2
+turn SELECT -1
+tap SEL
+expect pconfirm 2
+expect bpm 138
+wait 120
+shot discard.png
+tap SEL
+expect presult 3
+expect bpm 128
+expect checksum 1308617023
+expect used 9500
+expect consistent 1
+turn SELECT -12
+tap SAVE
+tap SAVE
+expect pconfirm 1
+tap SAVE
+wait 2000
+expect presult 2
+expect dirty 0
+flash_dump out:second.bin
+usbdrive out
+wait 400
+reboot
+wait 900
+expect bpm 116
+expect checksum 1308617023
+tap SAVE
+expect project 0
+wait 100
+shot local.png
+usbdrive build/host/projects.img
+turn K1 1
+wait 450
+expect project 1
+expect pvalid 1
+turn SELECT 1
+expect ppads 2
+tap SEL
+expect presult 3
+expect bpm 137
+expect pad 4
+expect checksum 1953260345
+expect used 19000
+expect step0 60
+wait 500
+expect consistent 1
+tap SAVE
+turn SELECT -2
+expect project 0
+tap SEL
+expect presult 3
+expect bpm 116
+expect checksum 1308617023
+expect used 9500
+tap SAVE
+turn PRESET 4
+expect project 32
+tapkey w0
+expect project 17
+tapkey w15
+expect project 32
+expect checksum 1308617023
+tap SAVE
+wait 1700
+expect presult 2
+tap SAVE
+expect project 32
+tap SAVE
+expect pconfirm 1
+usbdrive out
+wait 400
+expect pconfirm 0
+tap SAVE
+expect manager 1
+expect checksum 1308617023
+tap HOME
+expect consistent 1

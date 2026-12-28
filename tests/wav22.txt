@@ -1,0 +1,17 @@
+wait 920
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 550
+turn SELECT 1
+expect index 1
+stallpanel 350
+turn SELECT 1
+tap SEL
+wait 700
+expect loaded 0
+expect index 2
+tap SEL
+wait 500
+expect loaded 9500
+expect consistent 1

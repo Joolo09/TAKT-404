@@ -1,0 +1,62 @@
+wait 600
+master 3700
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 260
+tap OCT+
+peakreset
+wait 380
+expect cue 1
+expect peak_db_min -26
+expect loaded 0
+expect voices 0
+shot preview.png
+turn K3 -2
+expect previewGain 56
+turn K3 2
+spin SELECT 1
+wait 50
+expect cue 0
+wait 1900
+expect cue 1
+expect loaded 0
+turn K2 -1
+expect quiet 1
+expect cue 0
+wait 50
+peakreset
+wait 400
+expect peak_db_max -65
+turn K2 1
+wait 1900
+expect cue 1
+tap HOME
+expect cue 0
+tap SEL
+wait 1900
+expect cue 1
+tap SEL
+wait 1900
+expect cue 0
+wait 2200
+expect loaded 33333
+tap SEL
+turn SELECT 1
+wait 1900
+expect cue_error 1
+expect cue 0
+wait 2200
+expect loaded 33333
+tap OCT+
+wait 1900
+expect folder 1
+expect cue 0
+tap OCT+
+wait 380
+expect cue 1
+usbdrive out
+wait 380
+expect cue 0
+wait 2200
+expect loaded 33333

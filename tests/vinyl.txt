@@ -1,0 +1,172 @@
+wait 920
+master 3700
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 400
+tap SEL
+wait 500
+expect loaded 42000
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 1800
+expect dirty 0
+tap FX
+expect page 3
+expect dj 0
+shot dj-entry.png
+tap FX
+expect dj 1
+expect deck 0
+expect djstate 0
+expect bpm 120
+expect tune 0
+wav djforward.wav
+tapkey w0
+wait 300
+expect djstate 1
+expect speed 100
+expect position >320
+wavstop
+tapkey b4
+wait 120
+expect djstate 0
+expect position 0
+wav djjog.wav
+spin SELECT 3
+wait 36
+expect djstate 2
+expect speed >40
+expect position >20
+shot scratch.png
+spin SELECT -4
+wait 40
+expect speed <-40
+expect tune 0
+expect bpm 120
+wait 500
+wavstop
+expect djstate 0
+expect speed 0
+expect voices 0
+expect dirty 0
+turn K1 2
+expect sensitivity 7
+turn K2 -3
+expect brake 500
+turn K3 1
+expect djpitch 1
+turn K3 -1
+turn K4 -1
+expect djlevel 83
+turn ALGO -1
+expect division 1
+expect mode 2
+tapkey w0
+wav djstop.wav
+tapkey b0
+wait 120
+expect djstate 3
+expect speed >30
+expect speed <75
+shot brake.png
+wait 440
+expect djstate 0
+expect speed 0
+wavstop
+peakreset
+wait 130
+expect peak_db_max -85
+wav djspin.wav
+tapkey b1
+wait 80
+expect djstate 4
+expect speed <-100
+shot spin.png
+wait 480
+expect djstate 0
+wavstop
+tapkey w0
+key b2 down
+wait 70
+expect djstate 5
+wav djrepeat.wav
+wait 110
+shot repeat.png
+wait 680
+wavstop
+key b2 up
+wait 70
+expect djstate 1
+key b3 down
+wait 80
+expect cut 1
+peakreset
+wait 110
+expect peak_db_max -85
+key b3 up
+wait 70
+expect cut 0
+peakreset
+wait 100
+expect peak_db_min -26
+tap PLAY
+expect seq 1
+expect dj 1
+tap PLAY
+expect seq 0
+turn PRESET 1
+expect deck 1
+expect djstate 0
+turn SELECT 2
+expect djstate 0
+expect deck 1
+tapkey w0
+expect deck 0
+tap REC
+expect bounce 1
+expect destination 1
+spin SELECT -5
+wait 55
+shot djrec.png
+turn SELECT 3 35
+wait 100
+tap REC
+expect bounce 0
+expect loaded 42000
+expect dirty 1
+expect consistent 1
+tap HOME
+wait 110
+expect dj 0
+expect djstate 0
+expect page 0
+expect tune 0
+expect bpm 120
+expect level 85
+turn SELECT 2
+expect bpm 122
+turn PRESET 1
+expect pad 1
+expect loaded >5000
+expect rate 22050
+peakreset
+tapkey w1
+wait 180
+expect peak_db_min -40
+wait 500
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+reboot
+wait 1000
+expect loaded >5000
+expect rate 22050
+expect bpm 122
+expect dj 0
+expect brake 650
+expect consistent 1

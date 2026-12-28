@@ -1,0 +1,32 @@
+wait 850
+master 4096
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 440
+turn SELECT 1
+tap SEL
+wait 500
+tapkey w0
+wait 500
+tapkey b7
+expect mute 1
+wait 150
+peakreset
+tapkey w0
+wait 350
+expect peak_db_max -85
+tapkey b7
+expect mute 0
+wait 150
+peakreset
+tapkey w0
+wait 300
+expect peak_db_min -25
+spin K4 -50
+expect level 0
+wait 100
+peakreset
+tapkey w0
+wait 350
+expect peak_db_max -85

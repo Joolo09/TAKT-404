@@ -1,0 +1,29 @@
+wait 850
+master 4096
+usbdrive build/host/cut.img
+tap SEL
+tap SEL
+wait 400
+turn SELECT 1
+wait 290
+expect cue_open 1
+expect cue 1
+expect buffered14 <96000
+spin SELECT 1
+wait 48
+expect index 2
+expect cue 0
+wait 280
+expect cue 1
+expect cue_open 1
+expect buffered14 <88200
+wait 620
+wav slow.wav
+wait 550
+wavstop
+wait 500
+expect cue_open 0
+expect stalls14 0
+tap HOME
+wait 150
+expect cue 0

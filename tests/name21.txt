@@ -1,0 +1,18 @@
+wait 920
+usbdrive build/host/stick.img
+tap SAVE
+turn K1 1
+wait 650
+turn PRESET 5
+wait 500
+expect project 32
+tap EDIT
+expect pnaming 1
+turn SELECT -14
+tap SEL
+expect name21 66
+turn SELECT 1
+expect name21 66
+tapkey w15
+expect name21 66
+expect consistent 1

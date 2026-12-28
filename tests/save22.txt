@@ -1,0 +1,32 @@
+wait 920
+usbdrive build/host/race.img
+tap SAVE
+turn K1 1
+wait 700
+tap EDIT
+turn SELECT -14
+tap SEL
+expect name21 66
+turn K1 1
+wait 250
+expect name21 66
+stallpanel 350
+turn SELECT 1
+tap SAVE
+wait 900
+expect manager 1
+expect project 2
+expect presult 0
+expect consistent 1
+tap SAVE
+wait 1600
+expect presult 2
+tap SAVE
+wait 500
+expect project 2
+expect pvalid 1
+turn SELECT -1
+wait 500
+expect project 1
+expect pvalid 0
+expect consistent 1

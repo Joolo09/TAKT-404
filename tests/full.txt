@@ -1,0 +1,85 @@
+wait 850
+master 3400
+usbdrive build/host/cut.img
+tap SEL
+tap SEL
+wait 400
+turn K2 -1
+expect quiet 1
+tap SEL
+expect region 1
+tap REC
+wait 970
+expect cue 1
+expect quiet 1
+tap FX
+expect length 44100
+tap SEL
+wait 600
+expect used 44100
+tap SEL
+tapkey w1
+tap SEL
+tap FX
+tap SEL
+wait 600
+expect used 44100
+tap SEL
+tapkey w2
+tap SEL
+tap FX
+tap SEL
+wait 600
+expect used 44100
+tap SEL
+tapkey w3
+tap SEL
+tap FX
+tap SEL
+wait 600
+expect used 44100
+tap SEL
+turn K2 1
+wait 130
+expect cached 6144
+expect cue_open 0
+expect cue 1
+expect cuehz 22050
+tap SEL
+expect region 1
+tap FX
+tap SEL
+expect confirm 0
+expect region 1
+expect loaded 44100
+tap HOME
+expect region 0
+expect cue 0
+tapkey w7
+tap SEL
+expect page 10
+expect region 0
+wait 1700
+tap HOME
+tapkey w0
+expect loaded 44100
+tapkey w1
+expect loaded 44100
+tapkey w2
+expect loaded 44100
+tapkey w3
+expect loaded 44100
+wait 1200
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+expect dirty 0
+reboot
+wait 900
+expect loaded 44100
+peakreset
+tapkey w0
+wait 150
+expect peak_db_min -25

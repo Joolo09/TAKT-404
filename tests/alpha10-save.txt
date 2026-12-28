@@ -1,0 +1,31 @@
+wait 850
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 440
+turn SELECT 1
+tap SEL
+wait 500
+tap SEL
+turn SELECT 1
+tapkey w4
+tap SEL
+wait 440
+tap EDIT
+turn K1 15
+tap HOME
+turn ALGO 1
+tapkey b4
+tap SEQ
+tapkey w0
+tapkey b4
+turn K1 9
+tapkey w1
+tapkey b2
+tap SAVE
+spin SELECT -40
+wait 90
+tap SAVE
+wait 2300
+expect dirty 0
+flash_dump out:alpha10.bin

@@ -1,0 +1,75 @@
+wait 920
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 500
+turn SELECT 1
+expect folder 1
+expect index 1
+press EDIT
+wait 8
+tap SEL
+release EDIT
+wait 390
+expect depth14 0
+expect index 1
+expect region 0
+press SEL
+wait 12
+tap EDIT
+release SEL
+wait 350
+expect depth14 0
+expect index 1
+press SEL
+turn SELECT 1
+release SEL
+wait 400
+expect depth14 0
+expect index 2
+turn SELECT -1
+stallpanel 200
+press SEL
+wait 12
+tap EDIT
+release SEL
+wait 570
+expect index 1
+expect depth14 0
+tap SEL
+wait 600
+expect depth14 1
+expect count 2
+turn SELECT 1
+tap SEL
+wait 600
+expect depth14 2
+tap EDIT
+expect region 1
+tap EDIT
+expect region 0
+expect depth14 2
+expect index 0
+expect consistent 1
+tap HOME
+wait 500
+tap HOME
+wait 500
+tap HOME
+expect page 0
+press SEL
+wait 7
+tap EDIT
+release SEL
+wait 200
+expect page 1
+expect depth14 0
+tap EDIT
+expect page 0
+press EDIT
+wait 8
+tap SEL
+release EDIT
+expect page 1
+expect depth14 0
+expect consistent 1

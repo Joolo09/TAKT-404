@@ -1,0 +1,120 @@
+wait 850
+master 4096
+usbdrive build/host/cut.img
+tap SEL
+tap SEL
+wait 300
+expect folders 1
+expect root 1
+expect count 4
+expect cpu2 1
+tap SEL
+expect region 1
+expect loaded 0
+expect length 352800
+tap FX
+expect length 44100
+tap FX
+expect length 352800
+tap FX
+turn K2 1
+expect length 46305
+turn K2 -1
+expect length 44100
+turn ALGO 1
+turn K1 2
+expect first 529200
+turn SELECT 1
+expect first 529641
+turn SELECT -1
+wait 950
+expect cue_open 0
+expect cue 1
+expect cached 44100
+expect cuehz 44100
+expect workers >0
+shot cut.png
+tap SEL
+wait 700
+expect loaded 44100
+expect rate 44100
+expect region 0
+wav last.wav
+tapkey w0
+wait 850
+wavstop
+tap SEL
+spin SELECT 1
+wait 35
+expect cue 0
+spin SELECT 1
+wait 35
+expect cue 0
+turn SELECT -1
+wait 1050
+expect cue 1
+expect cue_open 0
+expect cuehz 48000
+expect cached 96000
+wav treble.wav
+wait 650
+wavstop
+tap ARP
+expect region 1
+tap HOME
+expect region 0
+expect loaded 44100
+turn SELECT 1
+wait 1050
+expect cue 1
+expect cuehz 44100
+wav native.wav
+wait 650
+wavstop
+tap SEL
+expect confirm 1
+tap SEL
+wait 850
+expect loaded 44100
+expect rate 22050
+wait 350
+peakreset
+tapkey w0
+wait 1000
+expect peak_db_max -68
+tap SEL
+turn SELECT 1
+tap SEL
+wait 500
+expect folder 0
+wait 450
+expect cue 1
+expect cuehz 48000
+tap HOME
+wait 150
+expect root 1
+expect index 3
+turn SELECT -3
+tap SEL
+expect region 1
+turn K4 1
+expect targetpad 1
+spin K2 -80
+wait 25
+expect length 176400
+turn K1 4
+expect first 176400
+tap SEL
+wait 1700
+expect rate 11025
+expect loaded 44100
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2200
+expect dirty 0
+reboot
+wait 950
+expect loaded 44100
+expect rate 11025

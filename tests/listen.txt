@@ -1,0 +1,16 @@
+wait 850
+master 4096
+usbdrive build/host/cut.img
+tap SEL
+tap SEL
+wait 350
+turn SELECT 1
+wait 1080
+wav test48.wav
+wait 750
+wavstop
+turn SELECT 1
+wait 1080
+wav test44.wav
+wait 750
+wavstop

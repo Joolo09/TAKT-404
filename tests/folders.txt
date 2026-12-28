@@ -1,0 +1,128 @@
+wait 600
+expect slot 0
+expect loaded 0
+key w0 down
+wait 100
+expect voices 0
+key w0 up
+shot empty.png
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 260
+expect folders 1
+expect root 1
+expect count 6
+expect cue 0
+shot root.png
+tap OCT+
+wait 1000
+expect count 32
+expect more 1
+expect folders 0
+turn SELECT 1
+shot all.png
+turn SELECT 2
+shot duplicate.png
+tap SEL
+wait 250
+expect loaded 4032
+expect rate 32000
+peakreset
+tapkey w0
+expect peak_db_min -35
+tap SEL
+turn SELECT 1
+shot ru.png
+tap SEL
+expect confirm 1
+tap SEL
+wait 200
+expect loaded 6016
+expect rate 16000
+tap SEL
+turn SELECT 1
+tap SEL
+expect confirm 1
+tap SEL
+wait 400
+expect rate 48000
+expect loaded 7776
+tap SEL
+spin SELECT 27
+wait 450
+expect index 32
+expect more 1
+spin SELECT 32
+wait 400
+expect index 64
+expect count 18
+expect more 0
+spin SELECT 6
+wait 200
+expect index 70
+tap SEL
+expect confirm 1
+tap SEL
+wait 200
+expect loaded 576
+tap SEL
+spin SELECT -7
+wait 800
+expect index 63
+spin SELECT -32
+wait 850
+expect index 31
+tap OCT+
+wait 300
+expect folders 1
+expect count 6
+expect folder 1
+turn SELECT 1
+shot folders.png
+tap SEL
+wait 300
+expect count 2
+expect folder 1
+shot sub.png
+turn SELECT 1
+tap SEL
+wait 250
+expect folder 0
+expect count 1
+turn PRESET 1
+tap SEL
+wait 350
+expect slot 1
+expect rate 32000
+expect loaded 4032
+tap SEL
+tap HOME
+wait 200
+expect count 2
+expect index 1
+tap HOME
+wait 250
+expect count 6
+expect index 1
+spin SELECT 3
+tap SEL
+wait 200
+expect count 0
+tap HOME
+wait 200
+expect count 6
+tap OCT+
+wait 800
+expect folders 0
+expect more 1
+usbdrive out
+wait 250
+expect count 0
+usbdrive build/host/stick.img
+wait 750
+expect folders 1
+expect root 1
+expect count 6
+expect index 0
+expect loaded 4032

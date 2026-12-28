@@ -1,0 +1,18 @@
+wait 900
+flash_load out:groups8.bin
+reboot
+wait 900
+expect consistent 1
+expect pad 3
+expect loaded 42000
+expect choke 0
+turn PRESET -1
+expect loaded 42000
+expect choke 0
+turn PRESET -1
+expect loaded 42000
+expect choke 1
+turn PRESET -1
+expect loaded 42000
+expect choke 1
+expect mode 0

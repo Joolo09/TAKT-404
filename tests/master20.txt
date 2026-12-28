@@ -1,0 +1,16 @@
+wait 960
+master 0
+wait 240
+shot mute.png
+master 2048
+wait 240
+shot half.png
+master 4096
+wait 240
+shot full.png
+master 3280
+tap FX
+turn ALGO 1
+wait 270
+shot fx.png
+expect consistent 1

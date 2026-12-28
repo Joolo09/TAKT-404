@@ -1,0 +1,218 @@
+wait 920
+master 3680
+usbdrive build/host/bank.img
+tap SEL
+tap SEL
+wait 500
+tap SEL
+wait 500
+expect loaded 42000
+tap SEQ
+expect view 0
+expect pat 1
+expect allocated 1
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+turn ALGO 1
+tapkey w0
+expect hit12 60
+expect layers 1
+turn K4 5
+expect hit12 65
+tapkey b6
+expect view 4
+turn K1 -8
+expect vel12 95
+turn K2 3
+expect tick12 3
+tapkey b5
+expect tick12 0
+wait 1600
+turn K2 3
+shot detail12.png
+tapkey b6
+turn ALGO -1
+expect hit12 60
+turn PRESET 1
+tapkey w4
+tapkey w12
+turn PRESET 1
+tapkey w0
+tapkey w2
+tapkey w4
+tapkey w6
+tapkey w8
+tapkey w10
+tapkey w12
+tapkey w14
+turn PRESET -2
+spin SELECT -50
+wait 50
+shot steps12.png
+tap OCT+
+expect view 2
+tap REC
+tapkey w1
+expect pat 2
+expect view 0
+expect allocated 2
+expect layers 2
+expect step0 60
+turn ALGO 1
+expect tick12 3
+turn ALGO -1
+tapkey w14
+tapkey w15
+tap OCT+
+tapkey w0
+expect sounding 1
+expect seq 1
+tapkey w1
+expect queued 2
+wait 420
+shot bank12.png
+wait 1600
+expect sounding 2
+expect queued 0
+tap PLAY
+expect seq 0
+expect pat 2
+tapkey b10
+expect view 3
+tapkey w0
+tapkey w1
+tapkey w0
+expect links 3
+turn SELECT -2
+tapkey w0
+expect links 4
+turn SELECT 1
+tap EDIT
+expect links 3
+turn K2 2
+expect repeat12 2
+tap PLAY
+expect chain 1
+expect pos12 0
+wait 2190
+expect sounding 1
+expect pos12 1
+shot chain12.png
+wait 1990
+expect sounding 2
+expect pos12 2
+wait 1940
+expect seq 0
+expect chain 0
+tap SEQ
+expect view 0
+tap OCT-
+expect view 1
+turn K3 14
+expect swing 14
+turn K4 -4
+expect strength 80
+turn K2 -1
+expect quant 1
+turn SELECT 2
+expect click 2
+turn ALGO 1
+tap REC
+expect pre 16
+expect rec 1
+wait 600
+shot count12.png
+wait 1650
+expect pre 0
+shot live12.png
+tap REC
+expect rec 0
+expect seq 1
+tap PLAY
+expect seq 0
+tap SEQ
+expect view 0
+tap SAVE
+tap SAVE
+wait 2200
+expect presult 2
+reboot
+wait 920
+expect layers 2
+expect pat 2
+expect links 3
+expect allocated 2
+expect swing 14
+expect quant 1
+expect strength 80
+expect click 2
+expect consistent 1
+tap SEQ
+tap OCT+
+tapkey w2
+expect pat 3
+expect allocated 3
+tap OCT+
+turn SELECT -1
+tap EDIT
+tap EDIT
+expect allocated 2
+expect links 2
+expect consistent 1
+tap SAVE
+turn K1 1
+wait 700
+tap SEL
+tap SEL
+wait 850
+expect presult 3
+expect layers 2
+expect pat 2
+expect links 3
+expect swing 14
+expect loaded 42000
+expect consistent 1
+tap SEQ
+tap OCT+
+tapkey w4
+turn K2 13
+expect bars 14
+expect allocated 16
+tap OCT+
+tapkey w6
+expect allocated 16
+expect pat 5
+expect consistent 1
+
+tap OCT+
+tapkey w0
+tapkey w1
+tapkey w2
+tapkey w4
+tap OCT-
+tap EDIT
+tap PLAY
+key w0 down
+wait 2180
+key w0 up
+wait 80
+tap EDIT
+tap PLAY
+tap SEQ
+expect step0 0
+expect step1 0
+expect step4 0
+tapkey b5
+expect step0 60
+expect step1 60
+expect step4 60
+tapkey b6
+tapkey b4
+expect step0 60
+tapkey b4
+expect step0 0
+tapkey b5
+expect step0 60
+expect consistent 1

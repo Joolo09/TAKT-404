@@ -1,0 +1,28 @@
+wait 600
+usbdrive build/host/stick.img
+tap SEL
+tap SEL
+wait 260
+tap OCT+
+wait 500
+turn SELECT 1
+tap SEL
+wait 2000
+expect loaded 33333
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+expect dirty 0
+reboot
+wait 600
+expect port 0
+expect slot 0
+expect loaded 33333
+master 3700
+key w0 down
+peakreset
+wait 200
+expect peak_db_min -20
+key w0 up

@@ -1,0 +1,143 @@
+wait 900
+master 3700
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 440
+turn SELECT 1
+tap SEL
+wait 500
+expect pad 0
+expect loaded 9500
+expect checksum 1308617023
+tapkey b1
+tapkey w0
+wait 350
+expect voices 1
+tap HOME
+expect layout 0
+expect voices 0
+tapkey b3
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 1800
+expect dirty 0
+tap SEL
+tapkey w4
+expect targetpad 4
+expect pad 0
+tapkey b1
+wait 20
+expect voices 0
+tap HOME
+expect pad 0
+expect dirty 0
+tap SEL
+expect targetpad 0
+turn ALGO 1
+expect mode 2
+expect index 9
+turn ALGO -1
+expect index 1
+turn K2 -1
+tap REC
+wait 50
+expect cue 1
+expect quiet 1
+turn SELECT 1
+expect cue 0
+tap ARP
+expect region 1
+turn PRESET -1
+expect targetpad 15
+turn PRESET 1
+expect targetpad 0
+turn K4 5
+expect targetpad 5
+tap HOME
+expect region 0
+tap HOME
+expect pad 0
+tap FX
+turn PRESET 1
+expect page 3
+expect pad 1
+turn K1 2
+expect heat 4
+turn PRESET -1
+expect heat 0
+expect pad 0
+tap ENV
+turn PRESET -1
+expect page 2
+expect pad 15
+tap LFO
+turn PRESET 1
+expect page 4
+expect pad 0
+spin K3 100
+turn K1 2
+shot saw.png
+tap EDIT
+turn PRESET 4
+expect page 1
+expect pad 4
+turn PRESET -4
+expect pad 0
+turn K1 20
+expect start 20
+tap HOME
+tap SEL
+tap SEL
+expect confirm 1
+expect page 10
+expect checksum 1308617023
+shot replace.png
+wait 2800
+expect confirm 0
+tap SEL
+expect confirm 1
+turn SELECT 1
+expect confirm 0
+tap SEL
+expect confirm 1
+tap HOME
+expect checksum 1308617023
+expect start 20
+tap SEL
+turn SELECT -1
+tap SEL
+expect confirm 1
+tap SEL
+expect page 0
+expect start 0
+expect end 100
+expect checksum 1953260345
+tap SEL
+turn K1 -1
+wait 300
+usb_play input.wav
+tap REC
+expect confirm 1
+expect capture 0
+tap REC
+expect capture 1
+wait 350
+tap HOME
+usb_play off
+expect capture 0
+expect page 10
+expect checksum 1953260345
+tap HOME
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2100
+expect dirty 0
+reboot
+wait 1000
+expect pad 0
+expect checksum 1953260345

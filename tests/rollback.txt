@@ -1,0 +1,50 @@
+wait 900
+usbdrive build/host/cal.img
+tap SEL
+tap SEL
+wait 440
+turn SELECT 1
+tap SEL
+wait 500
+expect checksum 1308617023
+tap SEL
+turn SELECT 1
+tapkey w4
+tap SEL
+wait 350
+expect pad 4
+expect checksum 1953260345
+turn PRESET -4
+tap EDIT
+turn K1 12
+tap HOME
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+expect dirty 0
+tap SEL
+turn SELECT 1
+tap SEL
+expect confirm 1
+tap SEL
+expect page 10
+expect loaded 9500
+expect checksum 1308617023
+expect start 12
+expect dirty 0
+expect used 19000
+tap HOME
+turn PRESET 4
+expect checksum 1953260345
+tap SAVE
+spin SELECT -40
+wait 80
+tap SAVE
+wait 2000
+reboot
+wait 950
+turn PRESET -4
+expect checksum 1308617023
+expect start 12

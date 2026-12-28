@@ -1,0 +1,35 @@
+wait 940
+flash_load out:alpha16.bin
+reboot
+wait 950
+expect loaded 42000
+expect boost17 6
+expect cue17 9
+expect options17 0
+expect lock15 1
+expect tune -5
+expect level 65
+turn PRESET 3
+expect tune 3
+expect level 75
+expect loaded 10500
+expect group 3
+turn K4 2
+usbdrive build/host/alpha16.img
+tap SAVE
+turn K1 1
+wait 850
+tap SEL
+tap SEL
+wait 900
+expect presult 3
+expect loaded 42000
+expect boost17 6
+expect cue17 9
+expect options17 0
+expect lock15 1
+turn PRESET 1
+expect loaded 10500
+expect level 75
+expect tune 3
+expect consistent 1

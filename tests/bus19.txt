@@ -1,0 +1,61 @@
+wait 920
+tap FX
+turn ALGO 1
+tap OCT+
+expect bus 2
+tap EDIT
+expect page 3
+expect bus 2
+turn ALGO 1
+expect bus2 1
+turn K1 -5
+expect postK1 45
+turn K4 -10
+expect postK4 80
+turn ALGO 1
+expect bus2 2
+turn ALGO -1
+expect postK1 45
+expect postK4 80
+tapkey b7
+expect fxmask 15
+tap GLO
+tapkey b7
+expect fxmask 14
+tap OCT+
+tapkey b8
+expect fxmask 14
+tap OCT+
+tapkey b9
+expect fxmask 14
+tap OCT+
+expect bus 1
+turn ALGO -1
+tap EDIT
+expect page 3
+expect bypass 1
+tap EDIT
+expect bypass 0
+tap REC
+expect page 3
+turn ALGO -1
+expect mfx 49
+turn K2 1
+expect fx2 13
+turn K3 -1
+expect fx3 0
+wait 400
+shot bpm19.png
+key b6 down
+wait 100
+expect grab19 1
+turn ALGO -1
+expect grab19 0
+key b6 up
+press ENV
+wait 80
+expect mute_fx 1
+turn ALGO 1
+expect mute_fx 0
+release ENV
+expect consistent 1
