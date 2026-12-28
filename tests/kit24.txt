@@ -1,0 +1,51 @@
+wait 960
+master 3680
+usbdrive build/host/kit24.img
+tap SEL
+tap SEL
+wait 800
+expect count 17
+tap FX
+wait 100
+expect page 10
+tap FX
+wait 1800
+expect page 0
+expect pad 0
+expect loaded 17199
+expect consistent 1
+turn PRESET 3
+expect loaded 12128
+tap HOME
+wait 300
+expect layout 1
+expect pad 3
+shot keys.png
+wav keys.wav
+tapkey 7
+wait 1300
+tapkey 19
+wait 800
+wavstop
+turn PRESET 4
+expect pad 7
+turn PRESET 4
+expect pad 11
+turn PRESET 4
+expect pad 15
+tap HOME
+expect layout 0
+tap SAVE
+turn SELECT 28
+wait 500
+expect project 29
+tap SAVE
+wait 1800
+expect presult 2
+tap SAVE
+wait 500
+expect ppads 16
+tap SEL
+wait 1700
+expect presult 3
+expect consistent 1

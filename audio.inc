@@ -287,6 +287,7 @@ static float mod_wave(int wave, float x) {
         return x < .5f ? 1 : -1;
     return fm_sinf(x * FM_TWO_PI);
 }
+static volatile unsigned offline24;
 #include "clock.inc"
 static void takt_midi(void) {
     uint32_t m;
@@ -487,9 +488,9 @@ static void worker_t(uint32_t frames) {
     batch.phase = phase;
 }
 #include "mfx.inc"
-void app_render(int32_t *lr, uint32_t n, uint32_t master) {
+static void render24(int32_t *lr, uint32_t n, uint32_t master) {
     const int32_t *in = plat_usb_audio_in();
-    if (busy_t) {
+    if (busy_t && !offline24) {
         silence_t();
         if (capture && in) {
             int r = recorded;
@@ -568,7 +569,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master) {
         takt_off(ARPSRC,-1,0);
         for (int id=0;id<PADS;id++) takt_off(PADSRC+id,-1,0);
     }
-    takt_midi();
+    if (!offline24) takt_midi();
     if (reset_seq) {
         takt_off(SEQSRC, -1, 1);
         beat_t = 0;
@@ -627,7 +628,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master) {
             batch.split = count;
         batch.cue = 0;
         int needs_job = ear.playing || count > batch.split;
-        int parallel = needs_job && frames >= 16 && plat_cpu2_on() && plat_cpu2_run(worker_t, frames);
+        int parallel = !offline24 && needs_job && frames >= 16 && plat_cpu2_on() && plat_cpu2_run(worker_t, frames);
         for (unsigned k = 0; k < batch.split; k++) {
             unsigned j = batch.ids[k];
             voice_block(voices + j, stems[j], frames);
@@ -738,7 +739,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master) {
             padGain17+=.012f*(padTarget-padGain17);
             left*=padGain17;
             right*=padGain17;
-            if (sq.clickLeft && tk.play) {
+            if (!offline24 && sq.clickLeft && tk.play) {
                 float click=click12()*vol11;
                 left+=click; right+=click;
             }
@@ -788,4 +789,13 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master) {
     playhead = head;
 }
 
+void app_render(int32_t *lr,uint32_t n,uint32_t master) {
+    if (offline24) {
+        for (unsigned i=0;i<2*n;i++) lr[i]=0;
+        uint32_t m;
+        while (plat_midi_in(&m,0)) {}
+        return;
+    }
+    render24(lr,n,master);
+}
 #undef Q

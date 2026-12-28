@@ -128,6 +128,11 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "seq_screen.inc"
 static void dials_t(void) {
     if (pr.open) {
+        if (pr.confirm>=3) {
+            mid_t(120,198,&FONT_XS,"USB   /   MIXDOWN",PAPER);
+            mid_t(120,217,&FONT_T,"44.1 kHz    16 bit    Stereo",FAINT);
+            return;
+        }
         static const char *keys[] = {"SELECT", "SAVE", "SEL", "K1", "SELECT", "PRESET", "SEL", "HOME"};
         static const char *tips[] = {"Slot", "Write", "Load", "USB", "Letter", "Move", "OK", "Back"};
         for (int i = 0; i < 4; i++) {
@@ -324,7 +329,7 @@ static void top_t(void) {
 }
 static void title_t(void) {
     if (pr.open) {
-        mid_t(120, 35, &FONT_B, pr.naming ? "EDIT NAME" : pr.previous ? "PREVIOUS" : pr.slot ? "USB PROJECTS" : "INTERNAL", PAPER);
+        mid_t(120, 35, &FONT_B, pr.confirm>=3 ? "EXPORT WAV" : pr.naming ? "EDIT NAME" : pr.previous ? "PREVIOUS" : pr.slot ? "USB PROJECTS" : "INTERNAL", PAPER);
         return;
     }
     if (tk.page==FXPAGE && !tk.dj && (tk.bus || rack_t.id)) {
@@ -335,7 +340,7 @@ static void title_t(void) {
         return;
     }
     if (tk.page==STEPS) { title12(); return; }
-    const char *titles[] = {"KEYS",    "SAMPLE EDIT", "ENVELOPE",  "EFFECTS", "MODULATION", "ARPEGGIO",
+    const char *titles[] = {"CHROMATIC",    "SAMPLE EDIT", "ENVELOPE",  "EFFECTS", "MODULATION", "ARPEGGIO",
                             "PATTERN", "MIDI",        "USB AUDIO", "SYSTEM",  "SAMPLES"};
     const char *name = titles[tk.page];
     if (chop.parts) name=chop.edit?"MARKERS":chop.parts==1?"COPY":"CHOP";
@@ -553,6 +558,23 @@ static void vinyl_screen(void) {
 }
 static void project_screen(void) {
     char slot[3], meta[32];
+    if (pr.confirm>=3) {
+        int chain=pr.confirm==4;
+        char line[24]="Pattern  ";
+        if (chain) cpy_t(line,"Chain",sizeof line);
+        else cpy_t(line+9,padname[bank12.selected],3);
+        mid_t(120,61,&FONT_M,line,PAPER);
+        unsigned bars=bars24(chain);
+        char *end=num_t(meta,G(BPM));
+        cpy_t(end," BPM    /    ",14);
+        cpy_t(num_t(meta+len_t(meta),bars),bars==1?" bar":" bars",6);
+        mid_t(120,91,&FONT_XS,meta,FAINT);
+        mid_t(120,110,&FONT_XS,chain?"One pass + 1.5 s tail":"One loop",PAPER);
+        cv_rect(39,131,162,18,PAPER);
+        mid_t(120,134,&FONT_XS,chain?"SEQ to export":"PLAY to export",INK);
+        mid_t(120,155,&FONT_T,"HOME to cancel",FAINT);
+        return;
+    }
     slot_name(slot);
     cv_rect(92, 59, 56, 28, PAPER);
     mid_t(120, 59 + (28 - FONT_L.h) / 2, &FONT_L, slot, INK);
@@ -591,7 +613,7 @@ static void project_screen(void) {
     if (pr.confirm)
         cv_rect(39, 134, 162, 18, PAPER);
     mid_t(120, 137, &FONT_XS, hint, pr.confirm ? INK : PAPER);
-    mid_t(120, 155, &FONT_T, "HOME to exit", FAINT);
+    mid_t(120, 155, &FONT_T, G(PORT) && tk.connected ? "WAV   PLAY / SEQ" : "HOME to exit", FAINT);
 }
 static void mfx_screen(void) {
     int id=current11();
@@ -637,7 +659,10 @@ static void middle_t(int head) {
                 locked15(chop.dst)?"Protected":ramclip[chop.dst].len?"Pad in use":"Track full",PAPER);
         } else if (pg==TRIM) {
             mid_t(120,54,&FONT_XS,locked15(ID_T)?"OCT- Unlock    + Chop":"OCT- Lock    + Chop",PAPER);
-        } else mid_t(120,54,&FONT_XS,modes[CURRENT_MODE],FAINT);
+        } else {
+            mid_t(120,54,&FONT_XS,modes[CURRENT_MODE],FAINT);
+            mid_t(120,161,&FONT_T,"PRESET Pad   HOME Pads",FAINT);
+        }
     } else if (pg == ADSR || pg == MOD || pg == FXPAGE) {
         graph_t();
         if (pg == FXPAGE)
@@ -747,7 +772,7 @@ static void middle_t(int head) {
                   seeking_t()                      ? "Scanning..."
                   : cue.failed                     ? "Preview unavailable"
                   : cue.opened && !ear.playing     ? "Buffering..."
-                  : tk.count && !br.isdir[tk.file] ? (br.folders ? "SEL Load   OCT- Next" : "EDIT Cut   OCT+ Folders")
+                  : tk.count && !br.isdir[tk.file] ? (br.folders ? "SEL Load   FX Kit" : "EDIT Cut   OCT+ Folders")
                   : br.folders ? (br.base[1] ? "HOME Up    OCT+ All WAV" : "SEL Open    OCT+ All WAV")
                                : "OCT+ Folders",
                   FAINT);

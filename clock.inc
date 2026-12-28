@@ -32,10 +32,10 @@ static int next12(void) {
         sq.current=sq.queued;
         sq.queued=-1;
         sq.chain=0;
-    } else if (sq.chain && bank12.repeat!=1) {
+    } else if (sq.chain && (offline24 || bank12.repeat!=1)) {
         if (++sq.index>=bank12.used) {
             sq.index=0;
-            if (bank12.repeat==2) {
+            if (offline24 || bank12.repeat==2) {
                 sq.chain=tk.play=tk.rec=tk.padRec=tk.motionRec=0;
                 sq.current=bank12.selected;
                 sq.clickLeft=0;

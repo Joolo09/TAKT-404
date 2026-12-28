@@ -1,0 +1,56 @@
+wait 960
+master 3680
+usbdrive build/host/out.img
+tap SAVE
+turn K1 1
+wait 600
+turn SELECT 29
+wait 800
+expect project 30
+expect pvalid 1
+expect ppads 16
+tap SEL
+wait 1900
+expect presult 3
+expect bpm 90
+expect bars 4
+tap SAVE
+wait 500
+tap PLAY
+expect pconfirm 3
+wait 200
+shot export.png
+tap HOME
+expect manager 1
+expect pconfirm 0
+tap PLAY
+expect pconfirm 3
+tap PLAY
+wait 10000
+expect pconfirm 0
+expect seq 0
+expect manager 1
+expect consistent 1
+pressure14
+tap PLAY
+tap PLAY
+wait 10000
+tap HOME
+expect manager 0
+expect consistent 1
+tap SEQ
+tapkey b10
+expect links 0
+tapkey w0
+tapkey w0
+expect links 2
+tap HOME
+tap SAVE
+wait 500
+tap SEQ
+expect pconfirm 4
+tap SEQ
+wait 20000
+expect seq 0
+expect links 2
+expect consistent 1

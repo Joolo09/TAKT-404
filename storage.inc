@@ -137,7 +137,15 @@ static int read_pcm_t(FIL *f, ReaderT *r, int16_t *dst, unsigned room) {
     if (take > r->frames)
         take = r->frames;
     unsigned count = take + r->skip, real = count > r->remain ? r->remain : count;
-    if (real && !read_t(f, raw_t, real * block))
+    if (!f) {
+        // Already decoded mono PCM. Use exactly the same decimator as a USB read.
+        unsigned at=(ear.limit/group-r->remain)*group;
+        for (unsigned i=0;i<real*group;i++) {
+            unsigned x=(uint16_t)cue_sample(at+i);
+            raw_t[2*i]=x;
+            raw_t[2*i+1]=x>>8;
+        }
+    } else if (real && !read_t(f, raw_t, real * block))
         return -1;
     // PCM16 mono in native little-endian order needs no per-frame unpack.
     // Keep the aligned FatFs buffer for USB, including unaligned clip tails.
@@ -187,9 +195,12 @@ static struct {
     unsigned span, written, first;
 } cue;
 // Peak envelope of the actual cue cache, including across lane boundaries.
-static uint8_t wave18[160];
+// TRIM/KEYS and the file browser are mutually exclusive.
+#define wave18 tk.peaks
+static int cached24;
 static void stop_cue(void) {
-    __builtin_memset(wave18,0,sizeof wave18);
+    cached24=0;
+    if (tk.page==FILES) __builtin_memset(wave18,0,160);
     unsigned irq = plat_lock();
     ear.playing = 0;
     plat_unlock(irq);
@@ -201,7 +212,7 @@ static void arm_cue(void) {
     stop_cue();
     if (tk.page == FILES && tk.connected && G(PORT) && !song.quiet) {
         cue.armed = 1;
-        cue.due = plat_ms() + 56;
+        cue.due = plat_ms() + (region.active ? 160 : 56);
     }
 }
 static void cue_fail(void) {
@@ -256,6 +267,7 @@ static void region_fit(void) {
         region.first = region.total - region.length;
     arm_cue();
 }
+static int16_t *pad_tail(int id);
 static void cue_poll(void) {
     if (tk.page != FILES || !tk.connected || !G(PORT) || (song.quiet && !cue.force) || tk.loading ||
         tk.bouncing) {
@@ -281,7 +293,27 @@ static void cue_poll(void) {
         }
         unsigned start = region.active ? region.first : 0;
         unsigned length = region.active ? region.length : r->frames;
-        unsigned space = cache_space(-1);
+        // Keep native PCM outside the destination lane for an immediate import.
+        int reuse=region.active && !ramclip[TARGET_T].len && r->hz<=48000 &&
+            r->frames==region.total && r->hz==region.hz && length<=2*r->hz;
+        unsigned space=reuse?cache_space(LANE(TARGET_T)):0;
+        if (space<length) {
+            // If packed, the empty pad starts exactly at its lane tail.
+            // Read native PCM there first. Downsampling in place is safe:
+            // each source chunk is copied into raw_t before writing output.
+            int id=TARGET_T;
+            int16_t *tail=pad_tail(id);
+            unsigned free24=memory[LANE(id)]+CAP-tail;
+            if (reuse && free24 && free24==(unsigned)room_t(id) && space+free24>=length) {
+                for (int j=ear.spans;j>0;j--) {
+                    ear.buf[j]=ear.buf[j-1];
+                    ear.end[j]=ear.end[j-1]+free24;
+                }
+                ear.buf[0]=tail;ear.end[0]=free24;ear.spans++;
+                space+=free24;
+            } else { reuse=0;space=cache_space(-1); }
+        }
+        cached24=reuse?TARGET_T+1:0;
         if (length > 2 * r->hz)
             length = 2 * r->hz;
         unsigned group = (r->hz + 47999) / 48000;
@@ -443,7 +475,7 @@ static int16_t *pad_tail(int id) {
 }
 static const char *decode_t(FIL *f, int slot, ReaderT r, int live) {
     unsigned room = room_t(slot);
-    unsigned start = region.active ? region.first : 0;
+    unsigned start = f && region.active ? region.first : 0;
     unsigned length = region.active ? region.length : r.frames;
     if (room < 256)
         return "Track full";
@@ -494,6 +526,23 @@ static const char *decode_t(FIL *f, int slot, ReaderT r, int live) {
 static void load_t(int manual, int confirmed) {
     if (seeking_t()) {
         app_say("Scanning", "");
+        return;
+    }
+    if (!manual && region.active && cached24==TARGET_T+1 && !tk.play && !tk.arp &&
+        !ramclip[TARGET_T].len && !locked15(TARGET_T) && ear.limit==region.length &&
+        tk.connected && plat_drive_usb() && !cue.failed && !cue.armed) {
+        int id=TARGET_T;
+        activity_t("Loading WAV");
+        busy_t=1;
+        silence_t();
+        while (cue.opened && tk.connected && plat_drive_usb()) cue_poll();
+        int ok=cached24 && !cue.failed && cue.written==ear.limit && plat_drive_usb();
+        stop_cue();
+        ReaderT pcm={.frames=ear.limit,.hz=ear.hz,.ch=1,.bytes=2,.format=1,.group=1};
+        const char *why=ok?decode_t(0,id,pcm,0):"Drive error";
+        if (why) { busy_t=0; app_say(why,""); return; }
+        region.active=0;
+        commit_pad(id);
         return;
     }
     stop_cue();

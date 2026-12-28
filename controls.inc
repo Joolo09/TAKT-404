@@ -50,6 +50,7 @@ static void port_t(void) {
     tk.redraw = 1;
 }
 #include "projects.inc"
+#include "kit24.inc"
 #include "fx_controls.inc"
 #include "chop.inc"
 static void toggle_step(int j);
@@ -202,11 +203,11 @@ static void turn_t(int role, int d) {
             tk.focus = 3;
             return;
         }
-        if (IS_PADS && tk.page <= MOD) {
+        if (tk.page==MAIN || (IS_PADS && tk.page <= MOD)) {
             int id = (ID_T + PADS + d % PADS) % PADS;
             song.pick[LANE(id)] = id / 4;
             song.slot = LANE(id);
-            if (tk.page == TRIM)
+            if (tk.page == TRIM || !IS_PADS)
                 peaks_t();
         } else {
             int next = (song.slot + LANES + d % LANES) % LANES;
@@ -410,6 +411,10 @@ static void button_t(int b) {
             browser_move(1);
             return;
         }
+        return;
+    }
+    if (tk.page==FILES && G(PORT) && br.folders && !region.active && b==B_FX) {
+        import24(replacing);
         return;
     }
     if (region.active && b == B_FX) {
@@ -874,9 +879,9 @@ static void poll_t(void) {
             int b=e.key-NKEYS;
             if (e.vel) {
                 tk.btn|=BIT_T(b);
-                int project=pr.open && (b==B_SAVE || b==B_SEL || b==B_EDIT);
+                int project=pr.open && (b==B_SAVE || b==B_SEL || b==B_EDIT || b==B_PLAY || b==B_SEQ);
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
-                    (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC);
+                    (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
                 if ((project || file) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
@@ -931,6 +936,7 @@ void app_init(void) {
     (void)plat_cpu2_set(1);
 #endif
     region.active = 0;
+    cached24=offline24=0;
     cue_level = tail_cue = 0;
     busy_t = capture = recorded = flush_t = 0;
     silence_t();

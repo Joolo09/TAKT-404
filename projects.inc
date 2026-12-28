@@ -139,6 +139,7 @@ static int write_block(FIL *f, const void *buf, unsigned n) {
     UINT written = 0;
     return f_write(f, buf, n, &written) == FR_OK && written == n;
 }
+#include "export24.inc"
 static int project_write(int current, const int status[2]) {
     int next = 0;
     unsigned seq = 1;
@@ -375,8 +376,16 @@ static void project_button(int b) {
             pr.naming = 0;
         return;
     }
+    if (pr.confirm>=3 && b!=B_PLAY && b!=B_SEQ) {
+        pr.confirm=0;
+        return;
+    }
     if (b == B_HOME) {
         pr.open = 0;
+        return;
+    }
+    if (b==B_PLAY || b==B_SEQ) {
+        export24(b==B_SEQ);
         return;
     }
     if (pr.slot && !project_drive()) {

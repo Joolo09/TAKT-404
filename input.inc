@@ -28,6 +28,7 @@ static void edge13(int key,int v) {
 void app_tick(void) {
     if (!input13.enabled) return;
     unsigned btn=plat_buttons(), raw=plat_keys();
+    if (offline24 && (btn&BIT_T(B_HOME))) offline24=2; // Latch quick cancel even during USB writes.
     unsigned changed=btn^input13.buttons;
     if (changed) {
         for (int j=0;j<NB;j++)
