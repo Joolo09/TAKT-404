@@ -5,11 +5,13 @@
 #define MAXPATH_T 768
 #define ROWS_T 32
 #define DEPTH_T 24
-static char row_lo[16][MAXPATH_T] PLAT_SPARE;
-static char row_hi[16][MAXPATH_T] PLAT_POOL;
-static char *row_t(int i) {
-    return i < 16 ? row_lo[i] : row_hi[i - 16];
-}
+// Exact UTF-8 paths, packed consecutively. Normal pages still have 32
+// entries. Even a worst-case page always fits a complete 16-pad kit.
+// All pages keep absolute file indices when long prefixes force a split.
+static char paths28[16*MAXPATH_T] PLAT_SPARE;
+static uint16_t offset28[ROWS_T+1];
+_Static_assert(sizeof paths28<=65535,"path offsets");
+static const char *row_t(int i) { return paths28+offset28[i]; }
 static struct {
     uint32_t moved;
     // SEL commits a directory on release only if its selection is unchanged.
@@ -138,14 +140,17 @@ static void browser_add(int dir) {
         br.skip--;
         return;
     }
-    if (tk.count == ROWS_T) {
+    unsigned bytes=len_t(br.path)+1;
+    if (tk.count==ROWS_T || offset28[tk.count]+bytes>sizeof paths28) {
         br.more = 1;
         br.pending_dir = dir;
         tk.redraw = 1;
         return;
     }
     br.isdir[tk.count] = (uint8_t)dir;
-    cpy_t(row_t(tk.count++), br.path, MAXPATH_T);
+    __builtin_memcpy(paths28+offset28[tk.count],br.path,bytes);
+    offset28[tk.count+1]=offset28[tk.count]+bytes;
+    tk.count++;
     int next = clamp(br.seek, 0, tk.count - 1);
     if (tk.file != next)
         arm_cue();
@@ -156,9 +161,9 @@ static int seeking_t(void) {
     return br.active && !br.more && (br.skip || br.seek >= tk.count);
 }
 static void browser_next(void) {
-    br.offset += ROWS_T;
+    br.offset += tk.count;
+    br.seek -= tk.count;
     br.more = tk.count = 0;
-    br.seek -= ROWS_T;
     browser_add(br.pending_dir);
 }
 static void browser_move(int d) {
@@ -170,6 +175,8 @@ static void browser_move(int d) {
     arm_cue();
     br.moved = plat_ms();
     // Accumulate turns even when the previous page is still being scanned.
+    // The target may be many virtual pages away. Never discard overshoot
+    // at a variable-length page boundary.
     int n = (seeking_t() ? br.seek : tk.file) + d;
     if (n < 0 && br.offset) {
         int absolute = br.offset + n;
@@ -178,7 +185,7 @@ static void browser_move(int d) {
         browser_begin(absolute / ROWS_T * ROWS_T, absolute % ROWS_T);
     } else {
         br.seek = clamp(n, 0, br.active ? 65535 : tk.count - 1);
-        if (br.more && br.seek >= ROWS_T)
+        if (br.more && br.seek >= tk.count)
             browser_next();
         else if (tk.count)
             tk.file = clamp(br.seek, 0, tk.count - 1);
@@ -235,7 +242,7 @@ static void browser_tick(void) {
             br.ends[++br.depth] = len_t(br.path);
         } else {
             browser_add(dir);
-            if (br.more && br.seek >= ROWS_T)
+            if (br.more && br.seek >= tk.count)
                 browser_next();
         }
     }

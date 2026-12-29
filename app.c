@@ -17,7 +17,7 @@ typedef struct {
 static int16_t memory[LANES][CAP] PLAT_POOL;
 #define PADS 16
 #define LANE(id) ((id) & 3)
-static Clip ramclip[PADS];
+static Clip ramclip[PADS] PLAT_SPARE;
 enum { GATE, LOOP, SHOT, BACK, SLICE };
 enum {
     TUNE,

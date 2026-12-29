@@ -102,7 +102,7 @@ static const char *wav_open_t(FIL *f, ReaderT *r) {
 }
 // FatFs has exactly one decoder at a time. Preserve filter history across sectors
 // and cache spans. Eight output samples of group delay are trimmed and flushed.
-static int16_t fir_hist[256];
+static int16_t fir_hist[256] PLAT_SPARE;
 static int select_pcm(FIL *f, ReaderT *r, unsigned start, unsigned length, unsigned group) {
     if (start >= r->frames || length > r->frames - start || group < 1 || group > 8 || length < group)
         return 0;
