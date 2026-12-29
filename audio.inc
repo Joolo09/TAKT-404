@@ -329,9 +329,10 @@ static float attack[LANES], sustain[LANES], decay[LANES], pitch[LANES];
 static float stems[NUMV + 1][APP_BLOCK] PLAT_POOL;
 static volatile unsigned jobs_t;
 static struct {
-    unsigned ids[NUMV], split, count, phase, read, cue;
+    unsigned ids[NUMV], split, count, phase, read, cue, hq;
     VoiceT next[NUMV];
 } batch;
+#include "pitch28.inc"
 static void voice_block(VoiceT *v, float *dst, unsigned count) {
     int l = v->lane;
     const int16_t *data = ramclip[v->pad].data;
@@ -350,6 +351,8 @@ static void voice_block(VoiceT *v, float *dst, unsigned count) {
     float slope=(target==v->level) ? 0.f : (target-v->level)/count;
     const int reverse=v->mode==BACK, loop=v->mode==LOOP;
     const float increment=reverse?-speed:speed;
+    Kernel28 bank=batch.hq && (speed!=1.f || v->fraction || (int)v->pos!=v->pos)
+        ?kernel28(speed):0;
     const float fade=loop?fm_minf((v->hi-v->lo)*.08f,speed*32.f):speed*46.f;
     // Sustain in the interior of a clip: no gain, edge or envelope
     // transitions in this block. Guard both ends, including the second
@@ -371,7 +374,8 @@ static void voice_block(VoiceT *v, float *dst, unsigned count) {
         }
         for (unsigned i=0;i<count;i++) {
             int k=(int)pos;
-            float a=data[k]+(pos-k)*(data[k+1]-data[k]);
+            float a=bank ? sample28(bank,data,pos,k,v->lo,v->hi)
+                         : data[k]+(pos-k)*(data[k+1]-data[k]);
             dst[i]=a*v->amp*v->vel*v->level;
             float diff=increment-correction;
             float next=pos+diff;
@@ -390,7 +394,8 @@ static void voice_block(VoiceT *v, float *dst, unsigned count) {
         }
         int k = (int)v->pos;
         int k1 = k + 1 < v->hi ? k + 1 : (v->mode == LOOP ? v->lo : k);
-        float a = data[k] + (v->pos - k) * (data[k1] - data[k]);
+        float a=bank ? sample28(bank,data,v->pos,k,v->lo,v->hi)
+                     : data[k] + (v->pos - k) * (data[k1] - data[k]);
         if (v->stage==4) {
             v->amp+=fm_maxf(attack[l],.00390625f);
             if (v->amp>=.25f) {
@@ -594,6 +599,9 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
     }
     // Phase is in BPM units per output sample. One sixteenth is 15 * Fs units.
     float peak = 0;
+    // Take one snapshot for both cores, including any job retry.
+    // Always use the requested mode for offline printing.
+    batch.hq=hq28() && (offline24 || budget==NUMV);
     float padTarget=2.f*gain17(0);
     float previewGain = gain17(1) * master * song.previewGain * (.005625f / (32768.f * 4096.f));
 
@@ -777,6 +785,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
         base += frames;
     }
 
+    if (tk.sound28.open && !offline24) measure28(lr,n);
     // A gain ramp towards zero otherwise stalls in subnormal floats.
     // Once per 128 frames is early enough even for the 0.012 cue ramp.
     if (cue_level < 1.e-25f) cue_level=0;

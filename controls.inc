@@ -11,6 +11,7 @@ static void page_t(int p) {
     }
     tk.motionRec=tk.fxGrab=tk.fxAssign=tk.bus=tk.fxMute=0;
     tk.groupPad = tk.tempoUntil = 0;
+    tk.sound28.open=tk.ram28.open=0;
     if (tk.page == FILES) {
         region.active = 0;
         stop_cue();
@@ -58,6 +59,7 @@ static void port_t(void) {
 #include "fx_controls.inc"
 #include "chop.inc"
 #include "memory28.inc"
+#include "sound28.inc"
 static void toggle_step(int j);
 #include "play25.inc"
 #include "seq_controls.inc"
@@ -157,6 +159,7 @@ static void turn_t(int role, int d) {
     tk.clearPad = tk.replace = 0;
     tk.intro = 0;
     d = clamp(d, -1024, 1024);
+    if (tk.sound28.open) {sound_turn28(role,d);return;}
     if (tk.ram28.open) {memory_turn28(role,d);return;}
     if (chop.parts) { chop_turn(role,d); return; }
     if (pr.open) {
@@ -335,6 +338,7 @@ static void button_t(int b) {
         project_button(b);
         return;
     }
+    if (tk.sound28.open) {sound_button28(b);return;}
     if (tk.ram28.open) {memory_button28(b);return;}
     if (tk.gen25) {gen_button25(b);return;}
     if (tk.perf25 && button25(b)) return;
@@ -362,6 +366,9 @@ static void button_t(int b) {
             suggest_chop(id+1);
         }
         return;
+    }
+    if ((tk.groupPad && b==B_EDIT) || (tk.page==FILES && G(PORT) && !region.active && b==B_ENV)) {
+        open_sound28();return;
     }
     if ((tk.page==FILES && b==B_LFO) || (tk.groupPad && b==B_GLO)) {
         open_memory28();return;
@@ -814,6 +821,22 @@ static void key13(int k,int velocity) {
                     }
             return;
         }
+        if (tk.sound28.open) {
+            tk.pads|=BIT_T(k);
+            tk.sound28.help=tk.notice=0;
+            tk.redraw=1;
+            for (int id=0;id<PADS;id++) if (k==whites[id]) {
+                if (tk.page==MAIN)
+                    live_key_t(k,G(VEL)==1?100:G(VEL)==2?127:velocity);
+                else {
+                    song.pick[LANE(id)]=id/4;
+                    song.slot=LANE(id);
+                    sound_button28(B_SEL);
+                }
+                break;
+            }
+            return;
+        }
         if (tk.ram28.open) {
             tk.pads|=BIT_T(k);
             for (int i=0;i<PADS;i++) if (k==whites[i]) tk.ram28.pad=i;
@@ -1133,6 +1156,8 @@ static int consistent_t(void) {
         if (song.group[i] > GROUPS_T || song.choke[i] != (song.group[i] == 1))
             return 0;
     for (int l=0;l<LANES;l++) if (capacity28(l)<used28(l) || capacity28(l)>PAIR28) return 0;
+    if (tk.sound28.open && ((tk.page!=MAIN && tk.page!=FILES) || tk.groupPad ||
+        tk.ram28.open || pr.open || lab27.open || region.active)) return 0;
     if (tk.ram28.open && ((tk.page!=FILES && !tk.groupPad) || tk.ram28.pad>=PADS ||
         tk.ram28.share[0]>200 || tk.ram28.share[1]>200 || pr.open || lab27.open || ear.playing)) return 0;
     if (lab27.open && (!chop.parts || lab27.dst>=PADS || lab27.first<0 ||
@@ -1330,6 +1355,11 @@ int app_expect(const char *s, int *got) {
     CHECK("bounce", tk.bouncing);
     CHECK("layout", G(HUE));
     CHECK("used", used28(LANE(ID_T)));
+    CHECK("sound28",tk.sound28.open);
+    CHECK("hq28",hq28());
+    CHECK("hqlive28",batch.hq);
+    CHECK("lim28",!!meter28.limit);
+    CHECK("meter28",!!(meter28.peak[0] || meter28.peak[1]));
     CHECK("ram28",tk.ram28.open);
     CHECK("capA",capacity28(0));
     CHECK("capB",capacity28(1));

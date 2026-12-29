@@ -142,11 +142,7 @@ static void setup_turn17(int role,int k,int d) {
     if (role==EN_SELECT || role==EN_PRESET) sq.row=clamp(sq.row+d,0,3);
     else if (role==EN_ALGO) set17(d>0);
     else if (k==0 || k==1) {
-        int prior=boost17(k),next=clamp(prior+d,0,3);
-        if (next==prior) return;
-        int shift=2*k;
-        mix15.options=(mix15.options&~(3<<shift)) | (((next+2-k)&3)<<shift);
-        tk.dirty=1;
+        trim28(k,d);
     } else if (k==2) {
         int v=clamp(G(LENGTH)+d,1,16);
         if (v==G(LENGTH)) return;

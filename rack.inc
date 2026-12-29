@@ -113,6 +113,9 @@ static Session studio;
 // The old reserved byte was zero. Keep the session and disk layouts identical.
 // Bits 0..3 index two independent 3 dB trims. Zero encodes +6 / +9 dB.
 enum { FOLLOW17=16, NEXT17=32, SILENT17=64, WRAP17=128 };
+static int hq28(void) {
+    return tagged28(&rack_t) && (rack_t.options28&1);
+}
 static int boost17(int cue) {
     return ((mix15.options>>(cue*2)) + 2 + cue)&3;
 }

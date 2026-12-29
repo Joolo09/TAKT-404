@@ -130,7 +130,9 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "seq_screen.inc"
 #include "lab_screen27.inc"
 #include "memory_screen28.inc"
+#include "sound_screen28.inc"
 static void dials_t(void) {
+    if (tk.sound28.open) {sound_dials28();return;}
     if (tk.ram28.open) {memory_dials28();return;}
     if (lab27.open) {lab_dials27();return;}
     if (pr.open) {
@@ -351,6 +353,12 @@ static void top_t(void) {
     }
 }
 static void title_t(void) {
+    if (tk.sound28.open) {
+        mid_t(107,35,&FONT_B,"SOUND",PAPER);
+        cv_rect(149,35,24,16,PAPER);
+        mid_t(161,35,&FONT_B,padname[ID_T],INK);
+        return;
+    }
     if (tk.ram28.open) {
         mid_t(102,35,&FONT_B,"SAMPLE RAM",PAPER);
         cv_rect(166,35,23,16,PAPER);
@@ -438,7 +446,8 @@ static void pad_screen(void) {
     if (tk.groupPad) {
         mid_t(166, 62, &FONT_XS, "GROUP", FAINT);
         mid_t(166, 80, &FONT_L, group_text[group], PAPER);
-        mid_t(166, 117, &FONT_XS, "SELECT", FAINT);
+        mid_t(166, 111, &FONT_T, "SELECT", FAINT);
+        mid_t(166, 126, &FONT_T, "EDIT Sound", PAPER);
         mid_t(120,143,&FONT_XS,"ENV Levels   LFO Scale",PAPER);
         mid_t(120,157,&FONT_T,"FX Link   PLAY Tap   GLO RAM",FAINT);
         return;
@@ -684,6 +693,7 @@ static void mfx_screen(void) {
     mid_t(120,147,&FONT_XS,hint,FAINT);
 }
 static void middle_t(int head) {
+    if (tk.sound28.open) {sound_screen28();return;}
     if (tk.ram28.open) {memory_screen28();return;}
     if (lab27.open) {lab_screen27();return;}
     if (pr.open) {
@@ -918,6 +928,7 @@ void app_frame(void) {
         tk.redraw=1;
     }
     static unsigned last_mask, last_hold;
+    if (tk.sound28.open && !tk.sound28.help && now-tk.drawn>=50) tk.redraw=1;
     if (tk.page == PANEL && now - tk.drawn >= 400)
         tk.redraw = 1;
     if (last_hold != hold_mask)

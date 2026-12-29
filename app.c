@@ -170,6 +170,7 @@ static const uint8_t whites[16] = PLAT_WHITE_KEYS;
 enum { MAIN, TRIM, ADSR, FXPAGE, MOD, ARPSET, STEPS, MIDISET, USBSET, PANEL, FILES };
 static struct {
     struct { uint8_t open, pad, help, share[2]; } ram28;
+    struct { uint8_t open, help; } sound28;
     int page, focus, dirty, redraw, rec, arp, cursor, arpindex, bar;
     volatile int play, step, playingBar, clockDirty;
     uint32_t pads, padHeld, intro;

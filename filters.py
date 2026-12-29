@@ -30,4 +30,16 @@ for step in [1,1.25,1.6,2,2.7,3.8,5.5,8]:
         lines.append(coeffs(16, 1 if step==1 else .89/step, 7+s/32)+',')
     lines.append('},')
 lines.append('};')
+# Pitch resampling. Exact unity at integer positions while tuning down.
+# Geometric steps cover musically useful upward ratios. Each bank is
+# band-limited for its *largest* step. Signed Q14 is safe for a 32-bit MAC.
+rates=[1,1.122463,1.259922,1.414214,1.587402,1.781798,2,2.244925,2.519843,2.828428,3.174803,3.563595,4,5.04,6.35,8,12,16,24,32]
+lines.append('static const float pitch_rates28[]={'+','.join(str(float(r))+'f' for r in rates)+'};')
+lines.append('static const int16_t fir_pitch28[][65][32]={')
+for step in rates:
+    lines.append('{')
+    for s in range(65):
+        lines.append(coeffs(32, 1 if step==1 else .89/step, 15+s/64)+',')
+    lines.append('},')
+lines.append('};')
 Path('filters.h').write_text('\n'.join(lines)+'\n')
