@@ -57,6 +57,7 @@ static void port_t(void) {
 #include "kit24.inc"
 #include "fx_controls.inc"
 #include "chop.inc"
+#include "memory28.inc"
 static void toggle_step(int j);
 #include "play25.inc"
 #include "seq_controls.inc"
@@ -156,6 +157,7 @@ static void turn_t(int role, int d) {
     tk.clearPad = tk.replace = 0;
     tk.intro = 0;
     d = clamp(d, -1024, 1024);
+    if (tk.ram28.open) {memory_turn28(role,d);return;}
     if (chop.parts) { chop_turn(role,d); return; }
     if (pr.open) {
         project_turn(role, d);
@@ -333,6 +335,7 @@ static void button_t(int b) {
         project_button(b);
         return;
     }
+    if (tk.ram28.open) {memory_button28(b);return;}
     if (tk.gen25) {gen_button25(b);return;}
     if (tk.perf25 && button25(b)) return;
     if (tk.dj) {
@@ -359,6 +362,9 @@ static void button_t(int b) {
             suggest_chop(id+1);
         }
         return;
+    }
+    if ((tk.page==FILES && b==B_LFO) || (tk.groupPad && b==B_GLO)) {
+        open_memory28();return;
     }
     if (tk.page==STEPS && seq_button(b,confirmed)) return;
     if (tk.page==FXPAGE && button11(b))
@@ -808,6 +814,13 @@ static void key13(int k,int velocity) {
                     }
             return;
         }
+        if (tk.ram28.open) {
+            tk.pads|=BIT_T(k);
+            for (int i=0;i<PADS;i++) if (k==whites[i]) tk.ram28.pad=i;
+            tk.ram28.help=tk.notice=0;
+            tk.redraw=1;
+            return;
+        }
         if (chop.parts) {
             tk.pads|=BIT_T(k);
             if (lab27.saving) return; // A key queued before the SAVE edge was drained.
@@ -951,7 +964,7 @@ static void poll_t(void) {
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
                     (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
                 int chopAction=chop.parts && (b==B_SEL || b==B_SEQ || b==B_SAVE || b==B_LFO);
-                if ((project || file || chopAction || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
+                if ((project || file || chopAction || (tk.ram28.open && b==B_SEL) || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
                         br.pendingDir=pr.confirm=tk.replace=0;
@@ -989,7 +1002,7 @@ void app_init(void) {
     input13.enabled=0;
     gatePanic13=lights13.valid=0;
     for (int i=0;i<PADS;i++) attackStamp13[i]=plat_ms()-500;
-    tk = (__typeof__(tk)){0};
+    tk = (__typeof__(tk)){.page=MAIN};
     pr = (__typeof__(pr)){0};
     jobs_t = 0;
     deck_div = 2;
@@ -1009,8 +1022,6 @@ void app_init(void) {
     cue_level = tail_cue = 0;
     busy_t = capture = recorded = flush_t = 0;
     silence_t();
-    restore_t(0);
-    restore_t(1);
     song = (Project){0};
     cue.opened = cue.armed = cue.failed = ear.playing = reset_seq = 0;
     rack_init();
@@ -1069,6 +1080,9 @@ void app_init(void) {
         song.magic = MAGIC_PAD;
     }
     if (fresh || !extended || !mix_valid(&mix15)) inherit_mix();
+    // Read layout preferences before placing the two flash pairs.
+    restore_t(0);
+    restore_t(1);
     lab27=(__typeof__(lab27)){0};
     chop.parts=roll_mask=roll_phase=0;
     restore_groups();
@@ -1118,6 +1132,9 @@ static int consistent_t(void) {
     for (int i = 0; i < PADS; i++)
         if (song.group[i] > GROUPS_T || song.choke[i] != (song.group[i] == 1))
             return 0;
+    for (int l=0;l<LANES;l++) if (capacity28(l)<used28(l) || capacity28(l)>PAIR28) return 0;
+    if (tk.ram28.open && ((tk.page!=FILES && !tk.groupPad) || tk.ram28.pad>=PADS ||
+        tk.ram28.share[0]>200 || tk.ram28.share[1]>200 || pr.open || lab27.open || ear.playing)) return 0;
     if (lab27.open && (!chop.parts || lab27.dst>=PADS || lab27.first<0 ||
         lab27.frames<256 || lab27.first+lab27.frames>ramclip[ID_T].len ||
         lab27.norm>5 || lab27.ratio<50 || lab27.ratio>200 ||
@@ -1153,8 +1170,8 @@ static int consistent_t(void) {
         if (!c->len)
             continue;
         int l = LANE(i);
-        if (c->len < 256 || c->len > CAP || c->hz < 1000 || c->hz > 96000 ||
-            c->data < memory[l] || c->data > memory[l] + CAP - c->len)
+        if (c->len < 256 || c->len > capacity28(l) || c->hz < 1000 || c->hz > 96000 ||
+            c->data < lane28(l) || c->data > end28(l) - c->len)
             return 0;
         for (int j = l; j < i; j += LANES) {
             const Clip *other = ramclip + j;
@@ -1312,7 +1329,13 @@ int app_expect(const char *s, int *got) {
     CHECK("padrec", tk.padRec);
     CHECK("bounce", tk.bouncing);
     CHECK("layout", G(HUE));
-    CHECK("used", CAP - room_t(ID_T) + ramclip[ID_T].len);
+    CHECK("used", used28(LANE(ID_T)));
+    CHECK("ram28",tk.ram28.open);
+    CHECK("capA",capacity28(0));
+    CHECK("capB",capacity28(1));
+    CHECK("capC",capacity28(2));
+    CHECK("capD",capacity28(3));
+    CHECK("room28",room_t(TARGET_T));
     CHECK("choke", song.group[ID_T]);
     CHECK("group_pad", tk.groupPad);
     CHECK("group", song.group[tk.groupPad ? tk.groupPad - 1 : ID_T]);

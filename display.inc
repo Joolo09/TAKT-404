@@ -129,7 +129,9 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "roll_screen26.inc"
 #include "seq_screen.inc"
 #include "lab_screen27.inc"
+#include "memory_screen28.inc"
 static void dials_t(void) {
+    if (tk.ram28.open) {memory_dials28();return;}
     if (lab27.open) {lab_dials27();return;}
     if (pr.open) {
         if (pr.confirm>=3) {
@@ -349,6 +351,12 @@ static void top_t(void) {
     }
 }
 static void title_t(void) {
+    if (tk.ram28.open) {
+        mid_t(102,35,&FONT_B,"SAMPLE RAM",PAPER);
+        cv_rect(166,35,23,16,PAPER);
+        mid_t(177,35,&FONT_B,padname[tk.ram28.pad],INK);
+        return;
+    }
     if (pr.open) {
         mid_t(120, 35, &FONT_B, pr.confirm>=3 ? "EXPORT WAV" : pr.naming ? "EDIT NAME" : pr.previous ? "PREVIOUS" : pr.slot ? "USB PROJECTS" : "INTERNAL", PAPER);
         return;
@@ -432,7 +440,7 @@ static void pad_screen(void) {
         mid_t(166, 80, &FONT_L, group_text[group], PAPER);
         mid_t(166, 117, &FONT_XS, "SELECT", FAINT);
         mid_t(120,143,&FONT_XS,"ENV Levels   LFO Scale",PAPER);
-        mid_t(120,157,&FONT_T,"FX Link   PLAY Tap BPM",FAINT);
+        mid_t(120,157,&FONT_T,"FX Link   PLAY Tap   GLO RAM",FAINT);
         return;
     }
     paint4(numerals_404 + 912 * ((id + 1) / 10), 129, 59, 38, 48);
@@ -676,6 +684,7 @@ static void mfx_screen(void) {
     mid_t(120,147,&FONT_XS,hint,FAINT);
 }
 static void middle_t(int head) {
+    if (tk.ram28.open) {memory_screen28();return;}
     if (lab27.open) {lab_screen27();return;}
     if (pr.open) {
         project_screen();
@@ -747,7 +756,7 @@ static void middle_t(int head) {
         } else if (!G(PORT)) {
             mid_t(120, 84, &FONT_B, "SEL   /   Connect drive", PAPER);
             mid_t(120, 114, &FONT_S, "REC   /   Sample USB audio", FAINT);
-            mid_t(120, 140, &FONT_XS, "White key selects the pad", a);
+            mid_t(120, 140, &FONT_XS, "White key Pad   LFO RAM", a);
         } else if (!tk.connected) {
             mid_t(120, 88, &FONT_B, "Waiting for drive", PAPER);
             mid_t(120, 117, &FONT_S, "Powered OTG   /   FAT32", FAINT);
@@ -810,7 +819,7 @@ static void middle_t(int head) {
                   seeking_t()                      ? "Scanning..."
                   : cue.failed                     ? "Preview unavailable"
                   : cue.opened && !ear.playing     ? "Buffering..."
-                  : tk.count && !br.isdir[tk.file] ? (br.folders ? "SEL Load   FX Kit" : "EDIT Cut   OCT+ Folders")
+                  : tk.count && !br.isdir[tk.file] ? (br.folders ? "SEL Load  FX Kit  LFO RAM" : "EDIT Cut   OCT+ Folders")
                   : br.folders ? (br.base[1] ? "HOME Up    OCT+ All WAV" : "SEL Open    OCT+ All WAV")
                                : "OCT+ Folders",
                   FAINT);

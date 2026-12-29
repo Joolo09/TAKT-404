@@ -14,7 +14,18 @@ typedef struct {
     char name[48];
 } Clip;
 
-static int16_t memory[LANES][CAP] PLAT_POOL;
+// Keep the two existing flash pairs. Within each pair, the split may
+// move while the audio engine is stopped. Pointers stay stable in play.
+#define PAIR28 (2*CAP)
+static int16_t pool28[2][PAIR28] PLAT_POOL;
+static int split28[2];
+static int capacity28(int l) {
+    return l<2?split28[l]:PAIR28-split28[l-2];
+}
+static int16_t *lane28(int l) {
+    return pool28[l&1]+(l<2?0:split28[l-2]);
+}
+static int16_t *end28(int l) {return lane28(l)+capacity28(l);}
 #define PADS 16
 #define LANE(id) ((id) & 3)
 static Clip ramclip[PADS] PLAT_SPARE;
@@ -136,11 +147,19 @@ static const Clip *clip_at(int l) {
     return ramclip + PICK(l);
 }
 static int room_t(int id) {
-    int n = CAP;
+    int n = capacity28(LANE(id));
     for (int p = LANE(id); p < PADS; p += 4)
         if (p != id)
             n -= ramclip[p].len;
     return n;
+}
+static int used28(int l) {
+    int n=0;
+    for (int p=l;p<PADS;p+=LANES) n+=ramclip[p].len;
+    return n;
+}
+static int divider28(int low,int high,int share) {
+    return clamp(share*441,low,PAIR28-high);
 }
 static const char *const padname[] = {"01", "02", "03", "04", "05", "06", "07", "08",
                                       "09", "10", "11", "12", "13", "14", "15", "16"};
@@ -150,6 +169,7 @@ static const char *const dests[] = {"Pitch", "Amp", "Tone", "Pan"};
 static const uint8_t whites[16] = PLAT_WHITE_KEYS;
 enum { MAIN, TRIM, ADSR, FXPAGE, MOD, ARPSET, STEPS, MIDISET, USBSET, PANEL, FILES };
 static struct {
+    struct { uint8_t open, pad, help, share[2]; } ram28;
     int page, focus, dirty, redraw, rec, arp, cursor, arpindex, bar;
     volatile int play, step, playingBar, clockDirty;
     uint32_t pads, padHeld, intro;

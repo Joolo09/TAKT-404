@@ -40,7 +40,7 @@ static void snap16(void) {
     }
 }
 static int chop_vacant(int id) {
-    return !ramclip[id].len && !locked15(id) && memory[LANE(id)]+CAP-pad_tail(id)>=chop_length();
+    return !ramclip[id].len && !locked15(id) && end28(LANE(id))-pad_tail(id)>=chop_length();
 }
 static void suggest_chop(int start) {
     for (int j=0;j<PADS;j++) {
@@ -55,9 +55,12 @@ static void hear_chop(int part,int vel) {
     tk.notice=0;
     tk.redraw=1;
     // Snapshot bounds into the event. The panel may move a marker before
-    // the audio callback gets to it. Each lane holds at most 44100 frames.
-    unsigned range=((unsigned)chop.mark[part]<<16)|chop.mark[part+1];
-    if (G(LOCAL)) queue_pad(CHOPSRC,(int)range,vel,ID_T);
+    // the audio callback gets to it. Two 17-bit bounds fit in the
+    // note word plus two unused high bits of the 16-bit velocity field.
+    unsigned a=chop.mark[part],b=chop.mark[part+1];
+    unsigned range=(a<<16)|(b&65535u);
+    int flags=((a>>16)<<8)|((b>>16)<<9);
+    if (G(LOCAL)) queue_pad(CHOPSRC,(int)range,vel|flags,ID_T);
 }
 #include "lab27.inc"
 static void chop_turn(int role,int d) {

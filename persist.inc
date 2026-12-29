@@ -172,15 +172,19 @@ static int decode_flash(int base, const uint8_t *p, unsigned bytes) {
     for (int j = 0; j < count; j++) {
         SavedT *a = h + j;
         if ((count == 8 && a->magic != 0x544B5303u) || (count == 2 && a->magic != PAIR_T) || a->adpcm > 1 ||
-            a->len > (count > 1 ? CAP : 2 * CAP) ||
+            a->len > PAIR28 ||
             (a->len && (a->len < 256 || a->rate < 1000 || a->rate > 96000)))
             return 0;
-        if (count > 1 && (used[LANE(base + 2 * j)] += a->len) > CAP)
-            return 0;
+        if (count > 1) {
+            used[LANE(base+2*j)]+=a->len;
+            if (used[base]+used[base+2]>PAIR28) return 0;
+        }
         n += size_takt(a);
     }
     if (bytes != n)
         return 0;
+    if (count==1) used[base]=h[0].len/(h[0].len>CAP?2:1);
+    split28[base]=divider28(used[base],used[base+2],share28(&rack_t,base));
     for (int i = 0; i < LANES; i++)
         used[i] = 0;
     p += count * sizeof(SavedT);
@@ -188,17 +192,17 @@ static int decode_flash(int base, const uint8_t *p, unsigned bytes) {
         SavedT *a = h + j;
         if (!a->len)
             continue;
-        int s = base + j * 2, div = a->len > CAP ? 2 : 1, acc = 0;
+        int s = base + j * 2, div = count==1 && a->len > CAP ? 2 : 1, acc = 0;
         PredictorT state = {0, 0};
         for (unsigned i = 0; i < a->len; i++) {
             acc += a->adpcm ? ima_t(&state, (p[i / 2] >> ((i & 1) * 4)) & 15) : (int16_t)le16_t(p + 2 * i);
             if ((i + 1) % div == 0) {
-                memory[LANE(s)][used[LANE(s)] + i / div] = (int16_t)(acc / div);
+                lane28(LANE(s))[used[LANE(s)] + i / div] = (int16_t)(acc / div);
                 acc = 0;
             }
         }
         ramclip[s].len = a->len / div;
-        ramclip[s].data = memory[LANE(s)] + used[LANE(s)];
+        ramclip[s].data = lane28(LANE(s)) + used[LANE(s)];
         used[LANE(s)] += ramclip[s].len;
         ramclip[s].hz = (a->rate + div / 2) / div;
         cpy_t(ramclip[s].name, a->name, 48);
@@ -208,6 +212,7 @@ static int decode_flash(int base, const uint8_t *p, unsigned bytes) {
 }
 static void restore_t(int base) {
     const plat_file_t *f = stores_t + base;
+    split28[base]=441*share28(&rack_t,base);
     for (int l = base; l < PADS; l += 2) {
         changed_t[LANE(l)] = 0;
         ramclip[l] = (Clip){0};

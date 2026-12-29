@@ -27,12 +27,12 @@ static int check_head(DiskHead *h) {
     if (a->mix.tag && !mix_valid(&a->mix)) return 0;
     if (a->fx.tag && !rack_ok(&a->fx))
         return 0;
-    unsigned n = 0, used[4] = {0};
+    unsigned n = 0, used[2] = {0};
     for (int i = 0; i < PADS; i++) {
         PadEntry *p = a->pads + i;
-        if (p->name[47] || a->settings.group[i] > GROUPS_T || p->len > CAP ||
+        if (p->name[47] || a->settings.group[i] > GROUPS_T || p->len > PAIR28 ||
             (p->len && (p->len < 256 || p->rate < 1000 || p->rate > 96000)) ||
-            (used[LANE(i)] += p->len) > CAP)
+            (used[i&1] += p->len) > PAIR28)
             return 0;
         n += 2 * p->len;
     }
@@ -83,9 +83,17 @@ static int project_stream(int copy, int apply) {
     if (f_size(&f) != sizeof *h + a->bytes || !read_t(&f, raw_t, sizeof *h) ||
         le32_t(raw_t) != h->h.crc || cp_crc(0, raw_t + 4, sizeof *h - 4) != h->h.crc)
         goto done;
+    if (apply) {
+        // check_head already bounded the complete pair, including all
+        // eight clips. Never change live pointers during a verification.
+        unsigned need[LANES]={0};
+        for (int j=0;j<PADS;j++) need[LANE(j)]+=a->pads[j].len;
+        for (int pair=0;pair<2;pair++)
+            split28[pair]=divider28(need[pair],need[pair+2],share28(&a->fx,pair));
+    }
     for (int i = 0; i < PADS; i++) {
         PadEntry *p = a->pads + i;
-        int16_t *dst = memory[LANE(i)] + used[LANE(i)];
+        int16_t *dst = apply ? lane28(LANE(i)) + used[LANE(i)] : 0;
         for (unsigned off = 0; off < p->len * 2;) {
             unsigned n = p->len * 2 - off;
             if (n > sizeof raw_t)

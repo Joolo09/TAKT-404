@@ -25,7 +25,11 @@ static void update_lights13(uint32_t now) {
     const int live=tk.page==STEPS && sq.view==LIVE12;
     const int pads=tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25;
     const int sounds=pads || live || (tk.page==TRIM && !chop.parts && IS_PADS && CURRENT_MODE!=SLICE) || (tk.page==FXPAGE && IS_PADS && !tk.dj);
-    if (pr.open && pr.confirm>=3) {
+    if (tk.ram28.open) {
+        led=btn|BIT_T(B_SEL)|BIT_T(B_OCTUP)|BIT_T(B_OCTDN)|BIT_T(B_GLO);
+        for (int p=0;p<PADS;p++) if (ramclip[p].len) mid|=BIT_T(whites[p]);
+        keys|=BIT_T(whites[tk.ram28.pad]);
+    } else if (pr.open && pr.confirm>=3) {
         led=btn | BIT_T(B_HOME) | (pr.confirm==3 ? LED_PLAY_GREEN : BIT_T(pr.confirm==5?B_FX:B_SEQ));
         if (pr.confirm==3) keys |= BIT_T(whites[bank12.selected]);
     } else if (pr.open) {

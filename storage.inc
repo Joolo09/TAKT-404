@@ -210,7 +210,7 @@ static void stop_cue(void) {
 }
 static void arm_cue(void) {
     stop_cue();
-    if (tk.page == FILES && tk.connected && G(PORT) && !song.quiet) {
+    if (tk.page == FILES && tk.connected && G(PORT) && !song.quiet && !tk.ram28.open) {
         cue.armed = 1;
         cue.due = plat_ms() + (region.active ? 160 : 56);
     }
@@ -227,13 +227,13 @@ static unsigned cache_space(int exclude) {
     for (int l = 0; l < LANES; l++) {
         if (l == exclude)
             continue;
-        int16_t *dst = memory[l];
+        int16_t *dst = lane28(l);
         for (int p = l; p < PADS; p += 4) {
             const Clip *c = ramclip + p;
             if (c->len && c->data + c->len > dst)
                 dst = (int16_t *)c->data + c->len;
         }
-        unsigned room = memory[l] + CAP - dst;
+        unsigned room = end28(l) - dst;
         if (!room)
             continue;
         cap += room;
@@ -280,7 +280,7 @@ static void prepend27(int16_t *tail, unsigned frames) {
     ear.spans++;
 }
 static void cue_poll(void) {
-    if (lab27.open) return;
+    if (lab27.open || tk.ram28.open) return;
     if (tk.page != FILES || !tk.connected || !G(PORT) || (song.quiet && !cue.force) || tk.loading ||
         tk.bouncing) {
         if (cue.armed || cue.opened || ear.playing)
@@ -315,7 +315,7 @@ static void cue_poll(void) {
             // each source chunk is copied into raw_t before writing output.
             int id=TARGET_T;
             int16_t *tail=pad_tail(id);
-            unsigned free24=memory[LANE(id)]+CAP-tail;
+            unsigned free24=end28(LANE(id))-tail;
             if (reuse && free24 && free24==(unsigned)room_t(id) && space+free24>=length) {
                 prepend27(tail,free24);
                 space+=free24;
@@ -396,7 +396,7 @@ static void cue_poll(void) {
             cue.span++;
     }
 }
-// Four clips in one lane share a 44100-frame arena. Compact in address order
+// Four clips in one lane share its arena. Compact in address order
 // only while the renderer is suspended. Never shrink another pad on import.
 static int16_t *prepare_t(int id) {
     int lane = LANE(id), used = 0;
@@ -410,7 +410,7 @@ static int16_t *prepare_t(int id) {
             break;
         done |= BIT_T(next);
         Clip *c = ramclip + next;
-        int16_t *dst = memory[lane] + used;
+        int16_t *dst = lane28(lane) + used;
         if (dst != c->data)
             for (int j = 0; j < c->len; j++)
                 dst[j] = c->data[j];
@@ -418,7 +418,7 @@ static int16_t *prepare_t(int id) {
         used += c->len;
     }
     ramclip[id].len = 0;
-    return memory[lane] + used;
+    return lane28(lane) + used;
 }
 // Only used with cue stopped and the mixer suspended. Reuse free preview
 // spans outside the lane being compacted. No flash writes on import or cancel.
@@ -474,7 +474,7 @@ static void commit_pad(int id) {
 }
 static int16_t *pad_tail(int id) {
     int l=LANE(id);
-    int16_t *dst=memory[l];
+    int16_t *dst=lane28(l);
     for (int i=l;i<PADS;i+=LANES) {
         const Clip *c=ramclip+i;
         if (c->len && c->data+c->len>dst) dst=(int16_t *)c->data+c->len;
@@ -495,7 +495,7 @@ static const char *decode_t(FIL *f, int slot, ReaderT r, int live) {
     // Never compact a lane in use by the audio callback. Only write
     // unpublished storage beyond the last clip, as in CHOP.
     int16_t *dest=live?pad_tail(slot):prepare_t(slot);
-    if (live && (unsigned)(memory[LANE(slot)]+CAP-dest)<room)
+    if (live && (unsigned)(end28(LANE(slot))-dest)<room)
         return "Stop to compact";
     unsigned written = 0;
     while (r.frames) {
@@ -706,11 +706,11 @@ static void start_bounce_to(int id) {
         app_say("Pick empty pad", "");
         return;
     }
-    int16_t *dst = memory[l];
+    int16_t *dst = lane28(l);
     for (int i = l; i < PADS; i += 4)
         if (ramclip[i].len && ramclip[i].data + ramclip[i].len > dst)
             dst = (int16_t *)ramclip[i].data + ramclip[i].len;
-    bounce_max = (int)(memory[l] + CAP - dst);
+    bounce_max = (int)(end28(l) - dst);
     if (bounce_max < 256) {
         app_say("Track full", "");
         return;

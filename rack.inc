@@ -75,7 +75,22 @@ typedef struct {
     uint16_t steps;
     uint8_t direct[5], safe;
     uint8_t post[3], enabled, parallel, params[3][4];
+    // Former alignment padding. Split in units of 441 frames, tagged
+    // options in the last byte. Untagged projects retain the 50/50 split.
+    uint8_t share28[2], options28;
 } Rack;
+_Static_assert(sizeof(Rack)==300,"existing rack size");
+static int tagged28(const Rack *r) {
+    return r->tag==RACK_TAG && (r->options28&0xf0)==0xd0 &&
+        r->share28[0]<=200 && r->share28[1]<=200;
+}
+static int share28(const Rack *r,int pair) {return tagged28(r)?r->share28[pair]:100;}
+static void settings28(Rack *r) {
+    if (!tagged28(r)) {
+        r->share28[0]=r->share28[1]=100;
+        r->options28=0xd0;
+    }
+}
 #include "bank.inc"
 #define SESSION11 (sizeof(Project)+sizeof(Rack))
 // The USB extension fits the former zero padding; older sessions
@@ -122,7 +137,7 @@ static const char *const rolls15[]={"1/4","1/4T","1/8","1/8T","1/16","1/16T","1/
 static int locked15(int id) { return !!(mix15.protect & BIT_T(id)); }
 static struct {
     int parts,part,dst,group,edit,edge;
-    uint16_t mark[17];
+    int mark[17];
 } chop;
 
 // Editor settings are transient and never stored in the project header.

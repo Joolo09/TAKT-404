@@ -4,7 +4,7 @@
  */
 #include "stretch27.inc"
 static int tail27(int id) {
-    return memory[LANE(id)]+CAP-pad_tail(id);
+    return end28(LANE(id))-pad_tail(id);
 }
 static int free27(int id) {
     return !ramclip[id].len && !locked15(id);
@@ -41,7 +41,7 @@ static void turn27(int role,int d) {
     else if (role==EN_ALGO) {
         int ticks=15*ramclip[ID_T].hz;
         int n=lab27.frames*G(BPM);
-        int lo=(clamp(lab27.frames/2,256,CAP)*G(BPM)+ticks-1)/ticks;
+        int lo=(clamp(lab27.frames/2,256,PAIR28)*G(BPM)+ticks-1)/ticks;
         int hi=clamp(2*n/ticks,0,96);
         if (lo>hi) { app_say("Shorter than grid","");return; }
         // The first detent enables the nearest 1/16, subsequent detents move it.

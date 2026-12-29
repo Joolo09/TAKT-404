@@ -48,13 +48,18 @@ static void stretch27(const int16_t *src,int n,int total,int hz) {
     int previous=0;
     for (int i=0;i<hop;i++) *frame27(i)=src[i];
     float scale=1.f/hop;
+    // Increment the ideal position as a quotient and remainder. The
+    // former pos*(n-hop) product overflows for expanded 88200-frame clips.
+    int den=total-hop,delta=hop*(n-hop),whole=delta/den,frac=delta%den;
+    int ideal=0,phase=0;
     for (int pos=hop;pos<total;pos+=hop) {
         int count=clamp(total-pos,1,hop);
         int next=clamp(total-pos-count,0,hop);
         int last=n-count-next;
-        // n <= CAP and total <= 2*CAP. This product fits in uint32_t.
-        int aim=(unsigned)pos*(n-hop)/(total-hop);
-        aim=clamp(aim,0,last);
+        ideal+=whole;
+        phase+=frac;
+        if (phase>=den) {phase-=den;ideal++;}
+        int aim=clamp(ideal,0,last);
         int tail=previous+hop;
         int at=align27(src,tail,aim,last,count,hz);
         for (int i=0;i<count;i++) {

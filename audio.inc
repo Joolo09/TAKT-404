@@ -233,8 +233,9 @@ static void fire_t(int source, int note, int vel, int id) {
     int padMidi = (source == 9 || source == 25) && IS_PADS && note >= 36 && note < 52;
     int pitch = padMidi || source==CHOPSRC ? 0 : note - Q(ROOT);
     if (source==CHOPSRC) {
-        lo=(unsigned)note>>16;
-        hi=note&65535;
+        lo=((unsigned)note>>16)|((vel&256)<<8);
+        hi=(note&65535)|((vel&512)<<7);
+        vel&=127;
         if (hi>c->len || lo+256>hi) return;
     }
     if (mode == SLICE) {
