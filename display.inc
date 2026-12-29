@@ -496,6 +496,7 @@ static void pad_screen(void) {
     } else
         mid_t(120, 153, &FONT_XS, "SEL   /   Load WAV", FAINT);
 }
+#include "zoom28.inc"
 static void wave_t(int head) {
     if (cv_oy+71>=24 || cv_oy+157<=0) return;
     const Clip *c = clip_at(song.slot);
@@ -717,9 +718,10 @@ static void middle_t(int head) {
     else if (pg == MAIN && IS_PADS)
         pad_screen();
     else if (pg == MAIN || pg == TRIM) {
+        if (chop.parts && chop.zoom28) {zoom_screen28();return;}
         wave_t(head);
         if (chop.parts) {
-            mid_t(120,157,&FONT_T,lab27.fine?"K1 +1   SEQ All   LFO Lab":"LFO Lab   SEQ All   - Fine",FAINT);
+            mid_t(120,157,&FONT_T,chop.edit?"GLO zero   ARP zoom   LFO Lab":lab27.fine?"K1 +1   SEQ All   LFO Lab":"LFO Lab   SEQ All   - Fine",FAINT);
             mid_t(120,54,&FONT_XS,chop_vacant(chop.dst)?(chop.edit?"ALGO fine    PLAY hear":"ENV edit    FX snap"):
                 locked15(chop.dst)?"Protected":ramclip[chop.dst].len?"Pad in use":"Track full",PAPER);
         } else if (pg==TRIM) {

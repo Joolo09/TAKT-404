@@ -43,7 +43,9 @@ static void cut_screen28(void) {
         int play=ear.playing && ear.limit?(int)(ear.read*160/ear.limit):-1;
         for (int j=0;j<160;j++) {
             int h=(wave18[j]*15+254)/255;
-            cv_rect(40+j,116-h,1,1+2*h,h?(play>=0 && j>play?FAINT:PAPER):RULE);
+            uint16_t color=h?(play>=0 && j>play?FAINT:PAPER):RULE;
+            cv_rect(40+j,116-h,1,h+1,color);
+            if (h) cv_rect(40+j,117,1,h,blend_t(INK,color,144));
         }
         if (play>=0) {
             cv_rect(39+play,99,3,34,INK);

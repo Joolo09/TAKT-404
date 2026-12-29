@@ -32,9 +32,10 @@ static void sound_screen28(void) {
     mid_t(60,118,&FONT_XS,"LIM",lim?INK:FAINT);
     mid_t(144,118,&FONT_XS,hq28()?(pressure_t?"CPU safe":"HQ pitch"):"Classic",PAPER);
     if (tk.page==FILES && tk.count && !seeking_t()) {
-        const char *s=row_t(tk.file);
-        for (const char *p=s;*p;p++) if (*p=='/') s=p+1;
-        fit_t(47,138,146,&FONT_XS,s,PAPER);
+        char name[44];
+        display_name(name,sizeof name,leaf_t(row_t(tk.file)));
+        int w=text_w(&FONT_XS,name);
+        fit_t(w<146?120-w/2:47,138,146,&FONT_XS,name,PAPER);
     } else mid_t(120,138,&FONT_XS,"SEL listen    FX compare",PAPER);
     mid_t(120,155,&FONT_T,tk.page==FILES?"REC cue   GLO help":"White keys play    GLO help",FAINT);
 }

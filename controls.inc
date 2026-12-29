@@ -338,7 +338,7 @@ static void button_t(int b) {
         else {
             lab27=(__typeof__(lab27)){0};
             chop.parts=chop_width()>=1024?4:chop_width()>=512?2:1;
-            chop.edit=chop.edge=chop.part=tk.focus=0;
+            chop.zoom28=chop.edit=chop.edge=chop.part=tk.focus=0;
             grid16();
             chop.group=song.group[id];
             suggest_chop(id+1);
@@ -1213,6 +1213,7 @@ int app_expect(const char *s, int *got) {
     for (int i=0;i<PADS;i++) padCount+=!!ramclip[i].len;
     CHECK("pads27",padCount);
     CHECK("edges16",chop.edit);
+    CHECK("zoom28",chop.zoom28);
     CHECK("left16",chop.mark[chop.part]);
     CHECK("right16",chop.mark[chop.part+1]);
     CHECK("attacks13",audible13);

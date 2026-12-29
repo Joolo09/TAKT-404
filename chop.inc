@@ -162,18 +162,26 @@ static void spread27(int confirmed) {
     commit_pad(pads[0]);
     app_say("First slice",padname[pads[0]]);
 }
+#include "zero28.inc"
 static void chop_button(int b,int confirmed) {
     if (lab27.open) {button27(b,confirmed);return;}
-    if (b==B_LFO) open27();
+    if (b==B_GLO) snap_zero28();
+    else if (b==B_ARP) {
+        chop.edit=1;
+        chop.zoom28^=1;
+        tk.focus=chop.edge;
+    }
+    else if (b==B_LFO) open27();
     else if (b==B_SEQ) spread27(confirmed);
     else if (b==B_OCTDN) {
-        chop.edit=tk.focus=0;
+        chop.zoom28=chop.edit=tk.focus=0;
         lab27.fine^=1;
         app_say(lab27.fine?"K1  +1 slice":"K1  x2 slices","");
     }
     else if (b==B_SEL) put_chop();
     else if (b==B_PLAY) hear_chop(chop.part,110);
     else if (b==B_ENV) {
+        chop.zoom28=0;
         chop.edit=!chop.edit;
         tk.focus=chop.edit?chop.edge:0;
     } else if (b==B_FX && chop.parts>1) {
@@ -184,7 +192,7 @@ static void chop_button(int b,int confirmed) {
         if (!chop_vacant(chop.dst)) suggest_chop(chop.dst);
     } else if (b==B_REC) {
         grid16();
-        chop.edit=chop.edge=tk.focus=0;
+        chop.zoom28=chop.edit=chop.edge=tk.focus=0;
         if (!chop_vacant(chop.dst)) suggest_chop(chop.dst);
     }
     else if (b==B_HOME || b==B_EDIT || b==B_OCTUP) {

@@ -141,6 +141,7 @@ static int locked15(int id) { return !!(mix15.protect & BIT_T(id)); }
 static struct {
     int parts,part,dst,group,edit,edge;
     int mark[17];
+    uint8_t zoom28;
 } chop;
 
 // Editor settings are transient and never stored in the project header.

@@ -60,7 +60,10 @@ static void update_lights13(uint32_t now) {
             if (lab27.dc28) led|=BIT_T(B_ARP);
             if (ear.playing) led|=LED_PLAY_GREEN;
             if (!lab27.part) keys=0;
-        } else if (chop.edit) led|=BIT_T(B_ENV);
+        } else if (chop.edit) {
+            led|=BIT_T(B_ENV)|BIT_T(B_GLO);
+            if (chop.zoom28) led|=BIT_T(B_ARP);
+        }
         if (lab27.saving) led=BIT_T(B_SAVE)|BIT_T(B_HOME);
         else if (tk.replace && tk.notice) led|=BIT_T(tk.replace-1);
     } else if (tk.dj) {
