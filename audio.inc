@@ -263,7 +263,7 @@ static void fire_t(int source, int note, int vel, int id) {
     v->hi = hi;
     v->source = source;
     v->gate = source==SEQSRC && tk.play ?
-        length26(16*bar12(sq.current,tk.playingBar)+tk.step,id):0;
+        audio_gate28(16*bar12(sq.current,tk.playingBar)+tk.step,id):0;
     v->note = note;
     v->lane = l;
     v->mode = (source == SEQSRC || source==PERFSRC) && mode < SHOT ? SHOT : mode;

@@ -14,6 +14,7 @@ static void view12(int view) {
     tk.redraw=1;
 }
 #include "piano26.inc"
+#include "part_controls28.inc"
 static void playLive12(void) {
     if (sq.chain || sq.queued>=0) { app_say("Stop chain first",""); return; }
     if (sq.view!=LIVE12) view12(LIVE12);
@@ -166,6 +167,7 @@ static void manual_bar17(int bar) {
     tk.bar=bar;
 }
 static int seq_turn(int role,int d) {
+    if (part28.open) {part_turn28(role,d);return 1;}
     if (sq.view==PIANO26) {turn26(role,d);return 1;}
     int k=role-EN_K1;
     sq.confirm=0;
@@ -209,6 +211,8 @@ static int seq_turn(int role,int d) {
     return 0;
 }
 static int seq_button(int b,int confirmed) {
+    if (part28.open) {part_button28(b);return 1;}
+    if ((sq.setup || sq.view==PIANO26) && b==B_FX) {enter_part28();return 1;}
     if (sq.view==PIANO26) return button26(b);
     if (sq.setup && b==B_ENV) {
         if (tk.rec || tk.arp || tk.keys || sq.pre || sq.chain || sq.queued>=0 || sq.current!=bank12.selected) {

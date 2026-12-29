@@ -17,7 +17,7 @@ static void transport12(int run,int chain,int count) {
     sq.pre=run?count*16:0;
     sq.erasing=sq.undoPass=sq.skip=sq.clickLeft=0;
     tk.step=0;
-    tk.playingBar=(run && tk.gen25)?tk.bar:0;
+    tk.playingBar=(run && (tk.gen25 || part28.open))?tk.bar:0;
     tk.play=run;
     if (!run) tk.padRec=tk.rec=tk.motionRec=0;
     reset_seq=1;
@@ -41,6 +41,7 @@ static int next12(void) {
     gates26(0);
     if (++tk.step<G(LENGTH)) return 1;
     tk.step=0;
+    if (part28.open) {tk.playingBar=tk.bar;return 1;}
     if (tk.gen25) return 1;
     if (++tk.playingBar<bank12.len[sq.current]) return 1;
     tk.playingBar=0;
@@ -69,6 +70,7 @@ static int velocity25(int j) {
 }
 static void play12(int at,int tick) {
     int b=at/16,j=at%16;
+    const Bar28 *draft=playing28(b);
     if (!tick) {
         if (tk.gen25 && (tk.mask25&BIT_T(j)) && !(song.mute&BIT_T(song.slot)))
             fire_t(SEQSRC,P(ROOT),velocity25(j),ID_T);
@@ -77,14 +79,15 @@ static void play12(int at,int tick) {
                 if (sq.erasing&BIT_T(id)) put12(at,id,0,0,0,1);
         }
         for (int l=0;l<4;l++) {
-            int note=song.grid[b][l][j],hit=song.hit[b][l][j],id=l+4*(hit>>6);
+            int note=draft?draft->notes[l][j]:song.grid[b][l][j];
+            int hit=draft?draft->hits[l][j]:song.hit[b][l][j],id=l+4*(hit>>6);
             if (note && !(song.mute&BIT_T(l)) && !(sq.skipAt==(unsigned)at && (sq.skip&BIT_T(id))))
                 fire_t(SEQSRC,note,(hit&63)?(hit&63)*2+1:111,id);
         }
     }
     sq.tick=16;
     for (int i=0;i<EXTRAS;i++) {
-        const Layer *e=bank12.layer+i;
+        const Layer *e=(draft?draft->layers:bank12.layer)+i;
         if (!e->note || e->at!=at) continue;
         int id=e->padTick&15,t=e->padTick>>4;
         if (t==tick && !(song.mute&BIT_T(LANE(id))) && !(sq.skipAt==(unsigned)at && (sq.skip&BIT_T(id))))

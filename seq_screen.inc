@@ -1,5 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 static void title12(void) {
+    if (part28.open) {
+        mid_t(102,35,&FONT_B,"PART EDIT",PAPER);
+        cv_rect(156,35,25,16,PAPER);
+        mid_t(168,35,&FONT_B,padname[ID_T],INK);
+        return;
+    }
     if (sq.view==PIANO26) {
         mid_t(104,35,&FONT_B,sq.write26?"STEP WRITE":"PIANO ROLL",PAPER);
         cv_rect(158,35,25,16,PAPER);
@@ -18,18 +24,20 @@ static void title12(void) {
     mid_t(x+18,35,&FONT_B,id,INK);
 }
 static void screen12(void) {
+    if (part28.open) {part_screen28();return;}
     char label[32],*d;
     if (sq.view==PIANO26) {roll_screen26();return;}
     if (tk.gen25) {gen_screen25();return;}
     if (sq.setup) {
         static const char *const labels[]={"Follow bar","Auto next","Step sound","Wrap bars"};
         for (int i=0;i<4;i++) {
-            int y=59+i*21,hot=sq.row==i;
+            int y=55+i*20,hot=sq.row==i;
             if (hot) cv_rect(39,y-2,162,20,PAPER);
             TXT(45,y,B,labels[i],hot?INK:PAPER);
             mid_t(177,y,&FONT_B,enabled17(i)?"ON":"OFF",hot?INK:FAINT);
         }
-        mid_t(120,149,&FONT_XS,"ENV Piano   LFO Euclid",FAINT);
+        mid_t(120,135,&FONT_XS,"ENV Piano   LFO Euclid",PAPER);
+        mid_t(120,152,&FONT_T,"FX Part    OCT- / + History",FAINT);
         return;
     }
     if (sq.view==PAT12) {

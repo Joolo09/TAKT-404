@@ -170,3 +170,4 @@ static int resize12(int p,int size,int drop) {
     plat_unlock(irq);
     return 1;
 }
+#include "part28.inc"

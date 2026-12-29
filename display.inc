@@ -127,11 +127,13 @@ static void seconds_t(char *s, unsigned frames) {
 static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7", "8"};
 #include "screen25.inc"
 #include "roll_screen26.inc"
+#include "part_screen28.inc"
 #include "seq_screen.inc"
 #include "lab_screen27.inc"
 #include "memory_screen28.inc"
 #include "sound_screen28.inc"
 static void dials_t(void) {
+    if (part28.open) {part_dials28();return;}
     if (tk.sound28.open) {sound_dials28();return;}
     if (tk.ram28.open) {memory_dials28();return;}
     if (lab27.open) {lab_dials27();return;}

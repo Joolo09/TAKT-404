@@ -80,6 +80,18 @@ static void update_lights13(uint32_t now) {
             if (rack_t.direct[i]==rack_t.id) keys|=BIT_T(black[i]);
             else dim|=BIT_T(black[i]);
 
+    } else if (part28.open) {
+        led|=BIT_T(B_GLO)|BIT_T(B_REC);
+        if (part28.copied) led|=BIT_T(B_FX);
+        if (part28.preview) led|=BIT_T(B_SEL);
+        if (sq.pos28) led|=BIT_T(B_OCTDN);
+        if (sq.pos28<sq.count28) led|=BIT_T(B_OCTUP);
+        for (int j=0;j<G(LENGTH);j++) {
+            if (part28.masks[j]) mid|=BIT_T(whites[j]);
+            else if (!(j%4)) dim|=BIT_T(whites[j]);
+        }
+        if (tk.play) keys|=BIT_T(whites[tk.step]);
+        if (!tk.play || now%400<200) keys|=BIT_T(whites[tk.cursor]);
     } else if (tk.page==STEPS && sq.view==PIANO26) {
         if (sq.write26) led|=BIT_T(B_REC);
         led|=BIT_T(B_ENV);
@@ -128,7 +140,9 @@ static void update_lights13(uint32_t now) {
                 dim |= BIT_T(whites[id]);
         keys |= BIT_T(whites[tk.groupPad - 1]);
     } else if (tk.page==STEPS && sq.setup) {
-        led|=BIT_T(B_GLO);
+        led|=BIT_T(B_GLO)|BIT_T(B_FX)|BIT_T(B_ENV)|BIT_T(B_LFO);
+        if (sq.pos28) led|=BIT_T(B_OCTDN);
+        if (sq.pos28<sq.count28) led|=BIT_T(B_OCTUP);
         for (int j=0;j<PADS;j++) if (ramclip[j].len) mid|=BIT_T(whites[j]);
     } else if (tk.page == STEPS) {
         if (sq.view==DETAIL12) led|=BIT_T(B_ENV);

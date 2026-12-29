@@ -10,6 +10,7 @@ static void page_t(int p) {
         sq.view=TR12; sq.setup=sq.copy=sq.confirm=sq.erase=sq.erasing=0;
     }
     tk.motionRec=tk.fxGrab=tk.fxAssign=tk.bus=tk.fxMute=0;
+    part28.open=part28.preview=0;
     tk.groupPad = tk.tempoUntil = 0;
     tk.sound28.open=tk.ram28.open=0;
     if (tk.page == FILES) {
@@ -659,7 +660,7 @@ static void takt_clock(uint32_t now) {
     if (tk.clockDirty) {
         tk.clockDirty=0;
         if (tk.play && !sq.chain && sq.current!=bank12.selected) select12(sq.current);
-        if (tk.play && !sq.chain && tk.page==STEPS && (mix15.options&FOLLOW17) &&
+        if (tk.play && !sq.chain && tk.page==STEPS && !part28.open && (mix15.options&FOLLOW17) &&
             (sq.view==TR12 || sq.view==DETAIL12) && sq.current==bank12.selected && tk.playingBar<song.bars)
             tk.bar=tk.playingBar;
         if (!tk.play || tk.page==STEPS || tk.page==FXPAGE || (tk.page==MAIN && IS_PADS))
@@ -869,6 +870,7 @@ static void key13(int k,int velocity) {
             tk.redraw = 1;
             return;
         }
+        if (part28.open) {part_key28(k);return;}
         if (tk.page==STEPS && sq.view==PIANO26) {
             key26(k,G(VEL)==1?100:G(VEL)==2?127:velocity);
             return;
@@ -987,7 +989,7 @@ static void poll_t(void) {
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
                     (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
                 int chopAction=chop.parts && (b==B_SEL || b==B_SEQ || b==B_SAVE || b==B_LFO);
-                if ((project || file || chopAction || (tk.ram28.open && b==B_SEL) || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
+                if ((project || file || chopAction || ((tk.ram28.open || part28.open) && b==B_SEL) || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
                         br.pendingDir=pr.confirm=tk.replace=0;
@@ -1156,6 +1158,10 @@ static int consistent_t(void) {
         if (song.group[i] > GROUPS_T || song.choke[i] != (song.group[i] == 1))
             return 0;
     for (int l=0;l<LANES;l++) if (capacity28(l)<used28(l) || capacity28(l)>PAIR28) return 0;
+    if (part28.preview>2 || part28.copied>16+EXTRAS || (part28.preview && !part28.open) ||
+        (part28.open && (tk.page!=STEPS || sq.setup || tk.gen25 || sq.chain || tk.rec ||
+         part28.repeat>4 || part28.error>SKIP28 || part28.bar!=EDITBAR ||
+         (part28.preview && (!pending28() || part28.error))))) return 0;
     if (sq.first28>=HIST28 || sq.count28>HIST28 || sq.pos28>sq.count28) return 0;
     if (tk.sound28.open && ((tk.page!=MAIN && tk.page!=FILES) || tk.groupPad ||
         tk.ram28.open || pr.open || lab27.open || region.active)) return 0;
@@ -1282,6 +1288,11 @@ int app_expect(const char *s, int *got) {
     CHECK("tune", param_t(TUNE));
     CHECK("lock15", locked15(ID_T));
     CHECK("roll15", mix15.roll);
+    CHECK("part28",part28.open);
+    CHECK("draft28",!!part28.preview);
+    CHECK("fault28",part28.error);
+    CHECK("mask28",part28.masks[tk.cursor]);
+    CHECK("copied28",part28.copied);
     CHECK("undoN28",sq.pos28);
     CHECK("redoN28",sq.count28-sq.pos28);
     CHECK("redo15", sq.redo);

@@ -22,6 +22,12 @@ static struct {
     unsigned skip, skipAt, tick, clickLeft, clickStrong;
     unsigned undoBar, undoPass, knobTime, redo;
     uint8_t first28,pos28,count28,bars28[HIST28];
+    struct {
+        volatile uint8_t open,preview,bar;
+        uint8_t help,paste,clear,copied,copyPad,repeat,error;
+        int8_t rotate,transpose,velocity;
+        uint16_t masks[16];
+    } part;
     uint8_t pitch26, len26, write26, advance26, help26;
     int8_t oct26;
 } sq;
