@@ -26,7 +26,7 @@ static void update_lights13(uint32_t now) {
     const int pads=tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25;
     const int sounds=pads || live || (tk.page==TRIM && !chop.parts && IS_PADS && CURRENT_MODE!=SLICE) || (tk.page==FXPAGE && IS_PADS && !tk.dj);
     if (pr.open && pr.confirm>=3) {
-        led=btn | BIT_T(B_HOME) | (pr.confirm==3 ? LED_PLAY_GREEN : BIT_T(B_SEQ));
+        led=btn | BIT_T(B_HOME) | (pr.confirm==3 ? LED_PLAY_GREEN : BIT_T(pr.confirm==5?B_FX:B_SEQ));
         if (pr.confirm==3) keys |= BIT_T(whites[bank12.selected]);
     } else if (pr.open) {
         led = btn | BIT_T(B_SAVE);
@@ -40,7 +40,15 @@ static void update_lights13(uint32_t now) {
         for (int j=0;j<chop.parts;j++) mid|=BIT_T(whites[j]);
         keys|=BIT_T(whites[chop.part]);
         led|=BIT_T(B_OCTUP);
-        if (chop.edit) led|=BIT_T(B_ENV);
+        if (lab27.open) {
+            led|=BIT_T(B_LFO);
+            if (lab27.reverse) led|=BIT_T(B_FX);
+            if (lab27.trim) led|=BIT_T(B_ENV);
+            if (ear.playing) led|=LED_PLAY_GREEN;
+            if (!lab27.part) keys=0;
+        } else if (chop.edit) led|=BIT_T(B_ENV);
+        if (lab27.saving) led=BIT_T(B_SAVE)|BIT_T(B_HOME);
+        else if (tk.replace && tk.notice) led|=BIT_T(tk.replace-1);
     } else if (tk.dj) {
         for (int i = 0; i < 5; i++)
             dim |= BIT_T(black[i]);

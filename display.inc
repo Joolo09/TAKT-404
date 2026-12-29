@@ -128,10 +128,12 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "screen25.inc"
 #include "roll_screen26.inc"
 #include "seq_screen.inc"
+#include "lab_screen27.inc"
 static void dials_t(void) {
+    if (lab27.open) {lab_dials27();return;}
     if (pr.open) {
         if (pr.confirm>=3) {
-            mid_t(120,198,&FONT_XS,"USB   /   MIXDOWN",PAPER);
+            mid_t(120,198,&FONT_XS,pr.confirm==5?"USB   /   STEMS":"USB   /   MIXDOWN",PAPER);
             mid_t(120,217,&FONT_T,"44.1 kHz    16 bit    Stereo",FAINT);
             return;
         }
@@ -362,7 +364,8 @@ static void title_t(void) {
     const char *titles[] = {"CHROMATIC",    "SAMPLE EDIT", "ENVELOPE",  "EFFECTS", "MODULATION", "ARPEGGIO",
                             "PATTERN", "MIDI",        "USB AUDIO", "SYSTEM",  "SAMPLES"};
     const char *name = titles[tk.page];
-    if (chop.parts) name=chop.edit?"MARKERS":chop.parts==1?"COPY":"CHOP";
+    if (lab27.open) name="SAMPLE LAB";
+    else if (chop.parts) name=chop.edit?"MARKERS":chop.parts==1?"COPY":"CHOP";
     else if (tk.page==TRIM && locked15(ID_T)) name="TRIM  LOCK";
     if (tk.page == MAIN && IS_PADS)
         name = tk.perf25==LINK25?"PAD LINK":tk.perf25==LEVELS25?"16 LEVELS":tk.perf25?"SCALE":
@@ -429,7 +432,7 @@ static void pad_screen(void) {
         mid_t(166, 80, &FONT_L, group_text[group], PAPER);
         mid_t(166, 117, &FONT_XS, "SELECT", FAINT);
         mid_t(120,143,&FONT_XS,"ENV Levels   LFO Scale",PAPER);
-        mid_t(120,157,&FONT_T,"FX Link    OCT- Exit",FAINT);
+        mid_t(120,157,&FONT_T,"FX Link   PLAY Tap BPM",FAINT);
         return;
     }
     paint4(numerals_404 + 912 * ((id + 1) / 10), 129, 59, 38, 48);
@@ -592,7 +595,7 @@ static void vinyl_screen(void) {
 static void project_screen(void) {
     char slot[3], meta[32];
     if (pr.confirm>=3) {
-        int chain=pr.confirm==4;
+        int chain=pr.confirm==4,stems=pr.confirm==5;
         char line[24]="Pattern  ";
         if (chain) cpy_t(line,"Chain",sizeof line);
         else cpy_t(line+9,padname[bank12.selected],3);
@@ -602,9 +605,9 @@ static void project_screen(void) {
         cpy_t(end," BPM    /    ",14);
         cpy_t(num_t(meta+len_t(meta),bars),bars==1?" bar":" bars",6);
         mid_t(120,91,&FONT_XS,meta,FAINT);
-        mid_t(120,110,&FONT_XS,chain?"One pass + 1.5 s tail":"One loop",PAPER);
+        mid_t(120,110,&FONT_XS,stems?"4 solo tracks   /   1 loop":chain?"One pass + 1.5 s tail":"One loop",PAPER);
         cv_rect(39,131,162,18,PAPER);
-        mid_t(120,134,&FONT_XS,chain?"SEQ to export":"PLAY to export",INK);
+        mid_t(120,134,&FONT_XS,stems?"FX to export stems":chain?"SEQ to export":"PLAY to export",INK);
         mid_t(120,155,&FONT_T,"HOME to cancel",FAINT);
         return;
     }
@@ -646,7 +649,7 @@ static void project_screen(void) {
     if (pr.confirm)
         cv_rect(39, 134, 162, 18, PAPER);
     mid_t(120, 137, &FONT_XS, hint, pr.confirm ? INK : PAPER);
-    mid_t(120, 155, &FONT_T, G(PORT) && tk.connected ? "WAV   PLAY / SEQ" : "HOME to exit", FAINT);
+    mid_t(120, 155, &FONT_T, G(PORT) && tk.connected ? "PLAY / SEQ   FX Stems" : "HOME to exit", FAINT);
 }
 static void mfx_screen(void) {
     int id=current11();
@@ -673,6 +676,7 @@ static void mfx_screen(void) {
     mid_t(120,147,&FONT_XS,hint,FAINT);
 }
 static void middle_t(int head) {
+    if (lab27.open) {lab_screen27();return;}
     if (pr.open) {
         project_screen();
         return;
@@ -688,6 +692,7 @@ static void middle_t(int head) {
     else if (pg == MAIN || pg == TRIM) {
         wave_t(head);
         if (chop.parts) {
+            mid_t(120,157,&FONT_T,lab27.fine?"K1 +1   SEQ All   LFO Lab":"LFO Lab   SEQ All   - Fine",FAINT);
             mid_t(120,54,&FONT_XS,chop_vacant(chop.dst)?(chop.edit?"ALGO fine    PLAY hear":"ENV edit    FX snap"):
                 locked15(chop.dst)?"Protected":ramclip[chop.dst].len?"Pad in use":"Track full",PAPER);
         } else if (pg==TRIM) {
@@ -868,6 +873,8 @@ void app_frame(void) {
     drive_poll_t();
     if (pr.open)
         project_poll();
+    else if (lab27.saving)
+        write27();
     else
         cue_poll();
     uint32_t now = plat_ms();
@@ -896,6 +903,11 @@ void app_frame(void) {
     }
     if (tk.page == FILES && tk.connected && tk.count && now - tk.drawn >= (ear.playing ? 70u : 230u))
         tk.redraw = 1;
+    static int labPlaying;
+    if (lab27.open && (labPlaying!=ear.playing || (ear.playing && now-tk.drawn>=66))) {
+        labPlaying=ear.playing;
+        tk.redraw=1;
+    }
     static unsigned last_mask, last_hold;
     if (tk.page == PANEL && now - tk.drawn >= 400)
         tk.redraw = 1;

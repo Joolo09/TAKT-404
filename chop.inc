@@ -59,7 +59,9 @@ static void hear_chop(int part,int vel) {
     unsigned range=((unsigned)chop.mark[part]<<16)|chop.mark[part+1];
     if (G(LOCAL)) queue_pad(CHOPSRC,(int)range,vel,ID_T);
 }
+#include "lab27.inc"
 static void chop_turn(int role,int d) {
+    if (lab27.open) { turn27(role,d);return; }
     if (chop.edit && (role==EN_K1 || role==EN_K2 || role==EN_ALGO)) {
         if (role!=EN_ALGO) chop.edge=role==EN_K2;
         int j=chop.part+chop.edge;
@@ -72,8 +74,11 @@ static void chop_turn(int role,int d) {
     }
     if (role==EN_K1 || role==EN_ALGO) {
         int parts=chop.parts;
-        while (d>0 && parts<16 && chop_width()>=512*parts) { parts*=2; d--; }
-        while (d<0 && parts>1) { parts/=2; d++; }
+        if (lab27.fine) parts=clamp(parts+d,1,clamp(chop_width()/256,1,16));
+        else {
+            while (d>0 && parts<16 && chop_width()>=512*parts) { parts*=2; d--; }
+            while (d<0 && parts>1) { parts/=2; d++; }
+        }
         if (parts==chop.parts) return;
         chop.part=chop.part*parts/chop.parts;
         chop.parts=parts;
@@ -91,13 +96,10 @@ static void chop_turn(int role,int d) {
         chop.dst=clamp(chop.dst+d,0,15);
     }
 }
-static void put_chop(void) {
-    int src=ID_T, dst=chop.dst, n=chop_length();
-    if (locked15(dst)) { app_say("Pad protected",padname[dst]); return; }
-    if (ramclip[dst].len) { app_say("Pad in use",padname[dst]); return; }
-    if (n<256 || !chop_vacant(dst)) { app_say("Not enough room",padname[dst]); return; }
+static void copy_chop27(int src,int dst,int part) {
+    int n=chop.mark[part+1]-chop.mark[part];
     const Clip *c=ramclip+src;
-    int first=chop.mark[chop.part];
+    int first=chop.mark[part];
     int16_t *samples=pad_tail(dst);
     __builtin_memcpy(samples,c->data+first,2*n);
     Clip *p=ramclip+dst;
@@ -106,7 +108,7 @@ static void put_chop(void) {
     cpy_t(p->name,c->name,38);
     char *suffix=p->name+len_t(p->name);
     *suffix++=' ';
-    cpy_t(suffix,chop.parts==1?"Copy":padname[chop.part],8);
+    cpy_t(suffix,chop.parts==1?"Copy":padname[part],8);
     unsigned irq=plat_lock();
     mix15.level[dst]=mix15.level[src];
     mix15.tune[dst]=mix15.tune[src];
@@ -117,13 +119,56 @@ static void put_chop(void) {
     p->len=n;
     changed_t[LANE(dst)]=tk.dirty=1;
     plat_unlock(irq);
+}
+static void put_chop(void) {
+    int src=ID_T, dst=chop.dst, n=chop_length();
+    if (locked15(dst)) { app_say("Pad protected",padname[dst]); return; }
+    if (ramclip[dst].len) { app_say("Pad in use",padname[dst]); return; }
+    if (n<256 || !chop_vacant(dst)) { app_say("Not enough room",padname[dst]); return; }
+    copy_chop27(src,dst,chop.part);
     app_say("Added to pad",padname[dst]);
     tk.notice=plat_ms()+580;
     if (chop.part+1<chop.parts) chop.part++;
     suggest_chop(dst+1);
 }
-static void chop_button(int b) {
-    if (b==B_SEL) put_chop();
+// Start at PRESET and scan in pad order, wrapping once. Reserve room for
+// all slices before copying a single frame, including shared lane tails.
+static void spread27(int confirmed) {
+    int room[LANES],part=0;
+    uint8_t pads[PADS];
+    for (int l=0;l<LANES;l++) room[l]=tail27(l);
+    for (int j=0;j<PADS && part<chop.parts;j++) {
+        int id=(chop.dst+j)%PADS,l=LANE(id);
+        int n=chop.mark[part+1]-chop.mark[part];
+        if (!free27(id) || n>room[l]) continue;
+        room[l]-=n;
+        pads[part++]=id;
+    }
+    if (part!=chop.parts) {app_say("Fewer slices","OCT- fine");return;}
+    if (!confirmed) {
+        char label[22]="SEQ again  x";
+        num_t(label+12,part);
+        app_say(label,"");
+        tk.replace=B_SEQ+1;
+        tk.notice=plat_ms()+3000;
+        return;
+    }
+    queue_pad(CHOPSRC,-1,0,ID_T);
+    for (int j=0;j<part;j++) copy_chop27(ID_T,pads[j],j);
+    chop.parts=0;
+    commit_pad(pads[0]);
+    app_say("First slice",padname[pads[0]]);
+}
+static void chop_button(int b,int confirmed) {
+    if (lab27.open) {button27(b,confirmed);return;}
+    if (b==B_LFO) open27();
+    else if (b==B_SEQ) spread27(confirmed);
+    else if (b==B_OCTDN) {
+        chop.edit=tk.focus=0;
+        lab27.fine^=1;
+        app_say(lab27.fine?"K1  +1 slice":"K1  x2 slices","");
+    }
+    else if (b==B_SEL) put_chop();
     else if (b==B_PLAY) hear_chop(chop.part,110);
     else if (b==B_ENV) {
         chop.edit=!chop.edit;

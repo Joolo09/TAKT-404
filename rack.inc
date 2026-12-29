@@ -125,6 +125,16 @@ static struct {
     uint16_t mark[17];
 } chop;
 
+// Editor settings are transient and never stored in the project header.
+static struct {
+    uint8_t open, part, dst, ready, reverse, trim, help, fine;
+    uint8_t ratio, grid, norm;
+    uint16_t fade[2];
+    int first, frames;
+    volatile uint8_t saving;
+    char path[20],tmp[20];
+} lab27;
+
 static const uint8_t bus2list[]={0,X_FILTER,X_ISO,X_PHASE,X_TREM,X_WARM,X_OD,X_DIST,X_EQ,X_COMP};
 // BUS 2 remembers the edits for this session. Only the selected program is on disk.
 static struct { uint8_t knob[10][4]; unsigned valid; } second19;

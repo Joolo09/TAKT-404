@@ -168,6 +168,9 @@ static struct {
     volatile uint8_t gen25,vel25;
     uint8_t hits25,shift25,accent25;
     volatile uint16_t mask25,strong25;
+    uint32_t lastTap27;
+    uint16_t beat27[4];
+    uint8_t count27;
     uint8_t peaks[208];
 } tk;
 static void cpy_t(char *d, const char *s, int size) {

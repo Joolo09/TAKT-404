@@ -21,6 +21,7 @@ static void edge13(int key,int v) {
     }
     // Never replay new commands entered while committing a project.
     if (v && busy_t && !capture) return;
+    if (v && lab27.saving && key!=NKEYS+B_HOME) return;
     input13.events[w&(EDGE_COUNT-1)].key=key;
     input13.events[w&(EDGE_COUNT-1)].vel=v;
     input13.w=w+1;

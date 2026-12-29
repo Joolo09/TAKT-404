@@ -268,7 +268,19 @@ static void region_fit(void) {
     arm_cue();
 }
 static int16_t *pad_tail(int id);
+// Make one excluded lane the first span. Its native PCM can then be
+// published directly or filtered in place, even when the cache wraps.
+static void prepend27(int16_t *tail, unsigned frames) {
+    for (int j=ear.spans;j>0;j--) {
+        ear.buf[j]=ear.buf[j-1];
+        ear.end[j]=ear.end[j-1]+frames;
+    }
+    ear.buf[0]=tail;
+    ear.end[0]=frames;
+    ear.spans++;
+}
 static void cue_poll(void) {
+    if (lab27.open) return;
     if (tk.page != FILES || !tk.connected || !G(PORT) || (song.quiet && !cue.force) || tk.loading ||
         tk.bouncing) {
         if (cue.armed || cue.opened || ear.playing)
@@ -305,11 +317,7 @@ static void cue_poll(void) {
             int16_t *tail=pad_tail(id);
             unsigned free24=memory[LANE(id)]+CAP-tail;
             if (reuse && free24 && free24==(unsigned)room_t(id) && space+free24>=length) {
-                for (int j=ear.spans;j>0;j--) {
-                    ear.buf[j]=ear.buf[j-1];
-                    ear.end[j]=ear.end[j-1]+free24;
-                }
-                ear.buf[0]=tail;ear.end[0]=free24;ear.spans++;
+                prepend27(tail,free24);
                 space+=free24;
             } else { reuse=0;space=cache_space(-1); }
         }

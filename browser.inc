@@ -20,7 +20,7 @@ static struct {
     unsigned ends[DEPTH_T + 1];
     int depth, active, folders, more, offset, skip, seek, partial;
     char base[MAXPATH_T], path[MAXPATH_T];
-    uint8_t isdir[ROWS_T], pending_dir;
+    uint8_t isdir[ROWS_T], pending_dir, refresh27;
 } br;
 static int len_t(const char *s) {
     int i = 0;
@@ -86,6 +86,7 @@ static void browser_close(void) {
     br.active = br.more = 0;
 }
 static void browser_begin(int offset, int seek) {
+    br.refresh27=0;
     browser_close();
     br.moved = plat_ms();
     tk.file = tk.count = 0;

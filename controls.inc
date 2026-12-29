@@ -25,7 +25,11 @@ static void page_t(int p) {
     tk.page = p;
     if (p == TRIM || (p == MAIN && !IS_PADS))
         peaks_t();
-    if (p == FILES)
+    if (p==FILES && br.refresh27 && tk.connected && G(PORT)) {
+        // USB exports can add folders and files to an already cached
+        // directory. Keep the parent stack, page and selection intact.
+        browser_begin(br.offset,tk.file);
+    } else if (p == FILES)
         arm_cue();
     tk.focus = 0;
     tk.notice = 0;
@@ -145,7 +149,7 @@ static void group_turn(int role, int d) {
     }
 }
 static void turn_t(int role, int d) {
-    if (!d || tk.loading)
+    if (!d || tk.loading || lab27.saving)
         return;
     tk.notice = 0;
     tk.redraw = 1;
@@ -282,6 +286,31 @@ static void toggle_step(int j) {
     plat_unlock(irq);
     if (!tk.play && n && ok && !(mix15.options&SILENT17)) event_t(SEQSRC,n,sq.vel);
 }
+// Average the last four beat intervals. Reject bounce, restart on a long
+// pause and allow for a few ms of scan jitter at 40 and 240 BPM.
+static void tap27(uint32_t now) {
+    unsigned ms=now-tk.lastTap27;
+    if (tk.count27 && ms<240) return;
+    tk.lastTap27=now;
+    if (!tk.count27 || ms>1510) {
+        tk.count27=1;
+        app_say("PLAY on beat","");
+        return;
+    }
+    if (tk.count27<5) tk.count27++;
+    unsigned sum=ms,count=tk.count27-1;
+    for (unsigned j=count-1;j>0;j--) {
+        tk.beat27[j]=tk.beat27[j-1];
+        sum+=tk.beat27[j];
+    }
+    tk.beat27[0]=ms;
+    int bpm=clamp((60000*count+sum/2)/sum,40,240);
+    if (G(BPM)!=bpm) {G(BPM)=bpm;tk.dirty=1;}
+    char label[8];
+    num_t(label,bpm);
+    app_say(label,"BPM");
+    tk.tempoUntil=now+850;
+}
 static void button_t(int b) {
     br.pendingDir=0;
     // EDIT takes priority over overlapping folder/open contacts.
@@ -310,7 +339,7 @@ static void button_t(int b) {
         deck_button(b);
         return;
     }
-    if (chop.parts) { chop_button(b); return; }
+    if (chop.parts) { chop_button(b,replacing); return; }
     if (tk.page==TRIM && (b==B_OCTDN || b==B_OCTUP)) {
         int id=ID_T;
         if (!ramclip[id].len && !(b==B_OCTDN && locked15(id))) {
@@ -322,6 +351,7 @@ static void button_t(int b) {
             app_say(locked15(id)?"Pad protected":"Unlocked",padname[id]);
         } else if (chop_width()<256) app_say("Trim too short","");
         else {
+            lab27=(__typeof__(lab27)){0};
             chop.parts=chop_width()>=1024?4:chop_width()>=512?2:1;
             chop.edit=chop.edge=chop.part=tk.focus=0;
             grid16();
@@ -334,6 +364,7 @@ static void button_t(int b) {
     if (tk.page==FXPAGE && button11(b))
         return;
     if (tk.groupPad) {
+        if (b==B_PLAY) {tap27(now);return;}
         if (b==B_FX) {enter25(LINK25);return;}
         if (b==B_ENV || b==B_LFO) {enter25(b==B_ENV?LEVELS25:SCALE25);return;}
         if (b == B_HOME || b == B_OCTDN) {
@@ -368,8 +399,10 @@ static void button_t(int b) {
     if (tk.page == MAIN && IS_PADS && b == B_OCTDN) {
         if (tk.padRec || tk.roll)
             app_say("Stop REC or Roll", "");
-        else
+        else {
+            tk.count27=0;
             tk.groupPad = ID_T + 1;
+        }
         return;
     }
     if (b == B_SAVE) {
@@ -777,7 +810,10 @@ static void key13(int k,int velocity) {
         }
         if (chop.parts) {
             tk.pads|=BIT_T(k);
+            if (lab27.saving) return; // A key queued before the SAVE edge was drained.
+            tk.replace=tk.notice=0;
             for (int i=0;i<chop.parts;i++) if (k==whites[i]) {
+                if (lab27.open) { slice27(i);return; }
                 tk.focus=chop.edit?chop.edge:1;
                 hear_chop(i,G(VEL)==1?100:G(VEL)==2?127:velocity);
             }
@@ -911,10 +947,11 @@ static void poll_t(void) {
             int b=e.key-NKEYS;
             if (e.vel) {
                 tk.btn|=BIT_T(b);
-                int project=pr.open && (b==B_SAVE || b==B_SEL || b==B_EDIT || b==B_PLAY || b==B_SEQ);
+                int project=pr.open && (b==B_SAVE || b==B_SEL || b==B_EDIT || b==B_PLAY || b==B_SEQ || b==B_FX);
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
                     (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
-                if ((project || file || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
+                int chopAction=chop.parts && (b==B_SEL || b==B_SEQ || b==B_SAVE || b==B_LFO);
+                if ((project || file || chopAction || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
                         br.pendingDir=pr.confirm=tk.replace=0;
@@ -1032,6 +1069,7 @@ void app_init(void) {
         song.magic = MAGIC_PAD;
     }
     if (fresh || !extended || !mix_valid(&mix15)) inherit_mix();
+    lab27=(__typeof__(lab27)){0};
     chop.parts=roll_mask=roll_phase=0;
     restore_groups();
     if (fresh || !bankRead || !bank_ok(&bank12,&song)) bank_init();
@@ -1080,6 +1118,10 @@ static int consistent_t(void) {
     for (int i = 0; i < PADS; i++)
         if (song.group[i] > GROUPS_T || song.choke[i] != (song.group[i] == 1))
             return 0;
+    if (lab27.open && (!chop.parts || lab27.dst>=PADS || lab27.first<0 ||
+        lab27.frames<256 || lab27.first+lab27.frames>ramclip[ID_T].len ||
+        lab27.norm>5 || lab27.ratio<50 || lab27.ratio>200 ||
+        (lab27.ready && ear.limit!=(unsigned)target27()))) return 0;
     if (chop.parts && (tk.page!=TRIM || pr.open || chop.parts<1 || chop.parts>16 ||
         chop.part<0 || chop.part>=chop.parts || chop.dst<0 || chop.dst>=16 || chop_length()<256)) return 0;
     if (chop.parts) {
@@ -1104,7 +1146,7 @@ static int consistent_t(void) {
     if ((tk.padRec && (!tk.play || !tk.rec || tk.page != MAIN)) ||
         (region.active && (!tk.connected || tk.page != FILES || region.length < 256 ||
                            region.first > region.total || region.length > region.total - region.first)) ||
-        (ear.playing && (!tk.connected || tk.page != FILES || !ear.limit || ear.read>ear.ready || ear.ready>ear.limit)))
+        (ear.playing && ((!lab27.open && (!tk.connected || tk.page!=FILES)) || !ear.limit || ear.read>ear.ready || ear.ready>ear.limit)))
         return 0;
     for (int i = 0; i < PADS; i++) {
         const Clip *c = ramclip + i;
@@ -1129,6 +1171,18 @@ int app_expect(const char *s, int *got) {
         return 1;                                                                                            \
     }
     CHECK("consistent", consistent_t());
+    CHECK("lab27",lab27.open);
+    CHECK("src27",lab27.frames);
+    CHECK("dst27",lab27.dst);
+    CHECK("frames27",target27());
+    CHECK("grid27",lab27.grid);
+    CHECK("factor27",lab27.open?factor27():0);
+    CHECK("ready27",lab27.ready);
+    CHECK("saving27",lab27.saving==1);
+    CHECK("dry27",lab27.open && !lab27.ready && ear.playing);
+    int padCount=0;
+    for (int i=0;i<PADS;i++) padCount+=!!ramclip[i].len;
+    CHECK("pads27",padCount);
     CHECK("edges16",chop.edit);
     CHECK("left16",chop.mark[chop.part]);
     CHECK("right16",chop.mark[chop.part+1]);

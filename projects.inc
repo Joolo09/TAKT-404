@@ -376,7 +376,7 @@ static void project_button(int b) {
             pr.naming = 0;
         return;
     }
-    if (pr.confirm>=3 && b!=B_PLAY && b!=B_SEQ) {
+    if (pr.confirm>=3 && b!=B_PLAY && b!=B_SEQ && b!=B_FX) {
         pr.confirm=0;
         return;
     }
@@ -384,8 +384,8 @@ static void project_button(int b) {
         pr.open = 0;
         return;
     }
-    if (b==B_PLAY || b==B_SEQ) {
-        export24(b==B_SEQ);
+    if (b==B_PLAY || b==B_SEQ || b==B_FX) {
+        export24(b==B_SEQ,b==B_FX);
         return;
     }
     if (pr.slot && !project_drive()) {
