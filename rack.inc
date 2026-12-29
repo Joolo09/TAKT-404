@@ -146,7 +146,8 @@ static struct {
 // Editor settings are transient and never stored in the project header.
 static struct {
     uint8_t open, part, dst, ready, reverse, trim, help, fine;
-    uint8_t ratio, grid, norm;
+    uint8_t ratio, grid, norm, loop28, dc28, refresh28;
+    uint32_t due28;
     uint16_t fade[2];
     int first, frames;
     volatile uint8_t saving;

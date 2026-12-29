@@ -32,7 +32,7 @@ static void lab_screen27(void) {
         mid_t(120,103,&FONT_XS,"REC dry   PLAY wet",FAINT);
         mid_t(120,119,&FONT_XS,"PRESET pad   SEL keep",PAPER);
         mid_t(120,135,&FONT_XS,"SAVE x2   USB WAV",FAINT);
-        mid_t(120,151,&FONT_XS,"GLO back",PAPER);
+        mid_t(120,151,&FONT_T,"SEQ loop   ARP DC   GLO back",PAPER);
         return;
     }
     char info[24]="Part ";
@@ -65,7 +65,11 @@ static void lab_screen27(void) {
     if (g>1) cpy_t(info+6," *",3);
     cv_rect(133,123,72,17,g?PAPER:RULE);
     mid_t(169,123,&FONT_B,info,g?INK:FAINT);
-    const char *hint=index>=0?(lab27.ready?"WET   /   PLAY":"DRY   /   REC"):
+    if (lab27.dc28) {
+        cv_rect(27,123,20,16,RULE);
+        mid_t(37,125,&FONT_T,"DC",PAPER);
+    }
+    const char *hint=lab27.loop28?(lab27.refresh28?"Updating...":lab27.ready?"WET LOOP   SEQ stop":"DRY LOOP   SEQ stop"):index>=0?(lab27.ready?"WET   /   PLAY":"DRY   /   REC"):
         !g?(locked15(dst)?"Protected":ramclip[dst].len?"Busy   /   SAVE WAV":"Track full   /   SAVE"):
         total<256?"Min 256 frames":lab27.ready?"SEL keep   SAVE WAV":"PLAY hear   GLO help";
     mid_t(120,148,&FONT_XS,hint,FAINT);

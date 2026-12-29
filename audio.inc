@@ -33,13 +33,14 @@ _Static_assert(sizeof(work_t) == 2 * PREBUF, "preview buffer budget");
 // All spans and the final length stay fixed while either CPU is reading.
 static struct {
     volatile unsigned read, limit, ready;
-    volatile int playing;
+    volatile int playing,loop28;
     unsigned hz, phase, spans;
     int16_t *buf[LANES + 1];
     unsigned end[LANES + 1];
 } ear;
 static struct {
     unsigned active, first, length, hz, total;
+    uint8_t mode28,loop28,help28,short28;
 } region;
 static unsigned beat_t;
 static volatile int reset_seq;
@@ -468,6 +469,9 @@ static void worker_t(uint32_t frames) {
         return;
     unsigned at = ear.read, phase = ear.phase;
     unsigned ready=ear.ready,limit=ear.limit;
+    int looping=ear.loop28 && ready==limit && limit>=64;
+    unsigned ramp=looping?clamp((int)ear.hz/1600,4,(int)limit/8):0;
+    float inv=ramp?1.f/ramp:0;
     // Leave room for the right wing of the resampling filter. Do not
     // read pending USB data even if the drive stalls for an entire block.
     unsigned safe=ready==limit ? limit : ready>16 ? ready-16 : 0;
@@ -493,9 +497,15 @@ static void worker_t(uint32_t frames) {
             }
             x = total * (1 / 16384.f);
         }
-        float fade = at < 24 ? at / 24.f : 1.f;
-        if (ear.limit - at < 128)
-            fade *= (ear.limit - at) / 128.f;
+        float fade;
+        if (looping) {
+            // Short edge ramps preserve loop duration, even at 8 kHz.
+            unsigned edge=at<limit-1-at?at:limit-1-at;
+            fade=edge<ramp?edge*inv:1.f;
+        } else {
+            fade=at<24?at/24.f:1.f;
+            if (limit-at<128) fade*=(limit-at)/128.f;
+        }
         stems[NUMV][t] = x * fade;
         batch.cue = t + 1;
         phase += ear.hz;
@@ -503,6 +513,9 @@ static void worker_t(uint32_t frames) {
             phase -= 44100;
             at++;
         }
+        // Keep the fractional accumulator on wrap. No whole-block gap
+        // and no tempo drift at rates other than 44.1 kHz.
+        if (looping && at>=limit) at-=limit;
     }
     batch.read = at;
     batch.phase = phase;
@@ -680,7 +693,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
                     if (ear.read<ear.limit) starves14++;
 #endif
                     // A late drive gets a single rebuffer until EOF.
-                    ear.playing = 0;
+                    ear.playing=ear.loop28=0;
                 }
             }
         }

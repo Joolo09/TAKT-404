@@ -191,7 +191,7 @@ static struct {
     ReaderT r;
     int opened, armed, failed, force;
     uint32_t due,started;
-    int launched;
+    int launched, full28;
     unsigned span, written, first;
 } cue;
 // Peak envelope of the actual cue cache, including across lane boundaries.
@@ -199,10 +199,10 @@ static struct {
 #define wave18 tk.peaks
 static int cached24;
 static void stop_cue(void) {
-    cached24=0;
+    cached24=cue.full28=0;
     if (tk.page==FILES) __builtin_memset(wave18,0,160);
     unsigned irq = plat_lock();
-    ear.playing = 0;
+    ear.playing=ear.loop28=0;
     plat_unlock(irq);
     if (cue.opened)
         f_close(&cue.file);
@@ -210,7 +210,9 @@ static void stop_cue(void) {
 }
 static void arm_cue(void) {
     stop_cue();
-    if (tk.page == FILES && tk.connected && G(PORT) && !song.quiet && !tk.ram28.open) {
+    int loop=region.active && region.loop28;
+    if (tk.page == FILES && tk.connected && G(PORT) && (!song.quiet || loop) && !tk.ram28.open) {
+        cue.force=loop;
         cue.armed = 1;
         cue.due = plat_ms() + (region.active ? 160 : 56);
     }
@@ -254,6 +256,7 @@ static void region_fit(void) {
     if (!region.active)
         return;
     unsigned n = region_max();
+    region.short28=0;
     if (room_t(TARGET_T) < 256) {
         stop_cue();
         app_say("Track full", "");
@@ -263,6 +266,10 @@ static void region_fit(void) {
         region.length = n;
     if (region.length < 256)
         region.length = 256;
+    if (region.length>region.hz*2) {
+        region.short28=1;
+        region.loop28=0;
+    }
     if (region.first > region.total - region.length)
         region.first = region.total - region.length;
     arm_cue();
@@ -330,6 +337,10 @@ static void cue_poll(void) {
             group++;
         if (length > space * group)
             length = space * group;
+        if (region.active) {
+            region.short28=length!=region.length;
+            if (region.short28) region.loop28=0;
+        }
         if (!select_pcm(&cue.file, r, start, length, group)) {
             cue_fail();
             return;
@@ -382,12 +393,18 @@ static void cue_poll(void) {
         }
         unsigned irq=plat_lock();
         ear.ready=cue.written;
-        if (launch && !ear.playing) {
+        int loop=region.active && region.loop28;
+        if (loop && !remaining) {
+            ear.read=ear.phase=0;
+            ear.loop28=1;
+            ear.playing=cue.launched=tk.redraw=1;
+        } else if (launch && !ear.playing && !loop) {
             ear.playing=cue.launched=tk.redraw=1;
         }
         plat_unlock(irq);
         if (!remaining) {
             f_close(&cue.file);
+            cue.full28=1;
             cue.opened=0;
             tk.redraw=1;
             return;
@@ -587,11 +604,11 @@ static void load_t(int manual, int confirmed) {
     }
     if (!region.active && (manual || r.frames > (unsigned)room_t(s) * groups_t(r.hz))) {
         f_close(&f);
-        region.active = 1;
-        region.first = 0;
+        region=(__typeof__(region)){.active=1};
         region.hz = r.hz;
         region.total = r.frames;
         region.length = region_max();
+        region.short28=region.length>2*region.hz;
         tk.focus = 0;
         tk.redraw = 1;
         arm_cue();

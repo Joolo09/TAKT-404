@@ -136,6 +136,7 @@ static unsigned shift_region(unsigned current, unsigned upper, int d, unsigned u
         return current < shift ? 0 : current - shift;
     return current >= upper || upper - current < shift ? upper : current + shift;
 }
+#include "region28.inc"
 static void group_turn(int role, int d) {
     int id = tk.groupPad - 1;
     if (role == EN_PRESET || role == EN_ALGO) {
@@ -204,31 +205,7 @@ static void turn_t(int role, int d) {
         tk.dirty=1;
         return;
     }
-    if (region.active) {
-        if (room_t(TARGET_T) < 256 && role != EN_PRESET && role != EN_K4 && role != EN_K3) {
-            app_say("Track full", "");
-            return;
-        }
-        if (role == EN_K1 || role == EN_SELECT || role == EN_ALGO) {
-            unsigned unit = role == EN_SELECT ? region.hz / 100
-                            : role == EN_ALGO ? region.hz * 10
-                                              : region.hz;
-            region.first = shift_region(region.first, region.total - region.length, d, unit);
-            tk.focus = 0;
-        } else if (role == EN_K2) {
-            region.length = shift_region(region.length, region_max(), d, region.hz / 20);
-            tk.focus = 1;
-        } else if (role == EN_K3) {
-            adjust_t(2, d, 0);
-            return;
-        } else if (role == EN_PRESET) {
-            tk.target = (TARGET_T + PADS + d % PADS) % PADS;
-            tk.focus = 3;
-        } else
-            adjust_t(3, d, 0);
-        region_fit();
-        return;
-    }
+    if (region.active) {cut_turn28(role,d);return;}
     if (role == EN_PRESET) {
         if (tk.page == FILES) {
             tk.target = (TARGET_T + PADS + d % PADS) % PADS;
@@ -437,6 +414,12 @@ static void button_t(int b) {
     }
     if (tk.padRec && b != B_REC && b != B_PLAY && b != B_HOME) {
         tk.rec = tk.padRec = 0;
+    }
+    if (region.active) {
+        if (b==B_GLO) {region.help28^=1;return;}
+        region.help28=0;
+        if (b==B_ENV) {region.mode28=(region.mode28+1)%3;return;}
+        if (b==B_SEQ) {cut_loop28();return;}
     }
     if (region.active && (b == B_HOME || b == B_EDIT || b == B_ARP)) {
         region.active = 0;
@@ -737,13 +720,7 @@ static int live_key_t(int k, int vel) {
         tk.pads |= BIT_T(k);
         if (region.active && room_t(TARGET_T)>=256) {
             for (int j=0;j<11;j++) if (k==black[j]) {
-                // Black keys 1..6 set length. 7..10 nudge by 100 or 500 ms.
-                if (j<6) region.length=(region.hz<<j)/4;
-                else if (j<10) region.first=shift_region(region.first,region.total-region.length,
-                                      j==6?-5:j==7?-1:j==8?1:5,region.hz/10);
-                else region.first=0;
-                region_fit();
-                tk.redraw=1;
+                cut_key28(j);
                 break;
             }
         }
@@ -1042,13 +1019,15 @@ void app_init(void) {
 #else
     (void)plat_cpu2_set(1);
 #endif
-    region.active = 0;
-    cached24=offline24=0;
+    region=(__typeof__(region)){0};
+    cached24=cue.full28=offline24=0;
     cue_level = tail_cue = 0;
     busy_t = capture = recorded = flush_t = 0;
     silence_t();
     song = (Project){0};
-    cue.opened = cue.armed = cue.failed = ear.playing = reset_seq = 0;
+    cue.opened = cue.armed = cue.failed = ear.loop28 = ear.playing = reset_seq = 0;
+    lab27=(__typeof__(lab27)){0};
+    chop=(__typeof__(chop)){0};
     rack_init();
     bank_init();
     int size = plat_store_load(OBJ_SETTINGS, &studio, sizeof studio);
@@ -1108,8 +1087,7 @@ void app_init(void) {
     // Read layout preferences before placing the two flash pairs.
     restore_t(0);
     restore_t(1);
-    lab27=(__typeof__(lab27)){0};
-    chop.parts=roll_mask=roll_phase=0;
+    roll_mask=roll_phase=0;
     restore_groups();
     if (fresh || !bankRead || !bank_ok(&bank12,&song)) bank_init();
     reset12();
@@ -1163,6 +1141,8 @@ static int consistent_t(void) {
          part28.repeat>4 || part28.error>SKIP28 || part28.bar!=EDITBAR ||
          (part28.preview && (!pending28() || part28.error))))) return 0;
     if (sq.first28>=HIST28 || sq.count28>HIST28 || sq.pos28>sq.count28) return 0;
+    if (region.active && region.mode28>CUT_FINE28) return 0;
+    if (ear.loop28 && (!ear.playing || ear.ready!=ear.limit || (!region.active && !lab27.open))) return 0;
     if (tk.sound28.open && ((tk.page!=MAIN && tk.page!=FILES) || tk.groupPad ||
         tk.ram28.open || pr.open || lab27.open || region.active)) return 0;
     if (tk.ram28.open && ((tk.page!=FILES && !tk.groupPad) || tk.ram28.pad>=PADS ||
@@ -1369,6 +1349,10 @@ int app_expect(const char *s, int *got) {
     CHECK("bounce", tk.bouncing);
     CHECK("layout", G(HUE));
     CHECK("used", used28(LANE(ID_T)));
+    CHECK("loop28",ear.loop28);
+    CHECK("dc28",lab27.dc28);
+    CHECK("mode28",region.mode28);
+    CHECK("short28",region.short28);
     CHECK("sound28",tk.sound28.open);
     CHECK("hq28",hq28());
     CHECK("hqlive28",batch.hq);

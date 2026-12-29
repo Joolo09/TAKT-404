@@ -114,7 +114,30 @@ static void range27(void) {
     scope27(ramclip[ID_T].data+a,b-a);
 }
 static const int peak27[]={0,8231,11626,16423,23198,29204};
+// Subtract a rounded mean without an overflowing n*32768 accumulator.
+// Divide only once per 8192-frame block. Preserve headroom if the centre
+// shift would make a strongly asymmetric signal clip.
+static void centre28(int n) {
+    int sum=0,bias=0,lo=32767,hi=-32768;
+    for (int j=0;j<n;j++) {
+        int x=*frame27(j);
+        if (x<lo) lo=x;
+        if (x>hi) hi=x;
+        sum+=x;
+        if (!(j%8192)) {bias+=sum/n;sum%=n;}
+    }
+    bias+=(sum+(sum<0?-n/2:n/2))/n;
+    if (!bias) return;
+    int peak=hi-bias>bias-lo?hi-bias:bias-lo;
+    float scale=peak>32767?32767.f/peak:1.f;
+    for (int j=0;j<n;j++) {
+        int16_t *p=frame27(j);
+        float v=(*p-bias)*scale;
+        *p=clamp((int)(v+(v<0?-.5f:.5f)),-32768,32767);
+    }
+}
 static void finish27(int n,int hz) {
+    if (lab27.dc28) centre28(n);
     if (lab27.reverse) {
         for (int j=0;j<n/2;j++) {
             int16_t *a=frame27(j),*b=frame27(n-1-j),v=*a;

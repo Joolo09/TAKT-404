@@ -131,6 +131,7 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "seq_screen.inc"
 #include "lab_screen27.inc"
 #include "memory_screen28.inc"
+#include "region_screen28.inc"
 #include "sound_screen28.inc"
 static void dials_t(void) {
     if (part28.open) {part_dials28();return;}
@@ -290,13 +291,18 @@ static void dials_t(void) {
             pct = (TARGET_T + 1) * 100 / 16;
         }
         if (region.active && k < 2) {
-            name = k ? "Len s" : "Start s";
+            name=k?"Len s":"Start s";
             unsigned frames = k ? region.length : region.first;
             seconds_t(s, frames);
             value = s;
             if (!k && frames / region.hz >= 100) {
                 char *z = num_t(s, frames / region.hz);
                 *z = 0;
+            }
+            if (region.mode28==CUT_FINE28 && frames<region.hz*10) {
+                char *z=num_t(s,frames/region.hz);
+                int ms=frames%region.hz*1000/region.hz;
+                *z++='.';*z++='0'+ms/100;*z++='0'+ms/10%10;*z++='0'+ms%10;*z=0;
             }
             pct = clamp((int)(frames * (100.f / (k ? (region_max() + 1) : region.total))), 0, 100);
         }
@@ -391,7 +397,7 @@ static void title_t(void) {
     if (tk.page == FILES && G(PORT) && tk.connected)
         name = br.folders ? "FOLDERS" : "ALL WAV";
     if (region.active)
-        name = "WAV CUT";
+        name=region.mode28==CUT_GRID28?"CUT GRID":region.mode28==CUT_FINE28?"CUT FINE":"WAV CUT";
     int id = tk.groupPad ? tk.groupPad - 1 : tk.bouncing ? bounce_id : tk.page == FILES ? TARGET_T : ID_T;
     if (tk.dj) {
         name = "DJ VINYL";
@@ -730,36 +736,7 @@ static void middle_t(int head) {
         screen12();
     } else if (pg == FILES) {
         if (region.active) {
-            char from[22], length[22];
-            seconds_t(from, region.first);
-            seconds_t(length, region.length);
-            mid_t(70, 62, &FONT_XS, "START  /  s", FAINT);
-            mid_t(170, 62, &FONT_XS, "LENGTH  /  s", FAINT);
-            mid_t(70, 81, &FONT_B, from, PAPER);
-            mid_t(170, 81, &FONT_B, length, PAPER);
-            cv_rect(24, 99, 192, 3, RULE);
-            for (int j=0;j<160;j++) {
-                int h=(wave18[j]*14+254)/255;
-                cv_rect(40+j,119-h,1,1+2*h,h?PAPER:RULE);
-            }
-            int x = (int)(region.first * (191.f / region.total));
-            int w = (int)(region.length * (191.f / region.total));
-            cv_rect(24 + x, 98, w ? w : 1, 5, PAPER);
-            char rate[30];
-            unsigned room = room_t(TARGET_T);
-            if (room >= 256) {
-                unsigned g = (region.length - 1) / room + 1;
-                char *z = num_t(rate, (region.hz + g / 2) / g);
-                cpy_t(z,
-                      cue.failed    ? " Hz  /  Error"
-                      : cue.opened  ? " Hz  /  Caching"
-                      : ear.playing ? " Hz  /  Preview"
-                                    : " Hz  /  FX  Quality",
-                      22);
-            } else
-                cpy_t(rate, "Track full", sizeof rate);
-            mid_t(120, 134, &FONT_XS, rate, FAINT);
-            mid_t(120, 150, &FONT_XS, "1-6 Len    7-10 Move", PAPER);
+            cut_screen28();
         } else if (tk.loading) {
             mid_t(120, 87, &FONT_B, "Recording USB audio", PAPER);
             cv_rect(16, 119, 208, 4, RULE);
@@ -896,6 +873,8 @@ void app_frame(void) {
         project_poll();
     else if (lab27.saving)
         write27();
+    else if (lab27.open && lab27.refresh28 && (int32_t)(plat_ms()-lab27.due28)>=0)
+        hear27(0);
     else
         cue_poll();
     uint32_t now = plat_ms();

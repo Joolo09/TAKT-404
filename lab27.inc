@@ -34,6 +34,8 @@ static void open27(void) {
 static void invalidate27(void) {
     stop_cue();
     lab27.ready=lab27.help=0;
+    lab27.refresh28=lab27.loop28;
+    lab27.due28=plat_ms()+175;
 }
 static void turn27(int role,int d) {
     invalidate27();
@@ -84,6 +86,7 @@ static int render27(void) {
     return 1;
 }
 static void hear27(int dry) {
+    lab27.refresh28=0;
     if (dry) {
         invalidate27();
         const Clip *c=ramclip+ID_T;
@@ -93,9 +96,11 @@ static void hear27(int dry) {
         ear.buf[0]=(int16_t *)c->data+lab27.first;
         ear.hz=c->hz;
         ear.end[0]=ear.ready=ear.limit=lab27.frames;
-    } else if (!render27()) return;
+    } else if (!render27()) {lab27.loop28=0;return;}
+    lab27.refresh28=0;
     unsigned irq=plat_lock();
     ear.read=ear.phase=0;
+    ear.loop28=lab27.loop28;
     ear.playing=1;
     plat_unlock(irq);
     tk.redraw=1;
@@ -164,6 +169,7 @@ static void save27(int confirmed) {
         tk.notice=plat_ms()+3000;
         return;
     }
+    lab27.loop28=lab27.refresh28=0;
     if (!render27()) return;
     cpy_t(lab27.path,"/SAMPLES/PAD000.WAV",sizeof lab27.path);
     cpy_t(lab27.tmp,"/SAMPLES/PAD000.TMP",sizeof lab27.tmp);
@@ -214,7 +220,16 @@ static void button27(int b,int confirmed) {
     if (b==B_GLO) { lab27.help=!lab27.help;return; }
     if (lab27.help && (b==B_EDIT || b==B_LFO)) {lab27.help=0;return;}
     lab27.help=0;
-    if (b==B_PLAY || b==B_REC) hear27(b==B_REC);
+    if (b==B_SEQ) {
+        lab27.loop28^=1;
+        if (lab27.loop28) hear27(0);
+        else {lab27.refresh28=0;stop_cue();}
+    }
+    else if (b==B_ARP) {
+        lab27.dc28^=1;
+        invalidate27();
+    }
+    else if (b==B_PLAY || b==B_REC) hear27(b==B_REC);
     else if (b==B_SEL) apply27(confirmed);
     else if (b==B_SAVE) save27(confirmed);
     else if (b==B_FX || b==B_ENV || b==B_OCTUP || b==B_OCTDN) {
@@ -225,6 +240,7 @@ static void button27(int b,int confirmed) {
         if (b==B_OCTDN) lab27.ratio=100;
         if (b!=B_FX) { lab27.grid=0;range27(); }
     } else if (b==B_HOME || b==B_LFO || b==B_EDIT) {
+        lab27.loop28=0;
         invalidate27();
         lab27.open=tk.focus=0;
         peaks_t();

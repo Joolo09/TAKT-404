@@ -56,6 +56,8 @@ static void update_lights13(uint32_t now) {
             led|=BIT_T(B_LFO);
             if (lab27.reverse) led|=BIT_T(B_FX);
             if (lab27.trim) led|=BIT_T(B_ENV);
+            if (lab27.loop28) led|=BIT_T(B_SEQ);
+            if (lab27.dc28) led|=BIT_T(B_ARP);
             if (ear.playing) led|=LED_PLAY_GREEN;
             if (!lab27.part) keys=0;
         } else if (chop.edit) led|=BIT_T(B_ENV);
@@ -178,6 +180,11 @@ static void update_lights13(uint32_t now) {
         for (int j=0;j<4;j++) if (song.mute&BIT_T(j)) keys|=BIT_T(black[7+j]);
         if (hold_mask) led|=BIT_T(B_OCTUP);
     } else if (tk.page==FILES) {
+        if (region.active) {
+            if (region.loop28) led|=BIT_T(B_SEQ);
+            if (region.mode28) led|=BIT_T(B_ENV);
+            for (int i=0;i<11;i++) dim|=BIT_T(black[i]);
+        }
         for (int i=0;i<PADS;i++) if (ramclip[i].len) mid|=BIT_T(whites[i]);
         keys|=BIT_T(whites[TARGET_T]);
     } else if (tk.page==MAIN || tk.page==ARPSET || CURRENT_MODE==SLICE) {
