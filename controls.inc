@@ -1350,6 +1350,8 @@ int app_expect(const char *s, int *got) {
     CHECK("bounce", tk.bouncing);
     CHECK("layout", G(HUE));
     CHECK("used", used28(LANE(ID_T)));
+    CHECK("connected28",tk.connected);
+    CHECK("local28",G(LOCAL));
     CHECK("loop28",ear.loop28);
     CHECK("dc28",lab27.dc28);
     CHECK("mode28",region.mode28);

@@ -59,7 +59,8 @@ static void sound_button28(int b) {
             stop_cue();
             cue.armed=cue.force=1;
             cue.due=plat_ms();
-        } else if (ramclip[ID_T].len) queue_pad(PERFSRC,P(ROOT),110,ID_T);
+        } else if (!G(LOCAL)) app_say("Local off","MIDI settings");
+        else if (ramclip[ID_T].len) queue_pad(PERFSRC,P(ROOT),110,ID_T);
         else app_say("Empty pad",padname[ID_T]);
         return;
     }

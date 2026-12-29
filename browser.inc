@@ -81,7 +81,8 @@ static void stop_cue(void);
 static void browser_close(void) {
     if (br.pendingDir>0) br.pendingDir=0;
     region.active = tk.replace = 0;
-    stop_cue();
+    // The Lab owns its PCM in RAM. Hotplug only invalidates file-backed cues.
+    if (!lab27.open) stop_cue();
     if (br.active)
         for (int j = br.depth; j >= 0; j--)
             f_closedir(&br.stack[j]);
@@ -104,7 +105,7 @@ static void browser_begin(int offset, int seek) {
         return;
     }
     br.active = 1;
-    arm_cue();
+    if (tk.page==FILES) arm_cue();
 }
 static int seeking_t(void);
 static void browser_mode(void) {
