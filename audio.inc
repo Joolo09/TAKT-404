@@ -358,6 +358,17 @@ static void voice_block(VoiceT *v, float *dst, unsigned count) {
         v->pos-v->lo>fade+2.f+(reverse ? speed*count : 0.f) &&
         v->hi-v->pos>fade+2.f+(reverse ? 0.f : speed*count)) {
         float pos=v->pos, correction=v->fraction;
+        // Exact native-rate interior, including reverse playback. Keep
+        // the gain multiply order identical to the interpolating path.
+        if (speed==1.f && !correction && (int)pos==pos) {
+            const int16_t *src=data+(int)pos;
+            int step=reverse?-1:1;
+            for (unsigned i=0;i<count;i++,src+=step)
+                dst[i]=(*src)*v->amp*v->vel*v->level;
+            v->last=dst[count-1];
+            v->pos=pos+step*(int)count;
+            return;
+        }
         for (unsigned i=0;i<count;i++) {
             int k=(int)pos;
             float a=data[k]+(pos-k)*(data[k+1]-data[k]);
