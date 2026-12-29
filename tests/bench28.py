@@ -13,6 +13,9 @@ def measured(source,folder,base):
     orig=backend.read_text()
     pattern='    app_render(blk, APP_BLOCK, uac_full ? 4096u : APP_GAIN(master));'
     assert orig.count(pattern)==1
+    # CPU time excludes time descheduled on a shared test runner.
+    orig=orig.replace('clock_gettime(CLOCK_MONOTONIC, &t);','clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);')
+    assert 'clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);' in orig
     instrumented=orig.replace('static double audio_due_ms,','static unsigned samples28; static double elapsed28;\nstatic double audio_due_ms,')
     instrumented=instrumented.replace(pattern,'''    double enter28=now_ns();
 '''+pattern+'''
@@ -85,5 +88,5 @@ if __name__=='__main__':
                     value=measure(bins[i],scripts[i],parent)
                     if k>=0:results[i].append(value)
             t0,t1=map(statistics.median,results)
-            print(f'v={voices} pitch={note-60:+d} HQ={int(hq)} n={a.runs} before/after ms per 10s: {t0:.3f} {t1:.3f}, time change {100*(t1/t0-1):+.1f}%',flush=True)
+            print(f'v={voices} pitch={note-60:+d} HQ={int(hq)} n={a.runs} before/after CPU ms per 10s: {t0:.3f} {t1:.3f}, time change {100*(t1/t0-1):+.1f}%',flush=True)
             print('IQR ms:',np.percentile(results,[25,75],axis=1).round(3).T.tolist(),flush=True)

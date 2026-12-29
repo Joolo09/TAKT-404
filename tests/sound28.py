@@ -23,7 +23,10 @@ def testtone(j,shift):
     b=play(j,shift,1,f'hq28_{j}_{shift}')[2205:13230]
     def peak(x):
         return np.argmax(abs(np.fft.rfft(x*np.hanning(len(x)),88200)))/2
-    print(f'{tones[j]} Hz step {shift:+d}, dominant {peak(a)} -> {peak(b)} Hz, rms {db(rms(a)):.2f} -> {db(rms(b)):.2f} dBFS, delta {db(rms(b)/rms(a)):+.2f} dB')
+    if not b.any():
+        print(f'{tones[j]} Hz step {shift:+d}, dominant {peak(a)} Hz at {db(rms(a)):.2f} dBFS -> digital silence (16-bit PCM window)')
+    else:
+        print(f'{tones[j]} Hz step {shift:+d}, dominant {peak(a)} -> {peak(b)} Hz, rms {db(rms(a)):.2f} -> {db(rms(b)):.2f} dBFS, delta {db(rms(b)/rms(a)):+.2f} dB')
     if not shift:
         assert np.array_equal(a,b)
     elif j==0:

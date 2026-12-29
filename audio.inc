@@ -334,6 +334,25 @@ static struct {
     VoiceT next[NUMV];
 } batch;
 #include "pitch28.inc"
+// Specialize the steady-state loop once per block. The default path
+// has no filter bank lookup and no HQ branch inside the sample loop.
+static inline __attribute__((always_inline)) void pitched28(
+        VoiceT *v,const int16_t *data,float *dst,unsigned count,float increment,Kernel28 bank) {
+    float pos=v->pos,correction=v->fraction;
+    for (unsigned i=0;i<count;i++) {
+        int k=(int)pos;
+        float a=bank ? sample28(bank,data,pos,k,v->lo,v->hi)
+                     : data[k]+(pos-k)*(data[k+1]-data[k]);
+        dst[i]=a*v->amp*v->vel*v->level;
+        float diff=increment-correction;
+        float next=pos+diff;
+        correction=(next-pos)-diff;
+        pos=next;
+    }
+    v->last=dst[count-1];
+    v->pos=pos;
+    v->fraction=correction;
+}
 static void voice_block(VoiceT *v, float *dst, unsigned count) {
     int l = v->lane;
     const int16_t *data = ramclip[v->pad].data;
@@ -373,19 +392,8 @@ static void voice_block(VoiceT *v, float *dst, unsigned count) {
             v->pos=pos+step*(int)count;
             return;
         }
-        for (unsigned i=0;i<count;i++) {
-            int k=(int)pos;
-            float a=bank ? sample28(bank,data,pos,k,v->lo,v->hi)
-                         : data[k]+(pos-k)*(data[k+1]-data[k]);
-            dst[i]=a*v->amp*v->vel*v->level;
-            float diff=increment-correction;
-            float next=pos+diff;
-            correction=(next-pos)-diff;
-            pos=next;
-        }
-        v->last=dst[count-1];
-        v->pos=pos;
-        v->fraction=correction;
+        if (bank) pitched28(v,data,dst,count,increment,bank);
+        else pitched28(v,data,dst,count,increment,0);
         return;
     }
     for (unsigned t = 0; t < count; t++) {
