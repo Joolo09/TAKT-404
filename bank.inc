@@ -4,6 +4,7 @@
  * in the USB header hold timing and layers without reducing sample RAM. */
 #define BANK_TAG 0x32315153u
 #define EXTRAS 64
+enum { HIST28=6 };
 typedef struct { uint8_t at, padTick, note, velocity; } Layer;
 typedef struct {
     uint32_t tag;
@@ -20,8 +21,7 @@ static struct {
     volatile unsigned erasing;
     unsigned skip, skipAt, tick, clickLeft, clickStrong;
     unsigned undoBar, undoPass, knobTime, redo;
-    uint8_t notes[4][16], hits[4][16];
-    Layer layers[EXTRAS];
+    uint8_t first28,pos28,count28,bars28[HIST28];
     uint8_t pitch26, len26, write26, advance26, help26;
     int8_t oct26;
 } sq;

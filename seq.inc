@@ -63,35 +63,7 @@ static int length26(int at,int id) {
     int i=gate_index26(at,id);
     return i<0?0:bank12.layer[i].padTick>>4;
 }
-static void snapshot12(int b) {
-    sq.redo=0;
-    sq.undoBar=b;
-    __builtin_memcpy(sq.notes,song.grid[b],64);
-    __builtin_memcpy(sq.hits,song.hit[b],64);
-    __builtin_memcpy(sq.layers,bank12.layer,sizeof sq.layers);
-}
-static void exchange15(void *a,void *b,unsigned n) {
-    uint8_t *x=a,*y=b;
-    while (n--) { uint8_t temp=*x; *x++=*y; *y++=temp; }
-}
-static void restore12(void) {
-    unsigned irq=plat_lock();
-    int b=sq.undoBar,found=0;
-    for (int j=0;j<song.bars;j++) if (bar12(bank12.selected,j)==b) found=1;
-    if (!found) {
-        plat_unlock(irq);
-        app_say(b>=16?"Nothing to undo":"Other pattern","");
-        return;
-    }
-    exchange15(song.grid[b],sq.notes,sizeof sq.notes);
-    exchange15(song.hit[b],sq.hits,sizeof sq.hits);
-    exchange15(bank12.layer,sq.layers,sizeof sq.layers);
-    sq.undoPass=sq.skip=0;
-    int undone=sq.redo^=1;
-    tk.dirty=tk.redraw=1;
-    plat_unlock(irq);
-    app_say(undone?"Undo":"Redo","Last bar edit");
-}
+#include "history28.inc"
 // Called with interrupts locked or by the audio ISR. The old note is kept
 // until there is room for the replacement. No allocation in the renderer.
 static int put12(int at,int id,int note,int vel,int tick,int take) {
@@ -193,6 +165,7 @@ static int resize12(int p,int size,int drop) {
     if (p==bank12.selected) { song.bars=size; tk.bar=clamp(tk.bar,0,size-1); }
     if (p==sq.current && tk.playingBar>=size) tk.playingBar=0;
     sq.undoBar=16; sq.redo=sq.undoPass=0;
+    sq.pos28=sq.first28=sq.count28=0;
     tk.dirty=tk.redraw=1;
     plat_unlock(irq);
     return 1;

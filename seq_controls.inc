@@ -237,6 +237,11 @@ static int seq_button(int b,int confirmed) {
         tk.focus=0;
         return 1;
     }
+    if (sq.setup && (b==B_OCTDN || b==B_OCTUP)) {
+        if (tk.rec || sq.chain || sq.queued>=0) app_say("Stop recording","");
+        else travel28(b==B_OCTUP,1);
+        return 1;
+    }
     if (sq.setup && b!=B_PLAY) {
         if (b==B_EDIT) set17(!enabled17(sq.row));
         return b!=B_HOME && b!=B_SAVE;

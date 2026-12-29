@@ -1156,6 +1156,7 @@ static int consistent_t(void) {
         if (song.group[i] > GROUPS_T || song.choke[i] != (song.group[i] == 1))
             return 0;
     for (int l=0;l<LANES;l++) if (capacity28(l)<used28(l) || capacity28(l)>PAIR28) return 0;
+    if (sq.first28>=HIST28 || sq.count28>HIST28 || sq.pos28>sq.count28) return 0;
     if (tk.sound28.open && ((tk.page!=MAIN && tk.page!=FILES) || tk.groupPad ||
         tk.ram28.open || pr.open || lab27.open || region.active)) return 0;
     if (tk.ram28.open && ((tk.page!=FILES && !tk.groupPad) || tk.ram28.pad>=PADS ||
@@ -1281,6 +1282,8 @@ int app_expect(const char *s, int *got) {
     CHECK("tune", param_t(TUNE));
     CHECK("lock15", locked15(ID_T));
     CHECK("roll15", mix15.roll);
+    CHECK("undoN28",sq.pos28);
+    CHECK("redoN28",sq.count28-sq.pos28);
     CHECK("redo15", sq.redo);
     CHECK("pre15",sq.pre);
     CHECK("parts15",chop.parts);
