@@ -26,7 +26,7 @@ static unsigned length_limit28(void) {
 static void cut_turn28(int role,int d) {
     region.help28=0;
     if (room_t(TARGET_T)<256 && role!=EN_PRESET && role!=EN_K4 && role!=EN_K3) {
-        app_say("Track full","");return;
+        app_say("Track full","LFO for RAM");return;
     }
     unsigned top=region.total-region.length,ms=(region.hz+500)/1000;
     int grid=region.mode28==CUT_GRID28,fine=region.mode28==CUT_FINE28;
@@ -78,7 +78,7 @@ static void cut_loop28(void) {
         stop_cue();
         return;
     }
-    if (room_t(TARGET_T)<256) {app_say("Track full","");return;}
+    if (room_t(TARGET_T)<256) {app_say("Track full","LFO for RAM");return;}
     if (region.length>2*region.hz || region.short28) {
         app_say("Shorten for loop","");return;
     }

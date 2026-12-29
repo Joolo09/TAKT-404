@@ -259,7 +259,7 @@ static void region_fit(void) {
     region.short28=0;
     if (room_t(TARGET_T) < 256) {
         stop_cue();
-        app_say("Track full", "");
+        app_say("Track full", "LFO for RAM");
         return;
     }
     if (region.length > n)

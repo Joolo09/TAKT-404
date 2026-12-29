@@ -438,8 +438,8 @@ static void pad_screen(void) {
             cv_rect(x + 4, y + 15, 12, 2, INK);
         else if (!tk.groupPad && (hold_mask & BIT_T(i)))
             cv_rect(x + 4, y + 15, 12, 2, INK);
-        else if (loaded && i != id)
-            cv_rect(x + 8, y + 15, 4, 2, on ? INK : PAPER);
+        else if (!tk.groupPad && loaded)
+            cv_rect(x + 8, y + 15, 4, 2, on || i==id ? INK : PAPER);
     }
     if (tk.perf25==LINK25) {
         mid_t(166,62,&FONT_XS,tk.padRec?"REC PAD":"PLAY PAD",FAINT);
@@ -462,6 +462,19 @@ static void pad_screen(void) {
     }
     paint4(numerals_404 + 912 * ((id + 1) / 10), 129, 59, 38, 48);
     paint4(numerals_404 + 912 * ((id + 1) % 10), 167, 59, 38, 48);
+    // The white span shows the trimmed range. The playhead follows the
+    // newest voice on this pad, including reverse and repeated attacks.
+    if (c->len && !tk.bouncing && 101+cv_oy<24 && 108+cv_oy>0) {
+        int first=76*song.start[id]/100,last=(76*song.end[id]+99)/100;
+        int pos=playhead;
+        cv_rect(129,104,76,1,RULE);
+        cv_rect(129+first,104,last-first,1,FAINT);
+        if (pos>=0 && pos<c->len) {
+            int head=pos*76/c->len;
+            if (head>=first) cv_rect(129+first,103,head-first+1,2,PAPER);
+            cv_rect(128+head,101,3,6,PAPER);
+        }
+    }
     mid_t(167, 108, &FONT_B,
           tk.bouncing                     ? "RESAMPLE"
           : tk.padRec && sq.pre           ? "COUNT"
@@ -912,6 +925,10 @@ void app_frame(void) {
     }
     static unsigned last_mask, last_hold;
     if (tk.sound28.open && !tk.sound28.help && now-tk.drawn>=50) tk.redraw=1;
+    // Do not request extra display transfers while the DSP is recovering.
+    if (tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25 && !tk.sound28.open &&
+        !tk.ram28.open && !pressure_t && playhead!=prev && now-tk.drawn>=82)
+        tk.redraw=1;
     if (tk.page == PANEL && now - tk.drawn >= 400)
         tk.redraw = 1;
     if (last_hold != hold_mask)

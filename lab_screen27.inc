@@ -58,7 +58,9 @@ static void lab_screen27(void) {
     int total=target27();
     if (lab27.grid) cpy_t(num_t(info,lab27.grid)," x 1/16",8);
     else cpy_t(num_t(info,(int)((1000.f/rate)*total+.5f))," ms",4);
-    mid_t(74,123,&FONT_B,info,PAPER);
+    // Leave space for four/five-digit lengths and the DC badge.
+    int compact=lab27.dc28 && text_w(&FONT_B,info)>78;
+    mid_t(lab27.dc28?87:74,123,compact?&FONT_XS:&FONT_B,info,PAPER);
     int dst=lab27.dst,g=factor27();
     cpy_t(info,"Pad ",5);
     cpy_t(info+4,padname[dst],3);
@@ -66,8 +68,8 @@ static void lab_screen27(void) {
     cv_rect(133,123,72,17,g?PAPER:RULE);
     mid_t(169,123,&FONT_B,info,g?INK:FAINT);
     if (lab27.dc28) {
-        cv_rect(27,123,20,16,RULE);
-        mid_t(37,125,&FONT_T,"DC",PAPER);
+        cv_rect(25,123,20,16,RULE);
+        mid_t(35,125,&FONT_T,"DC",PAPER);
     }
     const char *hint=lab27.loop28?(lab27.refresh28?"Updating...":lab27.ready?"WET LOOP   SEQ stop":"DRY LOOP   SEQ stop"):index>=0?(lab27.ready?"WET   /   PLAY":"DRY   /   REC"):
         !g?(locked15(dst)?"Protected":ramclip[dst].len?"Busy   /   SAVE WAV":"Track full   /   SAVE"):
