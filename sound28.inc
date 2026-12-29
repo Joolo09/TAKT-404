@@ -56,9 +56,7 @@ static void sound_button28(int b) {
             if (!tk.connected || !tk.count || br.isdir[tk.file] || seeking_t()) {
                 app_say("Select a WAV","");return;
             }
-            stop_cue();
-            cue.armed=cue.force=1;
-            cue.due=plat_ms();
+            repeat_cue28();
         } else if (!G(LOCAL)) app_say("Local off","MIDI settings");
         else if (ramclip[ID_T].len) queue_pad(PERFSRC,P(ROOT),110,ID_T);
         else app_say("Empty pad",padname[ID_T]);

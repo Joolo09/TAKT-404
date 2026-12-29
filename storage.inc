@@ -217,6 +217,28 @@ static void arm_cue(void) {
         cue.due = plat_ms() + (region.active ? 160 : 56);
     }
 }
+// REC on the current selection can rewind the decoded PCM. stop_cue()
+// invalidates both the complete cache and any published prefix on navigation,
+// a region/drive change, or before reusing its RAM. No extra sample storage.
+enum { REPLAY28=2 };
+static void repeat_cue28(void) {
+    cue.force=1;
+    if (cue.armed==REPLAY28 || (cue.opened && !cue.launched)) return;
+    if (cue.full28 || (cue.opened && cue.launched)) {
+        unsigned irq=plat_lock();
+        int sounding=ear.playing;
+        ear.playing=ear.loop28=0;
+        plat_unlock(irq);
+        // Let the existing output tail decay before restarting a loud hit.
+        cue.due=plat_ms()+(sounding?7:0);
+        cue.armed=REPLAY28;
+    } else {
+        // Retry after a read error with a fresh file and waveform.
+        stop_cue();
+        cue.armed=cue.force=1;
+        cue.due=plat_ms();
+    }
+}
 static void cue_fail(void) {
     stop_cue();
     cue.failed = tk.redraw = 1;
@@ -297,6 +319,16 @@ static void cue_poll(void) {
     if (cue.armed) {
         if (!tk.count || seeking_t() || (int32_t)(plat_ms() - cue.due) < 0)
             return;
+        if (cue.armed==REPLAY28) {
+            cue.armed=0;
+            unsigned irq=plat_lock();
+            ear.read=ear.phase=0;
+            ear.loop28=region.active && region.loop28 && cue.full28;
+            ear.playing=1;
+            plat_unlock(irq);
+            tk.redraw=1;
+            return;
+        }
         cue.armed = 0;
         if (br.isdir[tk.file])
             return;

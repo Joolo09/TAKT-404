@@ -29,3 +29,21 @@ for i in range(32):
 p+=['wait 1400','expect padmask 0','expect voices 0','expect hq28 0','expect bpm 152',crc(x)]
 run('rush28',p,{'TAKT_TEST_DROP':'1'})
 print('PASS: Local off, reconnect in Lab, disconnect in CUT, rapid controls and dropped jobs')
+# Repeated REC on an already buffered clip should not seek on the USB
+# drive again, clear its waveform or restart an unfinished FAT read.
+slow={'FM1B_HOST_USB_BLOCK_US':'2500','FM1B_HOST_USB_CMD_US':'1500'}
+a=tone(88200,f=320)
+b=tone(88200,f=730)
+p=fixture('repeat28',{'Low.wav':wav(a),'High.wav':wav(b)})+[
+    'wait 1850','expect cue_open 0','expect buffered14 88200','tap REC','wait 65',
+    'expect cue_open 0','expect cue 1','expect buffered14 88200','tap ENV','expect sound28 1']
+p+=['tap REC','wait 45','expect cue_open 0','expect buffered14 88200','expect cue 1']*5
+p+=['turn SELECT 1','wait 230','expect cue_open 1','tap REC','wait 1800','expect cue_open 0',
+    'tap REC','wait 100','expect cue_open 0','wav cached28.wav','wait 350','wavstop',
+    'tap HOME','tap EDIT','tap SEQ','wait 1900','expect loop28 1','tap REC','wait 80',
+    'expect cue_open 0','expect loop28 1','expect stalls14 0','tap HOME','expect cue 0']
+run('repeat28',p,slow)
+signal=readwav('cached28.wav')[:,0]
+peak=np.argmax(abs(np.fft.rfft(signal*np.hanning(len(signal)),44100)))
+assert abs(peak-730)<=1,peak
+print('PASS: cached retrigger, no re-open on slow USB, new selection frequency',peak)

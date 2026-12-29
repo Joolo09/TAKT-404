@@ -444,9 +444,7 @@ static void button_t(int b) {
             app_say("Select a WAV", "");
             return;
         }
-        stop_cue();
-        cue.armed = cue.force = 1;
-        cue.due = now;
+        repeat_cue28();
         return;
     }
     // Import into a vacant pad only. Stay in the browser for the next hit.
