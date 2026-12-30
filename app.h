@@ -16,8 +16,8 @@ void app_tick(void);
 #define APP_USB_ROUTE
 #define APP_USB_HOST_NO_RAW
 #define APP_USB_HOST_NO_MIDI
-enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
+enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_PREFS31, OBJ_NOBJ };
+#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}
 void app_init(void);
 void app_render(int32_t *lr, uint32_t n, uint32_t master);
 void app_panic(void);

@@ -1188,10 +1188,15 @@ void app_init(void) {
     peaks_t();
 }
 void app_ui_init(void) {
+    restore31();
+    if (tk.nav30.start && !pr.recovered) {
+        page_t(MIDISET);
+        tk.nav30.open=LAUNCH30;
+    }
     start_input13();
     if (pr.recovered)
         app_say((pr.recovered & 2) ? "Flash audio error" : "Backup restored", "");
-    tk.intro = plat_ms() + 850;
+    tk.intro = tk.nav30.fast?0:plat_ms()+850;
     tk.redraw = 1;
 }
 void app_input_only(void) {
@@ -1312,6 +1317,7 @@ int app_expect(const char *s, int *got) {
     CHECK("bright13",lights13.bright);
     CHECK("medium13",lights13.mid);
     CHECK("dim13",lights13.dim);
+    CHECK("prefs31",prefs31()&1023);
     CHECK("menu30",tk.nav30.open);
     CHECK("map29",tk.k29.open);
     CHECK("bank29",tk.k29.bank);

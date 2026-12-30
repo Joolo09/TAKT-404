@@ -1,5 +1,5 @@
 name = "TAKT-404"
-id_prefix = "FM-1_900"
+id_prefix = "FM-1_901"
 usb_manufacturer = "TAKT-404"
 usb_product = "TAKT-404"
 usb_serial = true
@@ -23,3 +23,4 @@ main_stack = 12288
 irq_stack = 6144
 gen = ["typeface.py {gen}"]
 font_trim = true
+backlight = true

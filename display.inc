@@ -137,7 +137,9 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 static void dials_t(void) {
     if (tk.nav30.open) {
         mid_t(120,198,&FONT_XS,tk.nav30.open==GUIDE30?"SELECT   Topic":"SELECT   /   SEL",PAPER);
-        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":"HOME   Menu",FAINT);
+        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":
+              (tk.nav30.open==SYSTEM31 || tk.nav30.open==CONFIG30)?
+              (prefs31()!=tk.nav30.saved?"SAVE   Apply     HOME   Menu":"Saved     HOME   Menu"):"HOME   Menu",FAINT);
         return;
     }
     if (part28.open) {part_dials28();return;}
@@ -369,8 +371,8 @@ static void top_t(void) {
 #include "map_screen29.inc"
 static void title_t(void) {
     if (tk.nav30.open) {
-        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   30":tk.nav30.open==GUIDE30?
-              tips30[tk.nav30.tip][0]:"CONTROLS",PAPER);
+        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   31":tk.nav30.open==GUIDE30?
+              tips30[tk.nav30.tip][0]:tk.nav30.open==SYSTEM31?"SYSTEM":tk.nav30.open==INFO31?(tk.nav30.tip?"STATUS":"FIRMWARE"):"CONTROLS",PAPER);
         return;
     }
     if (tk.k29.open) {map_title29();return;}
@@ -946,7 +948,7 @@ void app_frame(void) {
     if (tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25 && !tk.sound28.open &&
         !tk.ram28.open && !pressure_t && playhead!=prev && now-tk.drawn>=82)
         tk.redraw=1;
-    if (tk.page == PANEL && now - tk.drawn >= 400)
+    if ((tk.page == PANEL || (tk.nav30.open==INFO31 && tk.nav30.tip)) && now - tk.drawn >= 400)
         tk.redraw = 1;
     if (last_hold != hold_mask)
         tk.redraw = 1;
