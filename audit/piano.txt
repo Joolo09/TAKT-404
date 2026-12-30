@@ -1,0 +1,9 @@
+roll26 52 checks passed
+gate26 seconds 0.25272 target 0.25
+swing26 4 checks passed
+swung seconds 0.15279 target 0.15
+capacity26 18 checks passed
+shift26 10 checks passed
+stress26-26 3005 checks passed
+stress26-404 3005 checks passed
+PASS: gate audio, swing, multi-note steps, save, copy, memory limits, undo, 3000 actions

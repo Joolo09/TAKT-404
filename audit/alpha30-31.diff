@@ -1,0 +1,364 @@
+diff --git a/app.c b/app.c
+index 31742fe..7cafb23 100644
+--- a/app.c
++++ b/app.c
+@@ -174,7 +174,7 @@ static struct {
+         uint8_t arm,open,bank,hold,help,jump;
+         uint8_t count,id,on,dry,order[15],fx[15];
+     } k29;
+-    struct {uint8_t open,pick,tip,seq,fx,delay,full;} nav30;
++    struct {uint8_t open,pick,tip,seq,fx,delay,full,dim,start,fast,hold; uint32_t saved;} nav30;
+     struct { uint8_t open, pad, help, share[2]; } ram28;
+     struct { uint8_t open, help; } sound28;
+     int page, focus, dirty, redraw, rec, arp, cursor, arpindex, bar;
+diff --git a/app.h b/app.h
+index 4ab3832..8580e4a 100644
+--- a/app.h
++++ b/app.h
+@@ -16,8 +16,8 @@ void app_tick(void);
+ #define APP_USB_ROUTE
+ #define APP_USB_HOST_NO_RAW
+ #define APP_USB_HOST_NO_MIDI
+-enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
+-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
++enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_PREFS31, OBJ_NOBJ };
++#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}
+ void app_init(void);
+ void app_render(int32_t *lr, uint32_t n, uint32_t master);
+ void app_panic(void);
+diff --git a/controls.inc b/controls.inc
+index b13d4cc..574e725 100644
+--- a/controls.inc
++++ b/controls.inc
+@@ -1188,10 +1188,15 @@ void app_init(void) {
+     peaks_t();
+ }
+ void app_ui_init(void) {
++    restore31();
++    if (tk.nav30.start && !pr.recovered) {
++        page_t(MIDISET);
++        tk.nav30.open=LAUNCH30;
++    }
+     start_input13();
+     if (pr.recovered)
+         app_say((pr.recovered & 2) ? "Flash audio error" : "Backup restored", "");
+-    tk.intro = plat_ms() + 850;
++    tk.intro = tk.nav30.fast?0:plat_ms()+850;
+     tk.redraw = 1;
+ }
+ void app_input_only(void) {
+@@ -1312,6 +1317,7 @@ int app_expect(const char *s, int *got) {
+     CHECK("bright13",lights13.bright);
+     CHECK("medium13",lights13.mid);
+     CHECK("dim13",lights13.dim);
++    CHECK("prefs31",prefs31()&1023);
+     CHECK("menu30",tk.nav30.open);
+     CHECK("map29",tk.k29.open);
+     CHECK("bank29",tk.k29.bank);
+diff --git a/display.inc b/display.inc
+index dded303..c183dd9 100644
+--- a/display.inc
++++ b/display.inc
+@@ -137,7 +137,9 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
+ static void dials_t(void) {
+     if (tk.nav30.open) {
+         mid_t(120,198,&FONT_XS,tk.nav30.open==GUIDE30?"SELECT   Topic":"SELECT   /   SEL",PAPER);
+-        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":"HOME   Menu",FAINT);
++        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":
++              (tk.nav30.open==SYSTEM31 || tk.nav30.open==CONFIG30)?
++              (prefs31()!=tk.nav30.saved?"SAVE   Apply     HOME   Menu":"Saved     HOME   Menu"):"HOME   Menu",FAINT);
+         return;
+     }
+     if (part28.open) {part_dials28();return;}
+@@ -369,8 +371,8 @@ static void top_t(void) {
+ #include "map_screen29.inc"
+ static void title_t(void) {
+     if (tk.nav30.open) {
+-        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   30":tk.nav30.open==GUIDE30?
+-              tips30[tk.nav30.tip][0]:"CONTROLS",PAPER);
++        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   31":tk.nav30.open==GUIDE30?
++              tips30[tk.nav30.tip][0]:tk.nav30.open==SYSTEM31?"SYSTEM":tk.nav30.open==INFO31?(tk.nav30.tip?"STATUS":"FIRMWARE"):"CONTROLS",PAPER);
+         return;
+     }
+     if (tk.k29.open) {map_title29();return;}
+@@ -946,7 +948,7 @@ void app_frame(void) {
+     if (tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25 && !tk.sound28.open &&
+         !tk.ram28.open && !pressure_t && playhead!=prev && now-tk.drawn>=82)
+         tk.redraw=1;
+-    if (tk.page == PANEL && now - tk.drawn >= 400)
++    if ((tk.page == PANEL || (tk.nav30.open==INFO31 && tk.nav30.tip)) && now - tk.drawn >= 400)
+         tk.redraw = 1;
+     if (last_hold != hold_mask)
+         tk.redraw = 1;
+diff --git a/fm1.toml b/fm1.toml
+index 98a1177..f025a11 100644
+--- a/fm1.toml
++++ b/fm1.toml
+@@ -1,5 +1,5 @@
+ name = "TAKT-404"
+-id_prefix = "FM-1_900"
++id_prefix = "FM-1_901"
+ usb_manufacturer = "TAKT-404"
+ usb_product = "TAKT-404"
+ usb_serial = true
+@@ -23,3 +23,4 @@ main_stack = 12288
+ irq_stack = 6144
+ gen = ["typeface.py {gen}"]
+ font_trim = true
++backlight = true
+diff --git a/lights.inc b/lights.inc
+index 1bf6aa5..18c9f39 100644
+--- a/lights.inc
++++ b/lights.inc
+@@ -26,10 +26,11 @@ static void update_lights13(uint32_t now) {
+     const int pads=tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25;
+     const int sounds=pads || live || (tk.page==TRIM && !chop.parts && IS_PADS && CURRENT_MODE!=SLICE) || (tk.page==FXPAGE && IS_PADS && !tk.dj && !tk.k29.open);
+     if (tk.nav30.open) {
+-        int n=tk.nav30.open==LAUNCH30?10:tk.nav30.open==GUIDE30?6:4;
++        int n=tk.nav30.open==LAUNCH30?12:tk.nav30.open==GUIDE30?6:tk.nav30.open==INFO31?2:4;
+         for (int j=0;j<n;j++) mid|=BIT_T(whites[j]);
+-        keys|=BIT_T(whites[tk.nav30.open==GUIDE30?tk.nav30.tip:tk.nav30.pick]);
++        keys|=BIT_T(whites[(tk.nav30.open==GUIDE30 || tk.nav30.open==INFO31)?tk.nav30.tip:tk.nav30.pick]);
+         for (int j=0;j<3;j++) dim|=BIT_T(black[j]);
++        if ((tk.nav30.open==CONFIG30 || tk.nav30.open==SYSTEM31) && prefs31()!=tk.nav30.saved) led|=BIT_T(B_SAVE);
+         led|=BIT_T(B_SEL);
+     } else if (tk.sound28.open) {
+         led=btn|BIT_T(B_SEL)|BIT_T(B_GLO)|(hq28()?BIT_T(B_FX):0)|
+diff --git a/menu30.inc b/menu30.inc
+index 0656745..5bd453d 100644
+--- a/menu30.inc
++++ b/menu30.inc
+@@ -1,15 +1,16 @@
+ /* SPDX-License-Identifier: MPL-2.0 */
+-enum { LAUNCH30=1, GUIDE30, CONFIG30 };
++enum { LAUNCH30=1, GUIDE30, CONFIG30, SYSTEM31, INFO31 };
++#include "prefs31.inc"
+ static const char *const entries30[]={
+     "Piano Roll","FX Keys","Steps","Parts","Samples",
+-    "Sound","RAM","MIDI","Guide","Controls"
++    "Sound","RAM","MIDI","Guide","Controls","System","Info"
+ };
+ static const int delays30[]={380,250,600,900};
+ static void launch30(int i) {
+     tk.redraw=1;
+     tk.notice=0;
+     if (i>=8) {
+-        tk.nav30.open=i==8?GUIDE30:CONFIG30;
++        tk.nav30.open=GUIDE30+i-8;
+         tk.nav30.pick=0;
+         tk.nav30.tip=0;
+         return;
+@@ -34,6 +35,16 @@ static void launch30(int i) {
+     else page_t(MIDISET);
+ }
+ static void option30(int i,int d) {
++    if (tk.nav30.open==SYSTEM31) {
++        if (i==0) {
++            tk.nav30.dim=(tk.nav30.dim+4-d%4)%4;
++            plat_backlight(16-4*tk.nav30.dim);
++        }
++        if (i==1) tk.nav30.start^=1;
++        if (i==2) tk.nav30.fast^=1;
++        if (i==3) tk.nav30.hold^=1;
++        return;
++    }
+     if (i==0) tk.nav30.seq^=1;
+     if (i==1) tk.nav30.fx^=1;
+     if (i==2) tk.nav30.delay=(tk.nav30.delay+4+d%4)%4;
+@@ -45,29 +56,36 @@ static void menu_key30(int k) {
+     tk.redraw=1;
+     tk.notice=0;
+     if (tk.nav30.open==LAUNCH30) {
+-        if (w>=0 && w<10) launch30(w);
++        if (w>=0 && w<12) launch30(w);
+         else if (b>=0 && b<3) launch30(8+(b==1)-(b==2));
+-        else app_say("White keys 1-10","");
++        else app_say("White keys 1-12","");
+     } else if (b>=0) tk.nav30.open=LAUNCH30;
+     else if (tk.nav30.open==GUIDE30 && w<6) tk.nav30.tip=w;
+-    else if (tk.nav30.open==CONFIG30 && w<4) option30(w,1);
++    else if (tk.nav30.open==INFO31 && w<2) tk.nav30.tip=w;
++    else if ((tk.nav30.open==CONFIG30 || tk.nav30.open==SYSTEM31) && w<4) {
++        tk.nav30.pick=w;
++        option30(w,1);
++    }
+ }
+ static int menu_turn30(int role,int d) {
+     if (tk.nav30.open==GUIDE30) tk.nav30.tip=(tk.nav30.tip+6+d%6)%6;
+-    else if (tk.nav30.open==CONFIG30 && role>=EN_K1 && role<=EN_K4)
++    else if (tk.nav30.open==INFO31) tk.nav30.tip^=(d&1);
++    else if ((tk.nav30.open==SYSTEM31 || tk.nav30.open==CONFIG30) && role>=EN_K1 && role<=EN_K4)
+         option30(role-EN_K1,d>0?1:-1);
+     else if (tk.nav30.open==LAUNCH30 && role>=EN_K1 && role<=EN_K4) {
+         tk.nav30.open=0;return 0;
+     } else {
+-        int n=tk.nav30.open==CONFIG30?4:10;
++        int n=tk.nav30.open==LAUNCH30?12:4;
+         tk.nav30.pick=(tk.nav30.pick+n+d%n)%n;
+     }
+     return 1;
+ }
+ static int menu_button30(int b) {
++    int settings=tk.nav30.open==CONFIG30 || tk.nav30.open==SYSTEM31;
++    if (settings && b==B_SAVE) {save31();return 1;}
+     if (b==B_SEL) {
+         if (tk.nav30.open==LAUNCH30) launch30(tk.nav30.pick);
+-        else if (tk.nav30.open==CONFIG30) option30(tk.nav30.pick,1);
++        else if (settings) option30(tk.nav30.pick,1);
+         else menu_turn30(EN_SELECT,1);
+         return 1;
+     }
+diff --git a/menu_screen30.inc b/menu_screen30.inc
+index b3ded72..19bd4ff 100644
+--- a/menu_screen30.inc
++++ b/menu_screen30.inc
+@@ -10,14 +10,36 @@ static const char *const tips30[6][6]={
+ static void menu_body30(void) {
+     int sel=tk.nav30.pick;
+     if (tk.nav30.open==LAUNCH30) {
+-        for (int j=0;j<10;j++) {
+-            int x=j<5?23:123,y=56+j%5*17;
++        for (int j=0;j<12;j++) {
++            int x=j<6?23:123,y=54+j%6*15;
+             if (y+cv_oy>=24 || y+cv_oy+15<=0) continue;
+             if (j==sel) cv_rect(x,y,95,15,PAPER);
+             mid_t(x+10,y,&FONT_XS,padname[j],j==sel?INK:FAINT);
+             fit_t(x+22,y,73,&FONT_XS,entries30[j],j==sel?INK:PAPER);
+         }
+-        mid_t(120,145,&FONT_XS,"WHITE KEYS   1-10",FAINT);
++        mid_t(120,146,&FONT_XS,"WHITE KEYS   1-12",FAINT);
++    } else if (tk.nav30.open==INFO31) {
++        if (!tk.nav30.tip) {
++            char code[9]={0};
++            for (int j=0;j<8;j++) code[j]="0123456789ABCDEF"[(FM1B_BUILD>>(28-4*j))&15];
++            mid_t(120,58,&FONT_B,"TAKT-404   Alpha 31",PAPER);
++            mid_t(120,77,&FONT_XS,"M-VAVE   FM-1",FAINT);
++            mid_t(120,95,&FONT_XS,"FM-1_90100",PAPER);
++            mid_t(73,114,&FONT_XS,"Build",FAINT);
++            mid_t(150,114,&FONT_XS,code,PAPER);
++            mid_t(120,131,&FONT_T,"44.1 kHz    128 frames",FAINT);
++        } else {
++            const char *const label[]={"CPU %","Cores","Xruns","USB drive","Pads used"};
++            int pads=0;
++            for (int j=0;j<16;j++) pads+=ramclip[j].len!=0;
++            int value[]={plat_cpu_pct(),1+plat_cpu2_on(),clamp((int)plat_xruns(),0,999999),0,pads};
++            for (int j=0;j<5;j++) {
++                char s[14];num_t(s,value[j]);
++                mid_t(83,56+18*j,&FONT_XS,label[j],FAINT);
++                mid_t(167,56+18*j,&FONT_XS,j==3?(tk.connected?"Yes":"No"):s,PAPER);
++            }
++        }
++        mid_t(120,149,&FONT_T,"01   About     02   Status",FAINT);
+     } else if (tk.nav30.open==GUIDE30) {
+         for (int j=0;j<5;j++)
+             mid_t(120,57+j*18,&FONT_XS,tips30[tk.nav30.tip][j+1],j%2?FAINT:PAPER);
+@@ -27,12 +49,17 @@ static void menu_body30(void) {
+         const char *const times[]={"380","250","600","900"};
+         const char *const vals[]={tk.nav30.seq?"Piano Roll":"Steps",tk.nav30.fx?"FX Keys":"Bus 1",
+             times[tk.nav30.delay],tk.nav30.full?"Off":"On"};
++        static const char *const names[]={"Light","Start","Logo","FX boot"};
++        static const char *const light[]={"100%","75%","50%","25%"};
++        const char *const sys[]={light[tk.nav30.dim],tk.nav30.start?"Menu":"Home",
++            tk.nav30.fast?"Short":"Normal",tk.nav30.hold?"Hold":"Latch"};
++        int system=tk.nav30.open==SYSTEM31;
+         for (int j=0;j<4;j++) {
+             int y=59+j*20;
+             if (sel==j) cv_rect(39,y,162,16,PAPER);
+             mid_t(53,y,&FONT_XS,padname[j],sel==j?INK:FAINT);
+-            mid_t(96,y,&FONT_XS,opts[j],sel==j?INK:PAPER);
+-            mid_t(161,y,&FONT_XS,vals[j],sel==j?INK:PAPER);
++            mid_t(96,y,&FONT_XS,system?names[j]:opts[j],sel==j?INK:PAPER);
++            mid_t(161,y,&FONT_XS,system?sys[j]:vals[j],sel==j?INK:PAPER);
+         }
+         mid_t(120,146,&FONT_T,"White 1-4   Change",FAINT);
+     }
+diff --git a/prefs31.inc b/prefs31.inc
+new file mode 100644
+index 0000000..55b24d5
+--- /dev/null
++++ b/prefs31.inc
+@@ -0,0 +1,38 @@
++/* SPDX-License-Identifier: MPL-2.0
++ * Last unused store pair below PLAT_DATA_HI. No panel or session bytes shared.
++ * Zero payload is the legacy configuration. Save only by explicit request.
++ */
++#define PREF_TAG31 0x5431A400u
++static uint32_t prefs31(void) {
++    return PREF_TAG31 | tk.nav30.seq | tk.nav30.fx<<1 | tk.nav30.delay<<2 |
++        tk.nav30.full<<4 | tk.nav30.dim<<5 | tk.nav30.start<<7 |
++        tk.nav30.fast<<8 | tk.nav30.hold<<9;
++}
++static void restore31(void) {
++    uint32_t v=0;
++    if (plat_store_load(OBJ_PREFS31,&v,sizeof v)==sizeof v && (v&~1023u)==PREF_TAG31) {
++        tk.nav30.seq=v&1;
++        tk.nav30.fx=v>>1&1;
++        tk.nav30.delay=v>>2&3;
++        tk.nav30.full=v>>4&1;
++        tk.nav30.dim=v>>5&3;
++        tk.nav30.start=v>>7&1;
++        tk.nav30.fast=v>>8&1;
++        tk.k29.hold=tk.nav30.hold=v>>9&1;
++    }
++    plat_backlight(16-4*tk.nav30.dim);
++    tk.nav30.saved=prefs31();
++}
++static void save31(void) {
++    uint32_t v=prefs31(),test=0;
++    if (tk.play || tk.rec || tk.arp || tk.keys || voices_on || busy_t) {
++        app_say("Stop / release keys","");return;
++    }
++    if (v==tk.nav30.saved) {app_say("No changes","");return;}
++    busy_t=1;
++    int ok=!plat_store_save(OBJ_PREFS31,&v,sizeof v) &&
++        plat_store_load(OBJ_PREFS31,&test,sizeof test)==sizeof test && test==v;
++    busy_t=0;
++    if (ok) tk.nav30.saved=v;
++    app_say(ok?"Settings saved":"Save failed","");
++}
+diff --git a/tests/package.py b/tests/package.py
+index 64c019e..1d543fd 100644
+--- a/tests/package.py
++++ b/tests/package.py
+@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as work:
+     exec(compile(src.read_text().split("\nwire()\n")[0], str(src), "exec"), ns)
+     package = sys.argv[1]
+     ident, image, digest = ns["I"].load_package(package, False)
+-    assert ident == "FM-1_90000"
++    assert ident == "FM-1_90100"
+     assert ns["I"].LOADER_MARK in image
+     class FullRead(ns["FakeFM1"]):
+         def next(self):
+diff --git a/tests/system31.py b/tests/system31.py
+new file mode 100644
+index 0000000..b8101a4
+--- /dev/null
++++ b/tests/system31.py
+@@ -0,0 +1,27 @@
++# SPDX-License-Identifier: MPL-2.0
++from support28 import *
++boot=['wait 975','expect prefs31 0','expect backlight 16','tap GLO','expect menu30 1']
++sys=['tapkey w10','expect menu30 4']
++run('info31',boot+['shot menu31.png','tapkey w11','expect menu30 5','shot about31.png',
++    'tapkey w1','wait 500','shot stats31.png','tap HOME','turn SELECT 10','tap SEL',
++    'expect menu30 4','shot sys31.png','tap HOME','turn SELECT 11','tap SEL',
++    'expect menu30 5','expect store_writes 0'])
++run('saved31',boot+sys+['tap SAVE','expect store_writes 0','tapkey w0','expect backlight 4',
++    'tapkey w0','expect backlight 8','tapkey w1','tapkey w2','tapkey w3','expect prefs31 960',
++    'tap HOME','tapkey w9','tapkey w0','tapkey w1','tapkey w2','tapkey w3','expect prefs31 983',
++    'tap SAVE','expect store_writes 1','tap SAVE','expect store_writes 1','reboot','wait 950',
++    'expect prefs31 983','expect backlight 8','expect menu30 1','tap HOME','tap FX','expect map29 1',
++    'expect hold29 1','tap HOME','tap SEQ','expect piano 1','tap HOME','tap HOME',
++    'tap GLO']+sys+['tapkey w1','tap SAVE','reboot','wait 950','expect menu30 0','expect prefs31 855'])
++run('failure31',boot+sys+['tapkey w0','tap SAVE','expect store_writes 1','flash_fail 1',
++    'tapkey w0','tap SAVE','expect store_writes 1','flash_fail 0','reboot','wait 950',
++    'expect prefs31 96','expect backlight 4','tap GLO']+sys+['tapkey w0','expect backlight 8',
++    'reboot','wait 950','expect backlight 4'])
++run('blocked31',['wait 950','tap PLAY','expect seq 1','tap GLO']+sys+['tapkey w0','tap SAVE',
++    'expect store_writes 0','expect seq 1'])
++# The startup project and preferences must survive writes in either order.
++run('separate31',['wait 950','turn SELECT 4','expect bpm 124','tap SAVE','spin SELECT -40',
++    'wait 80','tap SAVE','wait 1000','expect store_writes 1','expect page 0',
++    'tap GLO']+sys+['tapkey w0','tap SAVE','expect store_writes 2','reboot','wait 960',
++    'expect bpm 124','expect backlight 4','turn SELECT 3','tap SAVE','spin SELECT -40',
++    'wait 80','tap SAVE','wait 1000','reboot','wait 960','expect bpm 127','expect backlight 4'])
