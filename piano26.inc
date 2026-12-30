@@ -193,6 +193,12 @@ static int button26(int b) {
         return b!=B_SAVE;
     }
     if (sq.advance26) {app_say("Release keys","");return 1;}
+    if (b==B_ARP) {
+        if (tk.keys) {app_say("Release keys","");return 1;}
+        sq.help26=0;
+        tk.k29.jump=!tk.k29.jump;
+        return 1;
+    }
     if (b==B_LFO) {sq.help26=!sq.help26;return 1;}
     sq.help26=0;
     if (b==B_EDIT) {

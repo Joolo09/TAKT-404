@@ -145,6 +145,6 @@ static void screen12(void) {
     if (tk.play) {
         cpy_t(label,"Edit ",6); d=num_t(label+5,tk.bar+1);
         cpy_t(d,"   Play ",9); num_t(d+8,tk.playingBar+1);
-    } else cpy_t(label,sq.view==DETAIL12?(sq.redo?"EDIT +/-    6 Redo":"EDIT +/-    6 Undo"):"ENV Edit   /   GLO Set",32);
+    } else cpy_t(label,sq.view==DETAIL12?(sq.redo?"EDIT +/-    6 Redo":"EDIT +/-    6 Undo"):"LFO Piano   GLO Set",32);
     mid_t(120,152,&FONT_XS,label,FAINT);
 }

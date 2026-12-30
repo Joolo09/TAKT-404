@@ -3,7 +3,9 @@ static const uint8_t fields[][4] = {
     {TUNE, TONE, ECHO, LEVEL},  {BEGIN, END, ROOT, WIDTH},   {ATT, DEC, SUS, REL},   {HEAT, TIME, FEED, ECHO},
     {SHAPE, RATE, DEPTH, DEST}, {BPM, ORDER, SPEED, LENGTH}, {BPM, LENGTH, 0, 0},    {INPUT, RX, TX, LOCAL},
     {PORT, MON, FULL, USER},    {OCT, VEL, LIGHT, HUE},      {PORT, MON, FULL, USER}};
+static void close29(void);
 static void page_t(int p) {
+    close29();
     br.pendingDir=0;
     if (p!=STEPS || tk.page!=STEPS) {
         if (sq.pre) transport12(0,0,0);
@@ -64,6 +66,7 @@ static void port_t(void) {
 static void toggle_step(int j);
 #include "play25.inc"
 #include "seq_controls.inc"
+#include "keys29.inc"
 static void adjust_t(int knob, int d, int fine) {
     int i = fields[tk.page][knob], gl = tk.page >= ARPSET;
     const Field *f = gl ? globalpar + i : patch + i;
@@ -161,6 +164,8 @@ static void turn_t(int role, int d) {
     tk.clearPad = tk.replace = 0;
     tk.intro = 0;
     d = clamp(d, -1024, 1024);
+    tk.k29.arm=0;
+    if (tk.k29.open && effect_turn29(role,d)) return;
     if (tk.sound28.open) {sound_turn28(role,d);return;}
     if (tk.ram28.open) {memory_turn28(role,d);return;}
     if (chop.parts) { chop_turn(role,d); return; }
@@ -295,6 +300,7 @@ static void tap27(uint32_t now) {
     tk.tempoUntil=now+850;
 }
 static void button_t(int b) {
+    tk.k29.arm=0;
     br.pendingDir=0;
     // EDIT takes priority over overlapping folder/open contacts.
     if ((tk.btn&BIT_T(B_EDIT)) && (b==B_SEL || (tk.page==FILES &&
@@ -352,6 +358,11 @@ static void button_t(int b) {
         open_memory28();return;
     }
     if (tk.page==STEPS && seq_button(b,confirmed)) return;
+    if (tk.k29.open) {
+        if (effect_button29(b)) return;
+    } else if (tk.page==FXPAGE && !tk.bus && b==B_GLO) {
+        open29();return;
+    }
     if (tk.page==FXPAGE && button11(b))
         return;
     if (tk.groupPad) {
@@ -557,12 +568,15 @@ static void button_t(int b) {
             tk.deckPad = ID_T;
             deck_cut = tk.focus = 0;
             deck_send(DJ_CUE, 0);
-        } else
-            page_t(FXPAGE);
+            break;
+        }
+        // Fall through. Both buttons keep their normal action on press.
+    case B_SEQ: {
+        int quick=tk.page==MAIN && !tk.arp && !tk.keys && !tk.rec && !tk.roll;
+        page_t(b==B_FX?FXPAGE:tk.page==STEPS?MAIN:STEPS);
+        if (quick) {tk.k29.arm=b+1;tk.k29.due=now+380;}
         break;
-    case B_SEQ:
-        page_t(tk.page == STEPS ? MAIN : STEPS);
-        break;
+    }
     case B_ARP:
         tk.arp = !tk.arp;
         tk.offarp = 0;
@@ -755,8 +769,10 @@ static int live_key_t(int k, int vel) {
 }
 #include "input.inc"
 #include "lights.inc"
+static int pending_turn22(void);
 static void key13(int k,int velocity) {
     if (!velocity) {
+        if (tk.k29.count) lift29(k);
         if (tk.pads & BIT_T(k)) {
             if (tk.dj)
                 deck_key(k, 0);
@@ -796,6 +812,48 @@ static void key13(int k,int velocity) {
                         tk.redraw = 1;
                     }
             return;
+        }
+        // SEQ + pad must work on both sides of the long-press deadline.
+        if (tk.page==STEPS && sq.view==PIANO26 && !part28.open &&
+            (tk.btn&BIT_T(B_SEQ)) && white29(k)>=0) {
+            tk.pads|=BIT_T(k);
+            tk.redraw=1;
+            turn26(EN_PRESET,white29(k)-ID_T);
+            return;
+        }
+        if (tk.k29.arm) {
+            int b=tk.k29.arm-1,w=white29(k);
+            tk.k29.arm=0;
+            if (w>=0 && b==B_SEQ && tk.page==STEPS) {
+                tk.pads|=BIT_T(k);
+                enter_piano29(w);
+                return;
+            }
+            if (w>=0 && b==B_FX && tk.page==FXPAGE) open29();
+        }
+        if (tk.k29.open) {
+            effect_key29(k,G(VEL)==1?100:G(VEL)==2?127:velocity);
+            return;
+        }
+        if (tk.page==FILES && G(PORT) && !region.active && !tk.sound28.open && !tk.ram28.open) {
+            int b=black29(k);
+            if (b>=0 && b<6) {
+                // File shortcuts cannot enter a folder, replace a pad or start a write.
+                tk.pads|=BIT_T(k);
+                br.pendingDir=tk.replace=tk.notice=0;
+                tk.redraw=1;
+                if (b<2) browser_move(b?1:-1);
+                else if (b==2 || b==3) {
+                    if (pending_turn22()) app_say("Check selection","Press again");
+                    else if (!tk.connected || seeking_t() || !tk.count || br.isdir[tk.file])
+                        app_say("Select a WAV","");
+                    else if (b==2) repeat_cue28();
+                    else load_t(1,0);
+                }
+                else if (b==4) open_sound28();
+                else open_memory28();
+                return;
+            }
         }
         if (tk.sound28.open) {
             tk.pads|=BIT_T(k);
@@ -847,6 +905,7 @@ static void key13(int k,int velocity) {
         }
         if (part28.open) {part_key28(k);return;}
         if (tk.page==STEPS && sq.view==PIANO26) {
+            if (tk.k29.jump) {jump29(k);return;}
             key26(k,G(VEL)==1?100:G(VEL)==2?127:velocity);
             return;
         }
@@ -902,6 +961,7 @@ static void play_strip13(void) {
 #ifdef PLAT_HOST
     if (stalled13) return;
 #endif
+    if (tk.k29.arm || tk.k29.open) return;
     if (tk.page==FILES || tk.page==TRIM || pr.open || tk.groupPad || tk.loading || busy_t || tk.arp || input13.over) return;
     if (tk.page==STEPS && (sq.view!=LIVE12 || sq.erase)) return;
     for (int n=0;n<8 && input13.r!=input13.w && qw-qr<56;n++) {
@@ -942,6 +1002,8 @@ static void poll_t(void) {
         plat_unlock(irq);
         for (int k=0;k<NKEYS;k++) if (tk.keys&BIT_T(k)) dispatch13(k,0);
         br.pendingDir=0;
+        back29();
+        tk.k29.arm=tk.k29.jump=0;
         tk.btn=tk.fxMute=tk.fxGrab=tk.roll=0;
         tk.notice=tk.replace=tk.clearPad=sq.confirm=pr.confirm=0;
         tk.redraw=1;
@@ -976,6 +1038,8 @@ static void poll_t(void) {
             }
             else {
                 tk.btn&=~BIT_T(b);
+                if (tk.k29.arm==b+1) tk.k29.arm=0;
+                if (b==B_ARP && tk.k29.jump==2) {tk.k29.jump=0;tk.redraw=1;}
                 if (b==B_ENV && tk.fxMute) { tk.fxMute=0; tk.redraw=1; }
             }
         }
@@ -995,6 +1059,14 @@ static void poll_t(void) {
     if (tk.bouncing && !bounce_t) finish_bounce();
     if (tk.loading && !capture) capture_end_t(0);
     uint32_t now=plat_ms();
+    if (tk.k29.arm && input13.r==input13.w && (int32_t)(now-tk.k29.due)>=0) {
+        int b=tk.k29.arm-1;
+        tk.k29.arm=0;
+        if (tk.btn&BIT_T(b)) {
+            if (b==B_SEQ && tk.page==STEPS) enter_piano29(-1);
+            if (b==B_FX && tk.page==FXPAGE) open29();
+        }
+    }
     takt_clock(now);
     if (count || !lights13.valid || now-lights13.at>=4) update_lights13(now);
 }
@@ -1227,6 +1299,13 @@ int app_expect(const char *s, int *got) {
     CHECK("bright13",lights13.bright);
     CHECK("medium13",lights13.mid);
     CHECK("dim13",lights13.dim);
+    CHECK("map29",tk.k29.open);
+    CHECK("bank29",tk.k29.bank);
+    CHECK("hold29",tk.k29.hold);
+    CHECK("stack29",tk.k29.count);
+    CHECK("jump29",tk.k29.jump);
+    CHECK("fav29",rack_t.direct[0]);
+    CHECK("raw29",rack_t.id);
     CHECK("mfx", number11(rack_t.id));
     CHECK("fxmask", rack_t.mask);
     CHECK("postK1",rack_t.params[0][0]);

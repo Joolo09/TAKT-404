@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 static void view12(int view) {
+    tk.k29.jump=0;
     if (sq.view==LIVE12 && sq.pre) transport12(0,0,0);
     tk.rec=tk.padRec=0;
     tk.notice=sq.copy=sq.confirm=sq.erase=sq.erasing=0;
@@ -210,21 +211,28 @@ static int seq_turn(int role,int d) {
     }
     return 0;
 }
+static int enter_piano29(int pad) {
+    if (tk.rec || tk.arp || tk.keys || sq.pre || sq.chain || sq.queued>=0 || sq.current!=bank12.selected) {
+        app_say("Stop / release keys","");return 1;
+    }
+    if (pad>=0) {
+        song.pick[LANE(pad)]=pad/4;
+        G(USER)=song.slot=LANE(pad);
+    }
+    view12(PIANO26);
+    sq.oct26=G(OCT);
+    sq.pitch26=P(ROOT);
+    sq.len26=sq.write26=sq.advance26=sq.help26=0;
+    focus26();
+    return 1;
+}
 static int seq_button(int b,int confirmed) {
+    if (b!=B_ARP) tk.k29.jump=0;
     if (part28.open) {part_button28(b);return 1;}
     if ((sq.setup || sq.view==PIANO26) && b==B_FX) {enter_part28();return 1;}
     if (sq.view==PIANO26) return button26(b);
-    if (sq.setup && b==B_ENV) {
-        if (tk.rec || tk.arp || tk.keys || sq.pre || sq.chain || sq.queued>=0 || sq.current!=bank12.selected) {
-            app_say("Stop / release keys","");return 1;
-        }
-        view12(PIANO26);
-        sq.oct26=G(OCT);
-        sq.pitch26=P(ROOT);
-        sq.len26=sq.write26=sq.advance26=sq.help26=0;
-        focus26();
-        return 1;
-    }
+    if ((sq.setup && b==B_ENV) || (!sq.setup && b==B_LFO &&
+        (sq.view==TR12 || sq.view==DETAIL12))) return enter_piano29(-1);
     if (sq.setup && b==B_LFO) {
         if (tk.play || tk.rec || tk.arp || tk.keys) {app_say("Stop first","");return 1;}
         view12(TR12);

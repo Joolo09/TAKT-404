@@ -20,13 +20,28 @@ static void draw_note26(int j,int n,int v,int tick,int len,int lo) {
     if (selected) cv_rect(x+1,y+1,width>2?width-2:1,3,INK);
 }
 static void roll_screen26(void) {
+    if (tk.k29.jump) {
+        mid_t(120,56,&FONT_XS,"WHITE KEYS    STEP",PAPER);
+        for (int j=0;j<16;j++) {
+            int x=30+j*11+(j/4)*2;
+            cv_rect(x,76,9,16,j==tk.cursor?PAPER:j>=G(LENGTH)?INK:
+                note12(16*EDITBAR+j,ID_T)?FAINT:RULE);
+            if (j==tk.cursor) cv_rect(x+3,84,3,6,INK);
+        }
+        mid_t(120,97,&FONT_T,"BLACK KEYS",FAINT);
+        mid_t(120,110,&FONT_XS,"1-2 Bar   3-4 Pad   5 Next",PAPER);
+        mid_t(120,127,&FONT_XS,"6 Undo   7 Redo",PAPER);
+        mid_t(120,144,&FONT_XS,"8-11 Gate   1  2  4  8",FAINT);
+        mid_t(120,158,&FONT_T,"ARP   Back",PAPER);
+        return;
+    }
     if (sq.help26) {
         mid_t(120,58,&FONT_XS,"SELECT step    ALGO row",PAPER);
         mid_t(120,75,&FONT_XS,"Keys hear    EDIT add / cut",FAINT);
         mid_t(120,92,&FONT_XS,"REC write    ENV undo",PAPER);
         mid_t(120,109,&FONT_XS,"PRESET pad    OCT range",FAINT);
         mid_t(120,126,&FONT_XS,"K2 gate    K4 move",PAPER);
-        mid_t(120,146,&FONT_XS,"LFO back",FAINT);
+        mid_t(120,146,&FONT_XS,"ARP jump   LFO back",FAINT);
         return;
     }
     int b=EDITBAR,id=ID_T,lo=clamp(sq.pitch26/12*12,0,116);
@@ -80,7 +95,7 @@ static void roll_screen26(void) {
     }
     char info[28]="Bar ";
     cpy_t(info+4,padname[tk.bar],3);
-    cpy_t(info+6,sq.write26?"   REC step":tk.play?"   Play ":"   LFO Help",16);
+    cpy_t(info+6,sq.write26?"   REC step":tk.play?"   Play ":"   ARP Jump",16);
     if (tk.play && !sq.write26) cpy_t(info+len_t(info),padname[tk.playingBar],3);
     mid_t(120,149,&FONT_XS,info,PAPER);
 }

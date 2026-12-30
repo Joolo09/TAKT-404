@@ -24,7 +24,7 @@ static void update_lights13(uint32_t now) {
     const uint8_t black[11]=PLAT_BLACK_KEYS;
     const int live=tk.page==STEPS && sq.view==LIVE12;
     const int pads=tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25;
-    const int sounds=pads || live || (tk.page==TRIM && !chop.parts && IS_PADS && CURRENT_MODE!=SLICE) || (tk.page==FXPAGE && IS_PADS && !tk.dj);
+    const int sounds=pads || live || (tk.page==TRIM && !chop.parts && IS_PADS && CURRENT_MODE!=SLICE) || (tk.page==FXPAGE && IS_PADS && !tk.dj && !tk.k29.open);
     if (tk.sound28.open) {
         led=btn|BIT_T(B_SEL)|BIT_T(B_GLO)|(hq28()?BIT_T(B_FX):0)|
             (tk.play?LED_PLAY_GREEN:0)|(tk.page==FILES?BIT_T(B_REC):0);
@@ -75,6 +75,20 @@ static void update_lights13(uint32_t now) {
         keys |= BIT_T(whites[tk.deckPad]);
         if (deck_cut) keys|=BIT_T(black[3]);
     } else if (tk.page==FXPAGE) {
+        if (tk.k29.open) {
+            led|=BIT_T(B_GLO);
+            if (tk.k29.hold) led|=BIT_T(B_ENV);
+            if (enabled11()) led|=BIT_T(B_EDIT);
+            for (int j=0;j<10;j++) {
+                unsigned bit=BIT_T(whites[j]);
+                if (programs29[tk.k29.bank][j]!=rack_t.id) dim|=bit;
+                else if (enabled11() || !rack_t.id) keys|=bit;
+                else mid|=bit;
+            }
+            for (int j=10;j<15;j++) mid|=BIT_T(whites[j]);
+            keys|=BIT_T(whites[10+tk.k29.bank]);
+            if (ramclip[ID_T].len) mid|=BIT_T(whites[15]);
+        }
         if (tk.motionRec) led |= BIT_T(B_REC);
         for (int i=0;i<11;i++) dim|=BIT_T(black[i]);
         if (tk.fxOff) keys|=BIT_T(black[5]);
@@ -97,6 +111,15 @@ static void update_lights13(uint32_t now) {
         }
         if (tk.play) keys|=BIT_T(whites[tk.step]);
         if (!tk.play || now%400<200) keys|=BIT_T(whites[tk.cursor]);
+    } else if (tk.page==STEPS && tk.k29.jump) {
+        led|=BIT_T(B_ARP);
+        unsigned steps=step_lights15(EDITBAR,ID_T);
+        for (int j=0;j<G(LENGTH);j++) {
+            if (steps&BIT_T(j)) mid|=BIT_T(whites[j]);
+            else dim|=BIT_T(whites[j]);
+        }
+        for (int j=0;j<11;j++) dim|=BIT_T(black[j]);
+        keys|=BIT_T(whites[tk.cursor]);
     } else if (tk.page==STEPS && sq.view==PIANO26) {
         if (sq.write26) led|=BIT_T(B_REC);
         led|=BIT_T(B_ENV);
@@ -183,6 +206,7 @@ static void update_lights13(uint32_t now) {
         for (int j=0;j<4;j++) if (song.mute&BIT_T(j)) keys|=BIT_T(black[7+j]);
         if (hold_mask) led|=BIT_T(B_OCTUP);
     } else if (tk.page==FILES) {
+        if (!region.active && G(PORT)) for (int j=0;j<6;j++) dim|=BIT_T(black[j]);
         if (region.active) {
             if (region.loop28) led|=BIT_T(B_SEQ);
             if (region.mode28) led|=BIT_T(B_ENV);

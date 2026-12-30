@@ -360,7 +360,9 @@ static void top_t(void) {
         cv_rect(204+i,16+inset,1,4-2*inset,i<fill?PAPER:RULE);
     }
 }
+#include "map_screen29.inc"
 static void title_t(void) {
+    if (tk.k29.open) {map_title29();return;}
     if (tk.sound28.open) {
         mid_t(107,35,&FONT_B,"SOUND",PAPER);
         cv_rect(149,35,24,16,PAPER);
@@ -505,9 +507,11 @@ static void pad_screen(void) {
         cv_rect(69, 158, 102 * bounce_n / bounce_max, 3, PAPER);
     } else if (c->len) {
         int w = text_w(&FONT_B, c->name);
-        fit_t(w < 136 ? 120 - w / 2 : 52, 151, 136, &FONT_B, c->name, PAPER);
+        fit_t(w < 136 ? 120 - w / 2 : 52, tk.play?151:140, 136, &FONT_B, c->name, PAPER);
     } else
-        mid_t(120, 153, &FONT_XS, "SEL   /   Load WAV", FAINT);
+        mid_t(120, tk.play?151:142, &FONT_XS, "SEL   /   Load WAV", FAINT);
+    if (!tk.bouncing && !tk.play)
+        mid_t(120,156,&FONT_T,"Hold   FX Keys   /   SEQ Piano",FAINT);
 }
 #include "zoom28.inc"
 static void wave_t(int head) {
@@ -711,10 +715,11 @@ static void mfx_screen(void) {
     }
     const char *hint=tk.fxOff?"6   /   Bypass":!route19()?"8-11   /   Route":tk.fxAssign==1?"Direct FX   1 - 5":tk.fxAssign==2?"REC clears motion":
         tk.motionRec?"REC   /   MOTION":tk.bus>1?"EDIT   /   On-Off":
-        tk.bus?"GLO   /   Route":tk.fxMute?"Mute Bus":rack_t.safe?"ALGO   /   Limit on":"ALGO   /   Limit off";
+        tk.bus?"GLO   /   Route":tk.fxMute?"Mute Bus":rack_t.safe?"GLO Keys   Limit on":"GLO Keys   Limit off";
     mid_t(120,147,&FONT_XS,hint,FAINT);
 }
 static void middle_t(int head) {
+    if (tk.k29.open) {map_screen29();return;}
     if (tk.sound28.open) {sound_screen28();return;}
     if (tk.ram28.open) {memory_screen28();return;}
     if (lab27.open) {lab_screen27();return;}
@@ -746,7 +751,7 @@ static void middle_t(int head) {
     } else if (pg == ADSR || pg == MOD || pg == FXPAGE) {
         graph_t();
         if (pg == FXPAGE)
-            mid_t(120, 154, &FONT_XS, "ALGO MFX   /   FX DJ", FAINT);
+            mid_t(120, 154, &FONT_XS, "GLO Keys    FX DJ", FAINT);
     } else if (pg == STEPS) {
         screen12();
     } else if (pg == FILES) {
@@ -823,7 +828,7 @@ static void middle_t(int head) {
                   seeking_t()                      ? "Scanning..."
                   : cue.failed                     ? "Preview unavailable"
                   : cue.opened && !ear.playing     ? "Buffering..."
-                  : tk.count && !br.isdir[tk.file] ? (br.folders ? "SEL Load  FX Kit  LFO RAM" : "EDIT Cut   OCT+ Folders")
+                  : tk.count && !br.isdir[tk.file] ? (br.folders ? "Black 1-2 List   3 Cue   4 Cut" : "EDIT Cut   OCT+ Folders")
                   : br.folders ? (br.base[1] ? "HOME Up    OCT+ All WAV" : "SEL Open    OCT+ All WAV")
                                : "OCT+ Folders",
                   FAINT);

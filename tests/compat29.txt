@@ -1,0 +1,44 @@
+wait 960
+usbdrive build/host/legacy28.img
+tap SAVE
+turn K1 1
+wait 600
+turn SELECT 26
+wait 800
+expect project 27
+expect pvalid 1
+tap SEL
+wait 2500
+expect presult 3
+expect capA 44100
+expect capC 44100
+expect hq28 0
+expect loaded 42000
+expect step0 60
+expect step4 62
+tap SEQ
+tap GLO
+tap ENV
+expect len26 3
+turn ALGO 4
+expect velocity26 >0
+turn SELECT 4
+expect len26 2
+expect velocity26 93
+tap HOME
+expect page 6
+tap HOME
+tap EDIT
+tap OCT+
+tap LFO
+expect lab27 1
+turn K1 -5
+tap PLAY
+expect cue 1
+expect frames27 31500
+tap HOME
+expect cue 0
+expect loaded 42000
+expect step0 60
+expect step4 62
+expect consistent 1

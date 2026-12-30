@@ -31,6 +31,9 @@ expect pad 0
 tapkey b1
 wait 20
 expect voices 0
+expect index 2
+tapkey b0
+expect index 1
 tap HOME
 expect pad 0
 expect dirty 0

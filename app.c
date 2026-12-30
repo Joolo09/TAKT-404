@@ -169,6 +169,11 @@ static const char *const dests[] = {"Pitch", "Amp", "Tone", "Pan"};
 static const uint8_t whites[16] = PLAT_WHITE_KEYS;
 enum { MAIN, TRIM, ADSR, FXPAGE, MOD, ARPSET, STEPS, MIDISET, USBSET, PANEL, FILES };
 static struct {
+    struct {
+        uint32_t due;
+        uint8_t arm,open,bank,hold,help,jump;
+        uint8_t count,id,on,dry,order[15],fx[15];
+    } k29;
     struct { uint8_t open, pad, help, share[2]; } ram28;
     struct { uint8_t open, help; } sound28;
     int page, focus, dirty, redraw, rec, arp, cursor, arpindex, bar;
