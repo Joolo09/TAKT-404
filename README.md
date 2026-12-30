@@ -2,7 +2,7 @@
 
 **Unofficial sampler firmware for the M-VAVE FM-1.** Browse WAV files on a USB drive, play 16 pads, write chords in Piano Roll and perform with 49 effects across a four-track sequencer.
 
-[Download the interactive demo](https://github.com/Joolo09/TAKT-404/raw/refs/heads/main/TAKT-404-Demo.html) · [Firmware](TAKT-404-Alpha31.fwsc) · [USB installer kit](docs/TAKT-404-USB.zip) · [Alpha 31 release](https://github.com/Joolo09/TAKT-404/releases/tag/alpha-31)
+[**Open the web installer · EN / RU**](https://joolo09.github.io/TAKT-404/) · [Download the interactive demo](https://github.com/Joolo09/TAKT-404/raw/refs/heads/main/TAKT-404-Demo.html) · [Firmware](TAKT-404-Alpha31.fwsc) · [USB installer kit](docs/TAKT-404-USB.zip) · [Alpha 31 release](https://github.com/Joolo09/TAKT-404/releases/tag/alpha-31)
 
 ![TAKT-404 menu, display settings, firmware details and live diagnostics](Settings.png)
 
@@ -13,6 +13,15 @@ Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap
 ## Install Alpha 31
 
 **Experimental build FM-1_90100 for the M-VAVE FM-1 only.** Tested in the simulator. Installation on physical hardware is unverified. Back up your projects and the USB drive’s `/TAKT404/` folder. Have stock firmware and a recovery plan ready.
+
+### Web MIDI
+
+1. Open the [HTTPS installer](https://joolo09.github.io/TAKT-404/#install) in desktop Chrome or Edge. Disconnect the OTG drive and all other MIDI devices, close other MIDI apps and connect one FM-1 over USB.
+2. Select **Connect FM-1** and allow MIDI and SysEx. The installer checks the package hash, its product ID and the UFW checksums before detecting the device.
+3. Check the detected model, confirm your backup and select **Install Alpha 31**. Keep the tab open and the cable connected through the restart. Success requires a matching firmware identity after reboot.
+4. Only use **Resume** for an interrupted Alpha 31 installation with a compatible loader. The installer rejects incompatible M-VAVE loaders and M-VAVE Open firmware.
+
+### Python fallback
 
 1. Download and extract the [USB kit](docs/TAKT-404-USB.zip). Verify the firmware against [SHA256SUMS](SHA256SUMS).
 2. Disconnect the OTG drive, connect the FM-1 directly to your computer and close other MIDI applications.
@@ -56,6 +65,6 @@ python3 tests/menu30.py
 python3 tests/keys29.py
 ```
 
-The static download site lives in [docs](docs). Run `python3 build-demo.py` from the repository root to regenerate the standalone demo.
+The site uses [Pixelify Sans](docs/Pixelify-OFL.txt). Run `node tests/web-install.mjs` with Node 24 for the simulated USB installation check. The static download site lives in [docs](docs). Run `python3 build-demo.py` from the repository root to regenerate the standalone demo.
 
 [Russian quick start](README-RU.txt) · [Russian manual](Guide-RU.html) · [Test report](AUDIT-RU.md)
