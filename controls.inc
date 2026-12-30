@@ -570,7 +570,7 @@ static void button_t(int b) {
             deck_send(DJ_CUE, 0);
             break;
         }
-        // Fall through. Both buttons keep their normal action on press.
+        /* fall through */
     case B_SEQ: {
         int quick=tk.page==MAIN && !tk.arp && !tk.keys && !tk.rec && !tk.roll;
         page_t(b==B_FX?FXPAGE:tk.page==STEPS?MAIN:STEPS);
