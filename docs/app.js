@@ -62,6 +62,21 @@ function selectSlide(i){
  $('#tip').textContent=tr(slides[i][2],ruSlides[i][1]);
 }
 slides.forEach((_,i)=>{const b=document.createElement('button');$('#tabs').append(b);b.onclick=()=>selectSlide(i)});
+const tutorial = $('#tutorial');
+if (tutorial) {
+ tutorial.onplay = () => demo.pause();
+ demo.addEventListener('play', () => tutorial.pause());
+ document.addEventListener('languagechange31', () => {
+  const src = 'marching-' + lang + '.mp4';
+  if (tutorial.getAttribute('src') === src) return;
+  const time = tutorial.currentTime, resume = !tutorial.paused;
+  tutorial.onloadedmetadata = () => {
+   if (time) tutorial.currentTime = time;
+   if (resume) tutorial.play().catch(() => {});
+  };
+  tutorial.src = src;
+ });
+}
 function language(l){
  lang=l; document.documentElement.lang=l;
  for(const el of document.querySelectorAll('[data-ru]')){

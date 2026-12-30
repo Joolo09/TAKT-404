@@ -6,6 +6,12 @@
 
 ![TAKT-404 menu, display settings, firmware details and live diagnostics](Settings.png)
 
+## Marching · Sampling and drums
+
+[Watch in English](https://joolo09.github.io/TAKT-404/marching-en.mp4) · [Смотреть на русском](https://joolo09.github.io/TAKT-404/marching-ru.mp4) · [Loop WAV](docs/Marching.wav) · [Kit ZIP](docs/Marching-Kit.zip)
+
+Slice the loop at 00:00. At 00:26, start with empty pads and import the four WAVs from the kit, including the prepared 96 BPM flip. Program the drums at 00:43 and hear the Alpha 31 simulator play the full beat at 01:07.
+
 ## Try it without hardware
 
 Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap the pads or use the keyboard rows **1–4**, **Q–R**, **A–F** and **Z–V**. Play the POCKET-90 preview and explore five screens captured from the firmware simulator. The browser plays recorded audio and illustrates the controls. It does not emulate the DSP or flash your device.

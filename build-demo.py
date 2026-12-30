@@ -8,6 +8,9 @@ def data(path):
     return "data:"+mime+";base64,"+b64encode(path.read_bytes()).decode()
 page=(root/"index.html").read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+(root/'style.css').read_text()+'</style>')
 page=page.replace('<script type="module" src="usb.js"></script>', '').replace('<button id="connect" data-ru="Подключить FM-1" disabled>Connect FM-1</button>', '<a href="https://joolo09.github.io/TAKT-404/#install" data-ru="Открыть онлайн-установщик">Open online installer</a>')
+# The video lesson is hosted on Pages.
+page=page.split('<section id="lesson">')[0]+page[page.index('<section id="install">'):]
+page=page.replace('href="#lesson"', 'href="https://joolo09.github.io/TAKT-404/#lesson"')
 js=(root/"app.js").read_text()
 for pattern in ("*.ttf","*.woff2","POCKET90.wav","*.zip","*.fwsc"):
     for path in root.glob(pattern):
