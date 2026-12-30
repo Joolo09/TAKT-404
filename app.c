@@ -174,6 +174,7 @@ static struct {
         uint8_t arm,open,bank,hold,help,jump;
         uint8_t count,id,on,dry,order[15],fx[15];
     } k29;
+    struct {uint8_t open,pick,tip,seq,fx,delay,full;} nav30;
     struct { uint8_t open, pad, help, share[2]; } ram28;
     struct { uint8_t open, help; } sound28;
     int page, focus, dirty, redraw, rec, arp, cursor, arpindex, bar;

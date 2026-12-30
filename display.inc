@@ -133,7 +133,13 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "memory_screen28.inc"
 #include "region_screen28.inc"
 #include "sound_screen28.inc"
+#include "menu_screen30.inc"
 static void dials_t(void) {
+    if (tk.nav30.open) {
+        mid_t(120,198,&FONT_XS,tk.nav30.open==GUIDE30?"SELECT   Topic":"SELECT   /   SEL",PAPER);
+        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":"HOME   Menu",FAINT);
+        return;
+    }
     if (part28.open) {part_dials28();return;}
     if (tk.sound28.open) {sound_dials28();return;}
     if (tk.ram28.open) {memory_dials28();return;}
@@ -362,6 +368,11 @@ static void top_t(void) {
 }
 #include "map_screen29.inc"
 static void title_t(void) {
+    if (tk.nav30.open) {
+        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   30":tk.nav30.open==GUIDE30?
+              tips30[tk.nav30.tip][0]:"CONTROLS",PAPER);
+        return;
+    }
     if (tk.k29.open) {map_title29();return;}
     if (tk.sound28.open) {
         mid_t(107,35,&FONT_B,"SOUND",PAPER);
@@ -510,8 +521,8 @@ static void pad_screen(void) {
         fit_t(w < 136 ? 120 - w / 2 : 52, tk.play?151:140, 136, &FONT_B, c->name, PAPER);
     } else
         mid_t(120, tk.play?151:142, &FONT_XS, "SEL   /   Load WAV", FAINT);
-    if (!tk.bouncing && !tk.play)
-        mid_t(120,156,&FONT_T,"Hold   FX Keys   /   SEQ Piano",FAINT);
+    if (!tk.bouncing && !tk.play && !tk.nav30.full)
+        mid_t(120,156,&FONT_T,"GLO   Menu    01 Piano   02 FX",PAPER);
 }
 #include "zoom28.inc"
 static void wave_t(int head) {
@@ -719,6 +730,7 @@ static void mfx_screen(void) {
     mid_t(120,147,&FONT_XS,hint,FAINT);
 }
 static void middle_t(int head) {
+    if (tk.nav30.open) {menu_body30();return;}
     if (tk.k29.open) {map_screen29();return;}
     if (tk.sound28.open) {sound_screen28();return;}
     if (tk.ram28.open) {memory_screen28();return;}
@@ -746,7 +758,7 @@ static void middle_t(int head) {
             mid_t(120,54,&FONT_XS,locked15(ID_T)?"OCT- Unlock    + Chop":"OCT- Lock    + Chop",PAPER);
         } else {
             mid_t(120,54,&FONT_XS,modes[CURRENT_MODE],FAINT);
-            mid_t(120,156,&FONT_T,"PRESET Pad   HOME Pads",FAINT);
+            mid_t(120,156,&FONT_T,tk.nav30.full?"PRESET Pad   HOME Pads":"GLO   Menu    01 Piano   02 FX",FAINT);
         }
     } else if (pg == ADSR || pg == MOD || pg == FXPAGE) {
         graph_t();

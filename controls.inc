@@ -5,6 +5,7 @@ static const uint8_t fields[][4] = {
     {PORT, MON, FULL, USER},    {OCT, VEL, LIGHT, HUE},      {PORT, MON, FULL, USER}};
 static void close29(void);
 static void page_t(int p) {
+    tk.nav30.open=0;
     close29();
     br.pendingDir=0;
     if (p!=STEPS || tk.page!=STEPS) {
@@ -67,6 +68,7 @@ static void toggle_step(int j);
 #include "play25.inc"
 #include "seq_controls.inc"
 #include "keys29.inc"
+#include "menu30.inc"
 static void adjust_t(int knob, int d, int fine) {
     int i = fields[tk.page][knob], gl = tk.page >= ARPSET;
     const Field *f = gl ? globalpar + i : patch + i;
@@ -165,6 +167,7 @@ static void turn_t(int role, int d) {
     tk.intro = 0;
     d = clamp(d, -1024, 1024);
     tk.k29.arm=0;
+    if (tk.nav30.open && menu_turn30(role,d)) return;
     if (tk.k29.open && effect_turn29(role,d)) return;
     if (tk.sound28.open) {sound_turn28(role,d);return;}
     if (tk.ram28.open) {memory_turn28(role,d);return;}
@@ -324,6 +327,7 @@ static void button_t(int b) {
     }
     if (tk.sound28.open) {sound_button28(b);return;}
     if (tk.ram28.open) {memory_button28(b);return;}
+    if (tk.nav30.open && menu_button30(b)) return;
     if (tk.gen25) {gen_button25(b);return;}
     if (tk.perf25 && button25(b)) return;
     if (tk.dj) {
@@ -528,6 +532,12 @@ static void button_t(int b) {
         }
         break;
     case B_GLO:
+        if (tk.page==MAIN && !tk.rec && !tk.roll) {
+            page_t(MIDISET);
+            tk.nav30.open=LAUNCH30;
+            tk.nav30.pick=0;
+            break;
+        }
         page_t(tk.page == MIDISET ? USBSET : tk.page == USBSET ? PANEL : MIDISET);
         break;
     case B_SEL:
@@ -574,7 +584,9 @@ static void button_t(int b) {
     case B_SEQ: {
         int quick=tk.page==MAIN && !tk.arp && !tk.keys && !tk.rec && !tk.roll;
         page_t(b==B_FX?FXPAGE:tk.page==STEPS?MAIN:STEPS);
-        if (quick) {tk.k29.arm=b+1;tk.k29.due=now+380;}
+        if (quick && b==B_SEQ && tk.nav30.seq) enter_piano29(-1);
+        else if (quick && b==B_FX && tk.nav30.fx) open29();
+        else if (quick) {tk.k29.arm=b+1;tk.k29.due=now+delays30[tk.nav30.delay];}
         break;
     }
     case B_ARP:
@@ -813,6 +825,7 @@ static void key13(int k,int velocity) {
                     }
             return;
         }
+        if (tk.nav30.open) {menu_key30(k);return;}
         // SEQ + pad must work on both sides of the long-press deadline.
         if (tk.page==STEPS && sq.view==PIANO26 && !part28.open &&
             (tk.btn&BIT_T(B_SEQ)) && white29(k)>=0) {
@@ -961,7 +974,7 @@ static void play_strip13(void) {
 #ifdef PLAT_HOST
     if (stalled13) return;
 #endif
-    if (tk.k29.arm || tk.k29.open) return;
+    if (tk.nav30.open || tk.k29.arm || tk.k29.open) return;
     if (tk.page==FILES || tk.page==TRIM || pr.open || tk.groupPad || tk.loading || busy_t || tk.arp || input13.over) return;
     if (tk.page==STEPS && (sq.view!=LIVE12 || sq.erase)) return;
     for (int n=0;n<8 && input13.r!=input13.w && qw-qr<56;n++) {
@@ -1299,6 +1312,7 @@ int app_expect(const char *s, int *got) {
     CHECK("bright13",lights13.bright);
     CHECK("medium13",lights13.mid);
     CHECK("dim13",lights13.dim);
+    CHECK("menu30",tk.nav30.open);
     CHECK("map29",tk.k29.open);
     CHECK("bank29",tk.k29.bank);
     CHECK("hold29",tk.k29.hold);
