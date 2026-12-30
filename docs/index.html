@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAKT-404 — Sampler firmware for M-VAVE FM-1</title>
+<meta name="description" content="Play the POCKET-90 pads and download TAKT-404 Alpha 31 for the M-VAVE FM-1.">
+<link rel="stylesheet" href="style.css">
+<header><a class="brand" href="#"><i></i>TAKT</a><nav><a href="#tour">Screen tour</a><a href="#install">Install</a><a href="https://github.com/Joolo09/TAKT-404">GitHub</a></nav></header>
+<main><section class="hero">
+<div class="copy"><div class="tag">M-VAVE FM-1 &nbsp; / &nbsp; CUSTOM FIRMWARE</div>
+<h1>TAKT<span>-</span>404</h1>
+<p>Turn your FM-1 into a portable sampler. Chop WAVs from USB, sequence four tracks and perform with 49 effects.</p>
+<div class="actions"><button id="download">Download firmware</button><button class="outline" id="play"><b>▶</b> Play demo</button></div>
+<div class="meta" id="status" role="status">Alpha 31 &nbsp; / &nbsp; 602 KiB &nbsp; / &nbsp; .fwsc</div>
+</div>
+<div class="stage">
+<div class="box">
+<div class="face"><strong>TAKT-404</strong><small>POCKET–90</small></div>
+<div class="lcd"><div id="voice">KIT &nbsp; 01</div><canvas width="680" height="128"></canvas><div id="clock">90 BPM</div></div>
+<div class="rail"></div><div class="pads"></div>
+<div class="bottom"><span>16 PAD SAMPLER</span><em></em><span>FM–1</span></div>
+</div><div class="caption" id="caption">Tap a pad or use keys 1–4, Q–R, A–F, Z–V</div></div>
+</section>
+<section id="tour"><div class="detail"><div class="tag">ON THE DEVICE</div><h2>Screen tour</h2><p>Press GLO on the home screen. Count the white keys from the left to open a mode.</p><div id="tabs"></div><p id="tip" aria-live="polite"></p></div><div class="display"><img id="screen" alt="Firmware screen" width="240" height="240"></div></section>
+<section id="install"><div><div class="tag">ALPHA 31 &nbsp; / &nbsp; FM-1_90100</div><h2>USB installation</h2><p>Unofficial test build for M-VAVE FM-1 only. Tested in a simulator. Hardware installation is unverified.</p>
+<a class="button" download href="TAKT-404-USB.zip">Download USB kit</a><details><summary>Firmware SHA-256</summary><code id="hash"></code></details></div>
+<ol><li>Back up your projects and the <code>/TAKT404/</code> folder. Have the stock firmware and a recovery plan ready.</li><li>Unzip the USB kit. Remove the OTG drive, connect the FM-1 directly to your computer and close other MIDI apps.</li><li>With Python 3 installed, run these commands from the extracted folder.<pre>python3 -m pip install mido python-rtmidi
+python3 installer/fm1_install.py TAKT-404-Alpha31.fwsc</pre></li><li>Check the device name before confirming. Stop on any mismatch. Keep power and USB connected until the FM-1 restarts.</li></ol></section></main>
+<footer>TAKT-404 &nbsp; / &nbsp; Alpha 31<a href="https://github.com/Joolo09/TAKT-404/releases/tag/alpha-31">Release notes</a><a href="https://github.com/Joolo09/TAKT-404/tree/main/licenses">Credits &amp; licenses</a></footer>
+<audio id="demo" preload="none" src="POCKET90.wav"></audio><script src="app.js"></script></html>
