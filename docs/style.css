@@ -4,29 +4,43 @@ section{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;pad
 .display{display:grid;place-items:center;min-height:370px;background:#1f201f;border-radius:24px}.display img{box-shadow:0 0 0 10px #0e0e0d;border-radius:15px}#tabs{display:flex;flex-wrap:wrap;gap:7px}#tabs button{padding:9px 15px;font-size:16px}#tabs [aria-pressed=true]{background:var(--red);color:#111;border-color:transparent}#tip{min-height:4.5em}ol{padding-left:24px}li{margin:18px 0;padding-left:9px}li::marker{font:bold 1rem monospace;color:#bb3810}section>*{min-width:0}pre,code{overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}pre{padding:17px;background:#e6e7e1}details{margin-top:20px}summary{cursor:pointer}footer{padding:32px 0;gap:15px;flex-wrap:wrap}footer a:first-of-type{margin-left:auto}
 @keyframes arrive{from{transform:translateY(25px) rotate(0);opacity:.2}}@media(max-width:850px){section{grid-template-columns:1fr;gap:38px;padding:48px 0}.hero{padding:46px 0}.stage{width:min(88%,410px)}h1{font-size:min(22vw,140px)}header{height:68px}nav{font-size:16px}.actions{margin-top:22px}.actions button{padding:13px 15px}.caption{font-size:12px}.tag{font-size:12px}.brand{font-size:23px}.brand i{width:20px;height:20px}.display{min-height:300px}#tip{min-height:auto}footer a:first-of-type{margin-left:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @font-face{font-family:Pixel;src:url(pixel.ttf) format("truetype");font-display:swap}
-html{--red:#111;--ink:#111;background:#fafafa;accent-color:#111}
+html {
+  --red: #fff;
+  --ink: #fff;
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+  accent-color: #fff;
+}
+header, section {border-color: #555}
+p, .meta, .caption, .bottom {color: #fff}
+button, .button {background: #161616; color: #fff; border-color: #fff}
+button:not(:disabled):hover, .button:hover {background: #343434; color: #fff}
+.outline, .outline:hover {color: #fff}
+pre {background: #161616; color: #fff}
+:focus-visible {outline: 2px solid #fff; outline-offset: 4px}
 body{filter:grayscale(1);font:1.13rem/1.5 Pixel,monospace}
 button,.button,h1,h2,.brand,.face,.lcd,.pads button,.meta,.tag,.caption,.face small,footer,.bottom,.pads button small{font-family:Pixel,monospace;font-weight:400}
 h1{font-size:clamp(50px,8.7vw,119px);letter-spacing:-.07em}
 h2{font-size:clamp(40px,5vw,70px)}.tag{font-size:16px}.actions{margin-top:24px}
 button,.button,.display,pre{border-radius:0}button,.button{font-size:20px}
-.face small,#clock,.lcd,b{color:white}.outline b{color:#111}.rail .on{background:white;box-shadow:0 0 7px white}
-.pads button:nth-last-child(-n+4){background:linear-gradient(145deg,#fff,#ccc)}
-.pads button.hit{background:#fff;box-shadow:0 0 22px white;color:#000}
+.face small,#clock,.lcd,b{color:white}.outline b{color:#fff}.rail .on{background:white;box-shadow:0 0 7px white}
+.pads button:nth-last-child(-n+4){background:linear-gradient(145deg,#434343,#212121);color:#fff}
+.pads button.hit{background:#454545;box-shadow:0 0 18px #fff9;color:#fff}
 .pads button{font-size:3.65cqw}.caption,.meta,footer{font-size:16px}
-#download,.langs button{background:none;color:#111;border:none;padding:0}
+#download,.langs button{background:none;color:#fff;border:none;padding:0}
 #download{text-decoration:underline;margin-right:14px;font-size:17px}
 .langs{display:flex;border:1px solid}.langs button{font-size:16px;padding:5px 8px}
-.langs button[aria-pressed=true],#tabs [aria-pressed=true]{background:black;color:white}
-#tabs button{background:white;color:#111}
+.langs button[aria-pressed=true], #tabs button[aria-pressed=true] {background:#3a3a3a;color:#fff;border-color:#fff}
+#tabs button{background:#161616;color:#fff}
 .terminal{padding:clamp(18px,3vw,40px);background:#121212;color:white;overflow-wrap:anywhere}
 .terminal .tag:before{background:white}.terminal p{color:white;font-size:18px}
-.terminal button{background:white;color:#111;margin-top:12px;border:1px solid #fff}
+.terminal button{background:#161616;color:#fff;margin-top:12px;border:1px solid #fff}
 .terminal button:disabled{opacity:.5;cursor:default}
-.terminal a{text-decoration:underline}.terminal pre{color:black}
+.terminal a{text-decoration:underline}.terminal pre{color:#fff}
 .terminal label{display:block}.terminal input{width:20px;height:20px;vertical-align:middle}
 progress{display:block;width:100%;height:13px;margin:25px 0;accent-color:#fff}
 progress::-webkit-progress-bar{background:#444}progress::-webkit-progress-value{background:white}
-#install{scroll-margin:10px}li::marker{color:black}.terminal summary{font-size:16px}
+#install{scroll-margin:10px}li::marker{color:#fff}.terminal summary{font-size:16px}
 @media(max-width:850px){h1{font-size:min(18vw,112px)}header{height:auto;min-height:75px;flex-wrap:wrap;gap:8px;padding:12px 0}nav{gap:12px;flex-wrap:wrap}.actions{gap:8px}.actions button,.actions a{padding:12px;font-size:17px}}
 @media(max-width:525px){nav{width:100%;justify-content:space-between;font-size:15px}.langs button{padding:4px}.caption{font-size:14px}.tag{font-size:14px}}
