@@ -17,7 +17,7 @@ static void start_post11(void) {
             float l=s->out[0]+s->residual[0],r=s->out[1]+s->residual[1];
             *s=(Post11){.id=id,.residual={l,r}};
         }
-        int live=((rack_t.enabled>>i)&1) != (tk.fxGrab && tk.bus==i+1);
+        int live=((rack_t.enabled>>i)&1) != (tk.fxGrab && tk.bus==(int)i+1);
         s->amount=live && !tk.fxOff ? .01f*rack_t.params[i][3]:0;
         if ((id && (s->amount || s->mix)) || s->residual[0] || s->residual[1])
             postMask32|=BIT_T(i);
@@ -59,10 +59,10 @@ static float channel11(Post11 *s,int ch,float x) {
         float y=x+.57f*c*z[4], coeff=s->coeff;
         for (int j=0;j<4;j++) {
             float r=coeff*y+z[j];
-            z[j]=y-coeff*r;
+            z[j]=quiet32(y-coeff*r);
             y=r;
         }
-        z[4]=bound_t(y);
+        z[4]=quiet32(bound_t(y));
         return y;
     }
     default: return x;

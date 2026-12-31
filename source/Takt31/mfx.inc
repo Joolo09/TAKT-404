@@ -18,8 +18,10 @@ typedef struct {
 static FxUnit fxu;
 static float tailL, tailR;
 static inline float sat11(float x) { return x / (1.f + fm_fabsf(x)); }
+// Fast poles can decay into subnormal values inside a single block.
+static inline float quiet32(float x) {return fm_fabsf(x)<1.e-22f ? 0.f : x;}
 static inline float smooth11(float *p, float x, float rate) {
-    return *p += rate * (x - *p);
+    return *p = quiet32(*p + rate * (x - *p));
 }
 static inline float osc11(float *phase, float inc) {
     float p = *phase + inc;
@@ -52,8 +54,8 @@ static inline float rnd11(void) {
 static inline float sv11(float *s,float x,float g,float k,int band) {
     float b = (s[0] + g*(x-s[1])) / (1.f + g*(g+k));
     float l = s[1] + g*b;
-    s[0] = 2*b-s[0];
-    s[1] = 2*l-s[1];
+    s[0] = quiet32(2*b-s[0]);
+    s[1] = quiet32(2*l-s[1]);
     return band ? b : l;
 }
 static inline float shifter11(float *phase,float ratio,float size) {
@@ -124,6 +126,7 @@ static void begin11(void) {
     for (int i=0;i<4;i++) {
         float target=v[i]*.01f;
         q[i] += (target-q[i])*(fxu.age ? .32f : 1.f);
+        if (q[i]<1.e-8f) q[i]=0;
     }
     if (id==X_FILTER && !fxu.age)
         for (int j=0;j<3;j++) fxu.filter[j]=q[j];
@@ -454,10 +457,10 @@ static float effect11(float x,float *side) {
         float coeff=(f-1)/(f+1);
         for (int j=0;j<4;j++) {
             r=coeff*y+z[j];
-            z[j]=y-coeff*r;
+            z[j]=quiet32(y-coeff*r);
             y=r;
         }
-        z[4]=bound_t(y);
+        z[4]=quiet32(bound_t(y));
         return y;
     }
     case X_TREM:
@@ -535,8 +538,8 @@ static inline void bus11(float *l,float *r,float sl,float sr,float vol,float inv
         if (mix<.00001f) fxu.mix=mix=0;
         float d=((wet-mid)*mix-mid*cut*(1-mix))*vol;
         float w=((side-old)*mix-old*cut*(1-mix))*vol;
-        fxu.left=d+w;
-        fxu.right=d-w;
+        fxu.left=quiet32(d+w);
+        fxu.right=quiet32(d-w);
         *l+=fxu.left; *r+=fxu.right;
     }
     int parallel=rack_t.parallel && rack_t.id;
