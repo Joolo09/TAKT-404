@@ -1093,7 +1093,7 @@ static void poll_t(void) {
 }
 void app_init(void) {
     remote32=(__typeof__(remote32)){0};
-    morph32.valid=0;
+    punch32.depth=morph32.valid=0;
     input13.enabled=0;
     gatePanic13=lights13.valid=0;
     for (int i=0;i<PADS;i++) attackStamp13[i]=plat_ms()-500;
@@ -1356,6 +1356,7 @@ int app_expect(const char *s, int *got) {
     CHECK("fxgrid", fxu.beat);
     CHECK("motion", rack_t.steps);
     CHECK("motionrec", tk.motionRec);
+    CHECK("punch32",punch32.depth);
     CHECK("remote32",remote32.mode);
     CHECK("morph32",morph32.pos);
     CHECK("decay32",P(DEC));

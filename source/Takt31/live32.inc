@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0
  * RAM-only performance controls. Audio owns MIDI; panel edits use plat_lock.
  * No extension to the on-disk Session or DiskInfo. */
+// Stereo-linked transient boost after the rack. Session only, dry at boot.
+static struct {float fast,slow,mix; unsigned depth;} punch32;
 static struct {
     uint8_t id, valid, pos, point[2][4];
 } morph32;
@@ -69,6 +71,10 @@ static void cc32(int src,int cc,int value) {
         rack_t.knob[rack_t.id][cc-20]=(value*100+63)/127;
     } else if (cc==24) {
         blend32((value*100+63)/127);
+        return;
+    } else if (cc==27) {
+        punch32.depth=(value*100+63)/127;
+        tk.redraw=1;
         return;
     } else if (cc==25) rack_t.on=value>=64;
     else if (cc==26) tk.fxOff=value>=64;

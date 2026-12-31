@@ -729,6 +729,8 @@ static void mfx_screen(void) {
     const char *hint=tk.fxOff?"6   /   Bypass":!route19()?"8-11   /   Route":tk.fxAssign==1?(canMorph32()?"SEL Morph  OCT A/B":"1-5 FX   OCT A/B"):tk.fxAssign==2?"REC clears motion":
         tk.motionRec?"REC   /   MOTION":tk.bus>1?"EDIT   /   On-Off":
         tk.bus?"GLO   /   Route":tk.fxMute?"Mute Bus":rack_t.safe?"GLO Keys   Limit on":"GLO Keys   Limit off";
+    if (tk.fxAssign==1) mid_t(120,162,&FONT_T,"ENV   Auto Punch",FAINT);
+    else if (punch32.depth && !tk.fxOff) mid_t(120,162,&FONT_T,"PUNCH",PAPER);
     mid_t(120,147,&FONT_XS,hint,FAINT);
 }
 static void middle_t(int head) {

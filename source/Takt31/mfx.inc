@@ -69,6 +69,7 @@ static inline float shifter11(float *phase,float ratio,float size) {
 }
 #include "post.inc"
 static void reset11(void) {
+    punch32.fast=punch32.slow=punch32.mix=0;
     __builtin_memset(post11,0,sizeof post11);
     fxu=(FxUnit){0};
     tailL=tailR=0;
@@ -523,6 +524,16 @@ static float effect11(float x,float *side) {
     case X_VOC: return voice11(x);
     default: return x;
     }
+}
+static inline void transient32(float *left,float *right,float target) {
+    float x=fm_maxf(fm_fabsf(*left),fm_fabsf(*right));
+    float fast=smooth11(&punch32.fast,x,x>punch32.fast?.08f:.004f);
+    float slow=smooth11(&punch32.slow,x,x>punch32.slow?.002f:.00045f);
+    float mix=smooth11(&punch32.mix,target,.009f);
+    if (!target && mix<.00001f) punch32.mix=punch32.fast=punch32.slow=0;
+    float gain=1.f+mix*fm_clampf(4.f*(fast-slow),0.f,.75f);
+    *left*=gain;
+    *right*=gain;
 }
 // The preview path is never sent through the insert. Return only the delta,
 // so an unrouted lane and zero Mix are bit-for-bit transparent.

@@ -99,6 +99,12 @@ static int turn11(int role,int d) {
     return 1;
 }
 static int button11(int b) {
+    if (tk.fxAssign==1 && !tk.bus && b==B_ENV) {
+        punch32.depth=punch32.depth ? 0 : 65;
+        tk.fxAssign=0;
+        app_say("Auto Punch",punch32.depth?"65%":"Off");
+        return 1;
+    }
     if (tk.fxAssign==1 && !tk.bus && rack_t.id && (b==B_OCTDN || b==B_OCTUP)) {
         capture32(b==B_OCTUP);
         return 1;

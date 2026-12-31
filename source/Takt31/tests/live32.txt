@@ -44,6 +44,12 @@ expect fx1 75
 midi TRS B0 17 00
 wait 10
 expect fx4 0
+tap ARP
+tap ENV
+expect punch32 65
+midi TRS B0 1B 00
+wait 10
+expect punch32 0
 tap HOME
 tap GLO
 tapkey w7

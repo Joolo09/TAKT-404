@@ -736,6 +736,8 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
         }
         int on_bus=fxu.id && fxu.mask && (fxu.active || fxu.age || fxu.factor);
         int send=on_bus || (rack_t.parallel && rack_t.id);
+        float punchTarget=tk.fxOff ? 0.f : punch32.depth*.01f;
+        int punchOn=punchTarget || punch32.mix;
         int effects=on_bus || postMask32 || tailL || tailR;
         for (unsigned i = 0; i < frames; i++) {
             float x[LANES] = {0};
@@ -800,6 +802,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
                 }
             }
             if (effects) bus11(&left,&right,sendL,sendR,vol11,inv11);
+            if (punchOn) transient32(&left,&right,punchTarget);
             // Smooth trim changes after FX, before the independent click and cue.
             padGain17+=.012f*(padTarget-padGain17);
             left*=padGain17;
