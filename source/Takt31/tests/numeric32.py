@@ -27,8 +27,11 @@ with tempfile.TemporaryDirectory() as td:
     failures=[]
     # Exit 32 is a subnormal, 33 is non-finite or outside the cast range.
     boot=fixture('numeric32',{'Mono.wav':wav(tone(42000,44100,277,31000))})+['tap SEL','wait 1000','tapkey b1','tap ENV','spin K3 100','tap HOME','master 3900','tap FX']
-    for i in range(50):
-        a=boot+[f'spin ALGO {i}',f'expect mfx {i}']+[f'midi TRS 90 {60+j:02x} 7f' for j in range(20)]
+    for i in range(51):
+        program=39 if i==50 else i
+        a=boot+[f'spin ALGO {program}',f'expect mfx {program}']
+        if i==50:a+=['tap ARP','tap ENV','expect punch32 65','tap OCT+','turn ALGO 3','tap OCT+','tap EDIT','tap OCT+','tap EDIT','expect post 7','tap OCT+']
+        a+=[f'midi TRS 90 {60+j:02x} 7f' for j in range(20)]
         a+=['wait 100','expect voices 6','wait 400']
         if i:
             a+=['spin K1 100','spin K2 100','spin K3 100','spin K4 100','wait 250','spin K1 -100','spin K2 -100','spin K3 -100','wait 250']
