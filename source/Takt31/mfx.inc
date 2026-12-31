@@ -12,7 +12,8 @@ typedef struct {
     float accum, feedback, noise, last, last2, offset, follow, left, right, ramp;
     float q[4];
     int safe, factor, locked, active, beat, step;
-    float cut;
+    float cut, tick, window;
+    int useOsc, useEnv;
 } FxUnit;
 static FxUnit fxu;
 static float tailL, tailR;
@@ -126,6 +127,13 @@ static void begin11(void) {
     }
     fxu.a=q[0]; fxu.b=q[1]; fxu.c=q[2];
     fxu.target=fxu.active ? q[3] : 0;
+    // State is reinitialised on program changes. No other user of phase/env.
+    fxu.useOsc=id==X_SUPER || id==X_WAH || id==X_TAPE || id==X_RADIO ||
+        id==X_WAVE || id==X_CHORUS || id==X_ENSEMBLE || id==X_FLANGE ||
+        id==X_PHASE || id==X_TREM || id==X_COIL;
+    fxu.useEnv=id==X_WAH || id==X_AUTO || id==X_NOISE || id==X_RADIO ||
+        id==X_VINYL || id==X_CASS || id==X_SX || id==X_COMP || id==X_RING ||
+        id==X_SUB || id==X_DJ || id==X_BPM || id==X_STOP;
     fxu.period=10584000.f/G(BPM);
     fxu.len=fxu.period/div11[grid_index(v[0])];
     fxu.rate=div11[grid_index(v[1])]/fxu.period;
@@ -150,6 +158,13 @@ static void begin11(void) {
     if (id==X_BPM) history11(fxu.len<32740 ? 4 : 1+(int)(fxu.len/8186.f));
     if (id==X_SCATTER || id==X_DOWN || id==X_COIL || id==X_STOP)
         fxu.factor=4;
+    if (id==X_DJ || id==X_BPM) {
+        fxu.tick=1.f/fxu.period;
+        fxu.window=fm_minf(8188.f,fxu.len/fxu.factor);
+    } else if (id==X_DOWN || id==X_COIL || id==X_STOP) {
+        float duration=id==X_COIL ? 2000+26000*(1-fxu.b) : fm_minf(30000.f,1.f/fxu.rate);
+        fxu.tick=1.f/duration;
+    }
     if (id==X_PITCH || id==X_DUAL || id==X_AUTO || id==X_VOICE) {
         float semi = (v[0]-50)*(id==X_PITCH ? .48f : .24f);
         if (id==X_VOICE) semi*=.65f;
@@ -226,9 +241,9 @@ static float loop11(float x,float mod) {
         int timing=(int)(b*8+.5f);
         int gate=u->active && c>=.5f;
         if (id==X_BPM && timing) gate=gate && ((int)(u->offset*8)==timing-1);
-        u->offset+=1.f/u->period;
+        u->offset+=u->tick;
         if (u->offset>=1) u->offset-=1;
-        float size=fm_minf(8188.f,u->len/fac);
+        float size=u->window;
         if (!gate) u->locked=0;
         // An armed loop must collect audio after silence before freezing.
         if (!u->locked) {
@@ -264,9 +279,7 @@ static float loop11(float x,float mod) {
         u->last+=1.f/(step*fac);
         if (u->last>=1) u->last-=1;
     } else {
-        float duration=fm_minf(30000.f,1.f/u->rate);
-        if (id==X_COIL) duration=2000+26000*(1-b);
-        if (id!=X_STOP || u->active) u->offset+=1.f/duration;
+        if (id!=X_STOP || u->active) u->offset+=u->tick;
         if (id==X_STOP && (!u->active || u->env<.00005f)) u->offset=0;
         if (u->offset>=1) {
             if (id==X_STOP) u->offset=1;
@@ -308,9 +321,9 @@ static float effect11(float x,float *side) {
     float *z=u->z;
     float a=u->a,b=u->b,c=u->c;
     int id=u->id;
-    float mod=osc11(&u->phase,u->speed);
+    float mod=u->useOsc ? osc11(&u->phase,u->speed) : 0;
     float ax=fm_fabsf(x);
-    float env=smooth11(&u->env,ax,ax>u->env ? (id==X_COMP ? .001f+.11f*(1-b)*(1-b) : .016f) : .00042f);
+    float env=u->useEnv ? smooth11(&u->env,ax,ax>u->env ? (id==X_COMP ? .001f+.11f*(1-b)*(1-b) : .016f) : .00042f) : 0;
     float signal=fm_minf(1,env*50);
     float k=u->safe ? .78f : 1.f;
     float r,s,y;
@@ -520,8 +533,7 @@ static inline void bus11(float *l,float *r,float sl,float sr,float vol,float inv
         *l+=fxu.left; *r+=fxu.right;
     }
     int parallel=rack_t.parallel && rack_t.id;
-    if (post11[0].id || post11[0].residual[0] || post11[0].residual[1] ||
-        rack_t.enabled || post11[1].mix || post11[2].mix || tk.fxGrab)
+    if (postMask32)
         post_frame11(l,r,parallel?sl+*l-beforeL:0,parallel?sr+*r-beforeR:0,vol,inv);
     if (tailL || tailR) {
         *l+=tailL; *r+=tailR;

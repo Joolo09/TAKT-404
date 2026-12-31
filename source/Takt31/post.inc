@@ -2,11 +2,13 @@
  * Two independent stereo paths. BUS 2 is a short-state insert, using
  * no repeat memory. BUS 3 and 4 are the stereo master EQ and compressor. */
 typedef struct {
-    float z[2][6], env, mix, a,b,c, phase, mod, out[2], residual[2];
+    float amount, coeff, z[2][6], env, mix, a,b,c, phase, mod, out[2], residual[2];
     int id;
 } Post11;
 static Post11 post11[3];
+static unsigned postMask32;
 static void start_post11(void) {
+    postMask32=0;
     for (unsigned i=0;i<3;i++) {
         Post11 *s=post11+i;
         int id=rack_t.post[i];
@@ -14,6 +16,10 @@ static void start_post11(void) {
             float l=s->out[0]+s->residual[0],r=s->out[1]+s->residual[1];
             *s=(Post11){.id=id,.residual={l,r}};
         }
+        int live=((rack_t.enabled>>i)&1) != (tk.fxGrab && tk.bus==i+1);
+        s->amount=live && !tk.fxOff ? .01f*rack_t.params[i][3]:0;
+        if ((id && (s->amount || s->mix)) || s->residual[0] || s->residual[1])
+            postMask32|=BIT_T(i);
         if (!id) continue;
         const uint8_t *p=rack_t.params[i];
         s->a=p[0]*.01f; s->b=p[1]*.01f; s->c=p[2]*.01f;
@@ -45,7 +51,7 @@ static float channel11(Post11 *s,int ch,float x) {
         return smooth11(z,y,.014f+.95f*b*b)*c*1.45f;
     }
     case X_PHASE: {
-        float y=x+.57f*c*z[4], f=.04f+.92f*(.5f+.5f*s->mod*a), coeff=(f-1)/(f+1);
+        float y=x+.57f*c*z[4], coeff=s->coeff;
         for (int j=0;j<4;j++) {
             float r=coeff*y+z[j];
             z[j]=y-coeff*r;
@@ -60,12 +66,15 @@ static float channel11(Post11 *s,int ch,float x) {
 static inline void post_frame11(float *l,float *r,float skipL,float skipR,float vol,float inv) {
     for (int i=0;i<3;i++) {
         Post11 *s=post11+i;
-        int live=((rack_t.enabled>>i)&1) != (tk.fxGrab && tk.bus==i+1);
-        float amount=live && !tk.fxOff ? .01f*rack_t.params[i][3]:0;
-        if ((!s->id || (!amount && !s->mix)) && !s->residual[0] && !s->residual[1]) continue;
+        if (!(postMask32 & BIT_T(i))) continue;
+        float amount=s->amount;
         float oldL=(*l-(i==0?skipL:0))*inv,oldR=(*r-(i==0?skipR:0))*inv;
         if (s->id==X_TREM || s->id==X_PHASE)
             s->mod=osc11(&s->phase,(.08f+9*s->b*s->b)/44100.f);
+        if (s->id==X_PHASE) {
+            float f=.04f+.92f*(.5f+.5f*s->mod*s->a);
+            s->coeff=(f-1)/(f+1);
+        }
         if (s->id==X_COMP) {
             float x=fm_maxf(fm_fabsf(oldL),fm_fabsf(oldR));
             smooth11(&s->env,x,x>s->env?.001f+.11f*(1-s->b)*(1-s->b):.00042f);

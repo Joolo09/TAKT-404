@@ -716,9 +716,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
         }
         int on_bus=fxu.id && fxu.mask && (fxu.active || fxu.age || fxu.factor);
         int send=on_bus || (rack_t.parallel && rack_t.id);
-        int effects=on_bus || rack_t.enabled || post11[0].id ||
-            post11[0].residual[0] || post11[0].residual[1] || post11[1].mix ||
-            post11[2].mix || tk.fxGrab || tailL || tailR;
+        int effects=on_bus || postMask32 || tailL || tailR;
         for (unsigned i = 0; i < frames; i++) {
             float x[LANES] = {0};
             for (unsigned k = 0; k < count; k++) {
