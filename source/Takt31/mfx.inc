@@ -12,7 +12,7 @@ typedef struct {
     float accum, feedback, noise, last, last2, offset, follow, left, right, ramp;
     float q[4];
     int safe, factor, locked, active, beat, step;
-    float cut, tick, window;
+    float cut, tick, window, filter[3];
     int useOsc, useEnv;
 } FxUnit;
 static FxUnit fxu;
@@ -125,6 +125,8 @@ static void begin11(void) {
         float target=v[i]*.01f;
         q[i] += (target-q[i])*(fxu.age ? .32f : 1.f);
     }
+    if (id==X_FILTER && !fxu.age)
+        for (int j=0;j<3;j++) fxu.filter[j]=q[j];
     fxu.a=q[0]; fxu.b=q[1]; fxu.c=q[2];
     fxu.target=fxu.active ? q[3] : 0;
     // State is reinitialised on program changes. No other user of phase/env.
@@ -329,6 +331,11 @@ static float effect11(float x,float *side) {
     float r,s,y;
     switch(id) {
     case X_FILTER: case X_SUPER: case X_WAH: {
+        if (id==X_FILTER) {
+            a=smooth11(u->filter,a,.035f);
+            b=smooth11(u->filter+1,b,.035f);
+            c=smooth11(u->filter+2,c,.035f);
+        }
         float f=a, res=b;
         if (id==X_SUPER) { f+=.45f*c*mod; res=.43f; }
         if (id==X_WAH) { f=.1f+b*.49f+a*fm_minf(.55f,env*2.7f)+.06f*mod; res=c; }
@@ -539,5 +546,27 @@ static inline void bus11(float *l,float *r,float sl,float sr,float vol,float inv
         *l+=tailL; *r+=tailR;
         tailL*=.96f; tailR*=.96f;
         if (fm_fabsf(tailL)+fm_fabsf(tailR)<.000001f) tailL=tailR=0;
+    }
+}
+
+
+// Retire very small state once per callback. Never scan delay RAM here.
+static inline void flush32(float *v) {
+    if (fm_fabsf(*v)<1.e-22f) *v=0;
+}
+static void trimStates32(void) {
+    if (fxu.age) {
+        flush32(&fxu.env);
+        flush32(&fxu.cut);
+        flush32(&fxu.feedback);
+        for (int j=0;j<28;j++) flush32(fxu.z+j);
+        for (int j=0;j<4;j++) flush32(fxu.q+j);
+        for (int j=0;j<3;j++) flush32(fxu.filter+j);
+    }
+    for (int i=0;i<3;i++) if (postMask32 & BIT_T(i)) {
+        Post11 *s=post11+i;
+        flush32(&s->env);
+        for (int ch=0;ch<2;ch++)
+            for (int j=0;j<6;j++) flush32(s->z[ch]+j);
     }
 }

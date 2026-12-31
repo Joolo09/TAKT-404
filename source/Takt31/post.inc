@@ -3,7 +3,8 @@
  * no repeat memory. BUS 3 and 4 are the stereo master EQ and compressor. */
 typedef struct {
     float amount, coeff, z[2][6], env, mix, a,b,c, phase, mod, out[2], residual[2];
-    int id;
+    float target[3];
+    int id, moving;
 } Post11;
 static Post11 post11[3];
 static unsigned postMask32;
@@ -22,7 +23,11 @@ static void start_post11(void) {
             postMask32|=BIT_T(i);
         if (!id) continue;
         const uint8_t *p=rack_t.params[i];
-        s->a=p[0]*.01f; s->b=p[1]*.01f; s->c=p[2]*.01f;
+        for (int j=0;j<3;j++) s->target[j]=p[j]*.01f;
+        s->moving=s->mix && (s->a!=s->target[0] || s->b!=s->target[1] || s->c!=s->target[2]);
+        if (!s->moving) {
+            s->a=s->target[0]; s->b=s->target[1]; s->c=s->target[2];
+        }
     }
 }
 static float channel11(Post11 *s,int ch,float x) {
@@ -68,6 +73,16 @@ static inline void post_frame11(float *l,float *r,float skipL,float skipR,float 
         Post11 *s=post11+i;
         if (!(postMask32 & BIT_T(i))) continue;
         float amount=s->amount;
+        if (s->moving) {
+            smooth11(&s->a,s->target[0],.014f);
+            smooth11(&s->b,s->target[1],.014f);
+            smooth11(&s->c,s->target[2],.014f);
+            if (fm_fabsf(s->a-s->target[0])+fm_fabsf(s->b-s->target[1])+
+                fm_fabsf(s->c-s->target[2])<.00002f) {
+                s->a=s->target[0]; s->b=s->target[1]; s->c=s->target[2];
+                s->moving=0;
+            }
+        }
         float oldL=(*l-(i==0?skipL:0))*inv,oldR=(*r-(i==0?skipR:0))*inv;
         if (s->id==X_TREM || s->id==X_PHASE)
             s->mod=osc11(&s->phase,(.08f+9*s->b*s->b)/44100.f);

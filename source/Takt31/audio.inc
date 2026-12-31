@@ -18,6 +18,7 @@ static volatile uint32_t qr, qw, flush_t;
 static volatile int busy_t, capture, recorded, playhead, voices_on;
 static uint32_t serial_t;
 static int16_t delay_t[LANES*4096] PLAT_POOL;
+static float lastTone32[LANES],lastDrive32[LANES];
 static unsigned delaypos, validdelay[LANES];
 static float lfo_t[LANES], lp_t[LANES], gain_t[LANES], echo_t[LANES], sum_t[LANES];
 // Only one mode owns this RAM. The project manager closes the preview
@@ -639,6 +640,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
 
     float tone[LANES], gain[LANES], drive[LANES], feedback[LANES], wet[LANES], pan[LANES];
     unsigned lag[LANES];
+    float deltaTone[LANES],deltaDrive[LANES];
     unsigned shift = rack_t.id ? 3 : 2;
     unsigned taps = 16384u >> shift, skip = (1u<<shift)-1;
     float vol11 = master * (1.f/4096.f), inv11 = master ? 4096.f / master : 0;
@@ -663,6 +665,13 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
         tone[l] = .002f + .96f * Q(TONE) * Q(TONE) * .0001f;
         if (Q(DEST) == 2)
             tone[l] *= 1 - .48f * (.01f * Q(DEPTH) - mod);
+        // Interpolate manual changes from the previous callback, not
+        // from the previous sequencer fragment. Preserve the LFO waveform.
+        int ramp=lastTone32[l] && (lp_t[l] || (lane_mask&BIT_T(l)));
+        deltaTone[l]=ramp && !(Q(DEPTH) && Q(DEST)==2) ? (lastTone32[l]-tone[l])/n : 0;
+        deltaDrive[l]=ramp ? (lastDrive32[l]-drive[l])/n : 0;
+        lastTone32[l]=tone[l];
+        lastDrive32[l]=drive[l];
         if (Q(DEST) == 1)
             gain[l] *= 1 - .5f * (.01f * Q(DEPTH) - mod);
         pan[l] = bound_t(Q(WIDTH) * .02f + (Q(DEST) == 3 ? mod : 0));
@@ -758,13 +767,16 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
                     gain_t[l] = gain[l];
                     continue;
                 }
-                lp_t[l] += tone[l] * (x[l] * (1 / 32768.f) - lp_t[l]);
+                float left32=(float)(n-1-base-i);
+                float pole=tone[l]+left32*deltaTone[l];
+                float heat=drive[l]+left32*deltaDrive[l];
+                lp_t[l] += pole * (x[l] * (1 / 32768.f) - lp_t[l]);
                 if (fm_fabsf(lp_t[l]) < 1.e-8f)
                     lp_t[l] = 0;
                 float y = lp_t[l];
                 // Fully linear at zero drive.
-                if (drive[l] > 0)
-                    y = y * (1 + drive[l]) / (1 + fm_fabsf(y) * drive[l]);
+                if (heat > 0)
+                    y = y * (1 + heat) / (1 + fm_fabsf(y) * heat);
                 if (wet[l] > 0)
                     sum_t[l] += y;
                 if (wet[l] && (delaypos & skip) == skip) {
@@ -818,6 +830,7 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
     if (tk.sound28.open && !offline24) measure28(lr,n);
     // A gain ramp towards zero otherwise stalls in subnormal floats.
     // Once per 128 frames is early enough even for the 0.012 cue ramp.
+    trimStates32();
     if (cue_level < 1.e-25f) cue_level=0;
     for (int l=0;l<LANES;l++)
         if (gain_t[l] < 1.e-25f) gain_t[l]=0;
