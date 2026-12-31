@@ -244,6 +244,7 @@ static void turn_t(int role, int d) {
             tk.dirty = 1;
             return;
         }
+        if (tk.page==MIDISET || tk.page==USBSET || tk.page==PANEL) return;
         CURRENT_MODE = (CURRENT_MODE + 5 + d % 5) % 5;
         tk.dirty = 1;
         if (tk.page > TRIM)

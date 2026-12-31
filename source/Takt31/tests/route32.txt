@@ -1,0 +1,7 @@
+wait 960
+tap GLO
+tapkey w7
+expect page 7
+expect mode 2
+turn ALGO 1
+expect mode 2
