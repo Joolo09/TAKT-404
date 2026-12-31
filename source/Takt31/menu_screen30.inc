@@ -22,7 +22,7 @@ static void menu_body30(void) {
         if (!tk.nav30.tip) {
             char code[9]={0};
             for (int j=0;j<8;j++) code[j]="0123456789ABCDEF"[(FM1B_BUILD>>(28-4*j))&15];
-            mid_t(120,58,&FONT_B,"TAKT-404   Alpha 31",PAPER);
+            mid_t(120,58,&FONT_B,"TAKT-404   Alpha 32",PAPER);
             mid_t(120,77,&FONT_XS,"M-VAVE   FM-1",FAINT);
             mid_t(120,95,&FONT_XS,"FM-1_90100",PAPER);
             mid_t(73,114,&FONT_XS,"Build",FAINT);

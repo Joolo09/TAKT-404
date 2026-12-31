@@ -7,6 +7,7 @@ sd = true
 usb_drive = true
 usb_audio_in = true
 usb_audio_out = true
+midi_stamp = true
 ram_layout = "packed"
 words = "words.tsv"
 font_full = ["M","L"]

@@ -222,6 +222,7 @@ static int load_startup(void) {
         (n>=(int)SESSION14 && !bank_ok(&saved->bank,&saved->settings)) ||
         (n==sizeof(Session) && !mix_valid(&saved->mix)))
         return 0;
+    morph32.valid=0;
     if (n == sizeof(Session))
         studio = *saved;
     else {
@@ -258,6 +259,7 @@ static int project_load(int current, const int status[2]) {
         }
         return P_REVERT;
     }
+    morph32.valid=0;
     song = work_t.disk[current].h.info.settings;
     if (work_t.disk[current].h.info.bank.tag) bank12=work_t.disk[current].h.info.bank;
     else bank_init();

@@ -294,6 +294,7 @@ static float mod_wave(int wave, float x) {
 }
 static volatile unsigned offline24;
 #include "clock.inc"
+#include "live32.inc"
 static void takt_midi(void) {
     uint32_t m;
     int port;
@@ -307,9 +308,15 @@ static void takt_midi(void) {
             takt_off(src, note, 0);
         if (type == 176 && (note == 120 || note == 123))
             takt_off(src, -1, 1);
-        if ((G(RX) && G(RX) != ch + 1) || G(INPUT) == 3 || (G(INPUT) == 1 && port != PORT_USB) ||
+        if (G(INPUT) == 3 || (G(INPUT) == 1 && port != PORT_USB) ||
             (G(INPUT) == 2 && port != PORT_TRS))
             continue;
+        if (st>=0xf8) {
+            if (!pr.open && !tk.loading) clock32(st,port);
+            continue;
+        }
+        if (G(RX) && G(RX)!=ch+1) continue;
+        if (type==176 && remote32.mode && !pr.open && !tk.loading) cc32(src,note,vel);
         if (type == 144 && vel) {
             int pad=ch==9 && note>=36 && note<52 && IS_PADS;
             int id=pad?note-36:ID_T;

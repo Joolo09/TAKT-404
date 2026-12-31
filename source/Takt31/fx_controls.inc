@@ -34,6 +34,14 @@ static void choose11(int id) {
 }
 static int turn11(int role,int d) {
     int id=current11();
+    if (!tk.bus && tk.fxAssign==1 && role==EN_SELECT && canMorph32()) {
+        unsigned irq=plat_lock();
+        blend32(clamp(morph32.pos+d,0,100));
+        plat_unlock(irq);
+        char pos[8]; num_t(pos,morph32.pos);
+        app_say("Morph A-B",pos);
+        return 1;
+    }
     if (tk.fxAssign==2) tk.fxAssign=0;
     if (tk.bus && (role==EN_ALGO || role==EN_PRESET)) {
         if (tk.bus==1) {
@@ -91,6 +99,10 @@ static int turn11(int role,int d) {
     return 1;
 }
 static int button11(int b) {
+    if (tk.fxAssign==1 && !tk.bus && rack_t.id && (b==B_OCTDN || b==B_OCTUP)) {
+        capture32(b==B_OCTUP);
+        return 1;
+    }
     if (b==B_PLAY) {
         transport12(!tk.play,0,0);
     } else if (b==B_OCTDN || b==B_OCTUP) {

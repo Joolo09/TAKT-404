@@ -726,7 +726,7 @@ static void mfx_screen(void) {
         if (tk.play && i==tk.step) h=13;
         cv_rect(41+i*10,140-h,8,h,h>3?PAPER:RULE);
     }
-    const char *hint=tk.fxOff?"6   /   Bypass":!route19()?"8-11   /   Route":tk.fxAssign==1?"Direct FX   1 - 5":tk.fxAssign==2?"REC clears motion":
+    const char *hint=tk.fxOff?"6   /   Bypass":!route19()?"8-11   /   Route":tk.fxAssign==1?(canMorph32()?"SEL Morph  OCT A/B":"1-5 FX   OCT A/B"):tk.fxAssign==2?"REC clears motion":
         tk.motionRec?"REC   /   MOTION":tk.bus>1?"EDIT   /   On-Off":
         tk.bus?"GLO   /   Route":tk.fxMute?"Mute Bus":rack_t.safe?"GLO Keys   Limit on":"GLO Keys   Limit off";
     mid_t(120,147,&FONT_XS,hint,FAINT);
@@ -869,6 +869,9 @@ static void middle_t(int head) {
             cpy_t(end, plat_cpu2_on() ? "   2C   XR " : "   1C   XR ", 16);
             num_t(load+len_t(load),clamp((int)plat_xruns(),0,99999));
             mid_t(120, 138, &FONT_XS, load, FAINT);
+        } else if (pg==MIDISET) {
+            mid_t(120,131,&FONT_XS,"ALGO   /   Remote",FAINT);
+            mid_t(120,149,&FONT_B,modes32[remote32.mode],PAPER);
         } else
             mid_t(120, 138, &FONT_S, hint[pg], FAINT);
     }

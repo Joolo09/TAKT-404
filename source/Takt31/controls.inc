@@ -244,7 +244,14 @@ static void turn_t(int role, int d) {
             tk.dirty = 1;
             return;
         }
-        if (tk.page==MIDISET || tk.page==USBSET || tk.page==PANEL) return;
+        if (tk.page==MIDISET) {
+            unsigned irq=plat_lock();
+            int mode=clamp(remote32.mode+d,0,3);
+            remote32=(__typeof__(remote32)){.mode=mode};
+            plat_unlock(irq);
+            return;
+        }
+        if (tk.page==USBSET || tk.page==PANEL) return;
         CURRENT_MODE = (CURRENT_MODE + 5 + d % 5) % 5;
         tk.dirty = 1;
         if (tk.page > TRIM)
@@ -1085,6 +1092,8 @@ static void poll_t(void) {
     if (count || !lights13.valid || now-lights13.at>=4) update_lights13(now);
 }
 void app_init(void) {
+    remote32=(__typeof__(remote32)){0};
+    morph32.valid=0;
     input13.enabled=0;
     gatePanic13=lights13.valid=0;
     for (int i=0;i<PADS;i++) attackStamp13[i]=plat_ms()-500;
@@ -1347,6 +1356,9 @@ int app_expect(const char *s, int *got) {
     CHECK("fxgrid", fxu.beat);
     CHECK("motion", rack_t.steps);
     CHECK("motionrec", tk.motionRec);
+    CHECK("remote32",remote32.mode);
+    CHECK("morph32",morph32.pos);
+    CHECK("decay32",P(DEC));
     CHECK("fx1", rack_t.knob[rack_t.id][0]);
     CHECK("fx2", rack_t.knob[rack_t.id][1]);
     CHECK("fx3", rack_t.knob[rack_t.id][2]);

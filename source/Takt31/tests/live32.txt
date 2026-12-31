@@ -1,0 +1,64 @@
+wait 960
+midi TRS B0 4A 00
+wait 25
+expect tone 86
+tap GLO
+tapkey w7
+turn ALGO 1
+expect remote32 1
+expect mode 2
+tap HOME
+midi TRS B0 4A 00
+midi TRS B0 07 7F
+wait 10
+expect tone 0
+expect level 100
+turn K2 2
+expect tone 4
+midi TRS B0 11 40
+midi TRS B1 31 7F
+wait 10
+expect decay32 809
+midi TRS B0 31 00
+wait 10
+expect decay32 803
+tap FX
+tapkey b0
+expect fx1 55
+tap ARP
+tap OCT-
+expect bus 1
+turn K1 10
+expect fx1 75
+tap OCT+
+turn SELECT -50
+expect morph32 50
+expect fx1 65
+tap ARP
+midi TRS B0 18 00
+wait 10
+expect fx1 55
+midi TRS B0 18 7F
+wait 10
+expect fx1 75
+midi TRS B0 17 00
+wait 10
+expect fx4 0
+tap HOME
+tap GLO
+tapkey w7
+turn ALGO 1
+expect remote32 2
+tap HOME
+clock 49 25
+expect bpm 100
+midi TRS FA 00 00
+wait 25
+expect seq 0
+midi FA 00 00
+wait 25
+expect seq 1
+midi FC 00 00
+wait 30
+expect seq 0
+expect consistent 1
