@@ -621,8 +621,12 @@ static void render24(int32_t *lr, uint32_t n, uint32_t master) {
     if (reset_seq) {
         takt_off(SEQSRC, -1, 1);
         beat_t = 0;
-        fxu.offset=fxu.last=0;
-        fxu.cnt=0;
+        // last is also the read head of a frozen DJ loop and the
+        // vocoder oscillator. Only restart transport-relative phases.
+        if (fxu.id==X_SLICE || fxu.id==X_BPM) fxu.offset=0;
+        if (fxu.id==X_SCATTER) {fxu.last=0;fxu.cnt=0;}
+        if (fxu.id==X_DOWN || fxu.id==X_COIL || fxu.id==X_STOP)
+            fxu.offset=fxu.last=0;
         reset_seq = 0;
     }
     // Phase is in BPM units per output sample. One sixteenth is 15 * Fs units.
