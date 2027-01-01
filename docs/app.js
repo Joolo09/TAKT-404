@@ -1,15 +1,15 @@
 let lang='en',selected=0,busy=false;
 const tr=(a,b)=>lang==='ru'?b:a;
 const $=q=>document.querySelector(q),demo=$('#demo'),play=$('#play'),voice=$('#voice'),statusLine=$('#status');
-const digest='2dbc6fd40254d158a27932cbff6e08a444f333e5e06be5dffd42b66596ed74e0';
+const digest='49349d0bd62905a9d58f6599a356d160f837ea32b1d03c64f5a73e0a67f81dbf';
 $('#hash').textContent=digest;
 $('#download').onclick=async function(){
  this.disabled=true;statusLine.textContent=tr('Checking package…','Проверка файла…');
  try{
- const r=await fetch('TAKT-404-Alpha33.fwsc'),data=await r.arrayBuffer();
+ const r=await fetch('TAKT-404-Alpha34.fwsc'),data=await r.arrayBuffer();
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
  if(!r.ok||sha!==digest)throw Error();
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download='TAKT-404-Alpha33.fwsc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download='TAKT-404-Alpha34.fwsc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  statusLine.textContent=tr('SHA-256 verified · Download requested','SHA-256 совпадает · Загрузка запрошена');
  }catch{statusLine.textContent=tr('Verification failed. Retry over HTTPS or use the USB kit.','Проверка не удалась. Используй HTTPS или USB-комплект.')}finally{this.disabled=false}
 };
@@ -45,13 +45,13 @@ function draw(t){
  level*=.85}
  requestAnimationFrame(draw)
 }draw(0);
-const slides=[['Piano Roll','grid29','White 1 · Press REC and play a chord. Release the last key to advance one step.'],['FX Keys','dj29','White 2 · Choose an effect with keys 1–10. ENV switches between Hold and Latch.'],['Samples','files29','White 5 · Browse a FAT32 drive. Choose a pad with a white key, then press SEL to load a WAV.'],['System','sys31','White 11 · Adjust brightness and startup preferences. Stop playback and press SAVE to keep them.'],['Menu','menu31','Turn SELECT and press SEL, or use white keys 1–12. HOME returns to the previous screen.']];
+const slides=[['Piano Roll','grid29','White 1 · Press REC and play a chord. Release the last key to advance one step.'],['FX Keys','dj29','White 2 · Choose an effect with keys 1–10. ENV switches between Hold and Latch.'],['Samples','files29','White 5 · Browse a FAT32 drive. Choose a pad with a white key, then press SEL to load a WAV.'],['System','sys31','White 11 · Adjust brightness and startup preferences. Stop playback and press SAVE to keep them.'],['Menu','menu31','Turn SELECT and press SEL, or use white keys 1–15. HOME returns to the previous screen.']];
 const ruSlides=[
 ['Пианоролл','Белая 1 · Нажми REC и сыграй аккорд. Отпусти последнюю клавишу для перехода к следующему шагу.'],
 ['Эффекты','Белая 2 · Выбирай эффект клавишами 1–10. ENV переключает удержание и фиксацию.'],
 ['Семплы','Белая 5 · Выбери WAV на флешке FAT32, нажми белую клавишу нужного пэда и SEL для загрузки.'],
 ['Система','Белая 11 · Настрой яркость и стартовый экран. Останови воспроизведение и нажми SAVE.'],
-['Меню','Вращай SELECT и нажми SEL или используй белые клавиши 1–12. HOME возвращает назад.']];
+['Меню','Вращай SELECT и нажми SEL или используй белые клавиши 1–15. HOME возвращает назад.']];
 function selectSlide(i){
  selected=i;
  for(const [j,t] of Array.from($('#tabs').children).entries()){
@@ -89,5 +89,5 @@ function language(l){
  try{localStorage.setItem('taktLanguage',l)}catch{}
 }
 $('#en').onclick=()=>language('en');$('#ru').onclick=()=>language('ru');
-let preferred;try{preferred=localStorage.getItem('taktLanguage')}catch{}
+let preferred=new URLSearchParams(location.search).get('lang');try{preferred??=localStorage.getItem('taktLanguage')}catch{}
 language(preferred==='ru'||(!preferred&&navigator.language.startsWith('ru'))?'ru':'en');

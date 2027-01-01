@@ -11,7 +11,7 @@ const els={};
 globalThis.$=s=>els[s]??={};
 Object.assign(globalThis,{isSecureContext:true,window:new EventTarget(),document:new EventTarget(),busy:false,play:{},demo:{pause(){}},tr:x=>x,digest:fs.readFileSync('docs/SHA256SUMS','utf8').split(' ')[0]});
 navigator.requestMIDIAccess=async opts=>{assert.equal(opts.sysex,true);return midi([a,b,c])};
-const data=fs.readFileSync('docs/TAKT-404-Alpha33.fwsc');
+const data=fs.readFileSync('docs/TAKT-404-Alpha34.fwsc');
 let corrupt=true;
 globalThis.fetch=async()=>new Response(corrupt?data.subarray(0,2000):data);
 await import('../docs/usb.js');

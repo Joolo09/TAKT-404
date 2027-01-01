@@ -2,13 +2,13 @@
 
 **Unofficial sampler firmware for the M-VAVE FM-1.** Browse WAV files on a USB drive, play 16 pads, write chords in Piano Roll and perform with 49 effects across a four-track sequencer.
 
-[**Open the web installer · EN / RU**](https://joolo09.github.io/TAKT-404/) · [Download the interactive demo](https://github.com/Joolo09/TAKT-404/raw/refs/heads/main/TAKT-404-Demo.html) · [Firmware](TAKT-404-Alpha33.fwsc) · [USB installer kit](docs/TAKT-404-USB.zip) · [Alpha 33 release](https://github.com/Joolo09/TAKT-404/releases/tag/alpha-33)
+[**Open the web installer · EN / RU**](https://joolo09.github.io/TAKT-404/) · [Download the interactive demo](https://github.com/Joolo09/TAKT-404/raw/refs/heads/main/TAKT-404-Demo.html) · [Firmware](TAKT-404-Alpha34.fwsc) · [USB installer kit](docs/TAKT-404-USB.zip) · [Alpha 34 notes](https://github.com/Joolo09/TAKT-404/blob/main/README.md#new-in-alpha-34)
 
 ![TAKT-404 menu, display settings, firmware details and live diagnostics](Settings.png)
 
-## New in Alpha 33
+## New in Alpha 34
 
-Reset System and Controls with **GLO → System (white 11) → Reset settings (white 5)**. Release the key and press SAVE to confirm or HOME to cancel. Projects, samples and calibration are preserved. [Reset guide (RU)](source/Takt31/RESET33-RU.md) · [Alpha 32](TAKT-404-Alpha32.fwsc)
+Press **GLO** once for all settings. White 13 opens USB, 14 opens Panel and 15 opens Reset. **Full reset** clears the current session and disables Startup until you explicitly save to Internal again. USB files and calibration are preserved. Turn SELECT for **Settings only**. SAVE confirms and HOME cancels. [Reset guide (RU)](source/Takt31/RESET34-RU.md)
 
 ## New in Alpha 32
 
@@ -26,16 +26,16 @@ Slice the loop at 00:00. At 00:26, start with empty pads and import the four WAV
 
 Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap the pads or use the keyboard rows **1–4**, **Q–R**, **A–F** and **Z–V**. Play the POCKET-90 preview and explore five screens captured from the firmware simulator. The browser plays recorded audio and illustrates the controls. It does not emulate the DSP or flash your device.
 
-## Install Alpha 33
+## Install Alpha 34
 
 **Experimental build FM-1_90100 for the M-VAVE FM-1 only.** Tested in the simulator. Installation on physical hardware is unverified. Back up your projects and the USB drive’s `/TAKT404/` folder. Have stock firmware and a recovery plan ready.
 
 ### Web MIDI
 
-1. Open the [HTTPS installer](https://joolo09.github.io/TAKT-404/#install) in desktop Chrome or Edge. Disconnect the OTG drive and all other MIDI devices, close other MIDI apps and connect one FM-1 over USB.
+1. Open the [HTTPS installer](https://joolo09.github.io/TAKT-404/#install) in Android Chrome with Web MIDI and SysEx, or desktop Chrome or Edge. Disconnect the OTG drive and all other MIDI devices, close other MIDI apps and connect one FM-1 over USB.
 2. Select **Connect FM-1** and allow MIDI and SysEx. The installer checks the package hash, its product ID and the UFW checksums before detecting the device.
-3. Check the detected model, confirm your backup and select **Install Alpha 33**. Keep the tab open and the cable connected through the restart. Success requires a matching firmware identity after reboot.
-4. Only use **Resume** for an interrupted Alpha 33 installation with a compatible loader. The installer rejects incompatible M-VAVE loaders and M-VAVE Open firmware.
+3. Check the detected model, confirm your backup and select **Install Alpha 34**. Keep the tab open and the cable connected through the restart. Success requires a matching firmware identity after reboot.
+4. Only use **Resume** for an interrupted Alpha 34 installation with a compatible loader. The installer rejects incompatible M-VAVE loaders and M-VAVE Open firmware.
 
 ### Python fallback
 
@@ -46,7 +46,7 @@ Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap
 
 ```sh
 python3 -m pip install mido python-rtmidi
-python3 installer/fm1_install.py TAKT-404-Alpha33.fwsc
+python3 installer/fm1_install.py TAKT-404-Alpha34.fwsc
 ```
 
 ## Find your way around
