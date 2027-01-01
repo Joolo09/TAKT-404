@@ -6,10 +6,10 @@ const text={
  ready:['Connect to check your FM-1. Writing requires a separate confirmation.','Подключись для проверки FM-1. Запись потребует отдельного подтверждения.'],
  unsupported:['Open this HTTPS page in desktop Chrome or Edge with Web MIDI enabled.','Открой эту HTTPS-страницу в Chrome или Edge на компьютере с поддержкой Web MIDI.'],
  denied:['MIDI permission denied. Allow SysEx in site settings.','Нет доступа к MIDI. Разреши SysEx в настройках сайта.'],
- checking:['Checking Alpha 32 and USB MIDI…','Проверяю Alpha 32 и USB MIDI…'],
+ checking:['Checking Alpha 33 and USB MIDI…','Проверяю Alpha 33 и USB MIDI…'],
  bad:['Firmware verification failed. Nothing written.','Проверка прошивки не пройдена. Запись не начата.'],
  found:['Device detected','Устройство найдено'],
- recovery:['Update loader detected. Resume only an interrupted Alpha 32 install.','Найден загрузчик. Продолжай только прерванную установку Alpha 32.'],
+ recovery:['Update loader detected. Resume only an interrupted Alpha 33 install.','Найден загрузчик. Продолжай только прерванную установку Alpha 33.'],
  notfound:['FM-1 not found. Check the USB data cable, MIDI mode and other apps.','FM-1 не найден. Проверь USB-кабель, режим MIDI и закрой другие MIDI-программы.'],
  changed:['Device changed. Reconnect and verify it again.','Устройство изменилось. Подключи его заново.'],
  model:['Incompatible device. Nothing written.','Устройство несовместимо. Запись не начата.'],
@@ -29,7 +29,7 @@ let prepared=null,state='ready',detail='';
 function show(key=state,info=detail){
  state=key;detail=info;
  $('#message').textContent=tr(...text[key])+(info?' · '+info:'');
- flash.textContent=prepared?.resume?tr('Resume Alpha 32','Продолжить Alpha 32'):tr('Install Alpha 32','Установить Alpha 32');
+ flash.textContent=prepared?.resume?tr('Resume Alpha 33','Продолжить Alpha 33'):tr('Install Alpha 33','Установить Alpha 33');
 }
 function reset(key,info=''){
  prepared=null;ack.checked=false;flash.disabled=true;confirmBox.hidden=true;connect.hidden=false;
@@ -42,7 +42,7 @@ function lock(v){
 function fail(code){throw Object.assign(new Error(code),{code})}
 async function package31(){
  try{
-  const res=await fetch('TAKT-404-Alpha32.fwsc',{cache:'no-store'});
+  const res=await fetch('TAKT-404-Alpha33.fwsc',{cache:'no-store'});
   const data=new Uint8Array(await res.arrayBuffer());
   if(!res.ok||await sha256hex(data)!==digest||productOf(data)!==product)fail('bad');
   const img=logicalImage(data);checkUfw(img);return img;
@@ -80,10 +80,12 @@ window.addEventListener('beforeunload',event=>{
 flash.onclick=async()=>{
  if(busy||!prepared||!ack.checked)return;
  const {up,image,id,name,resume}=prepared;
+ let screenLock;
  lock(true);flash.disabled=true;show('checking','');
  try{
   const check=await identify(up);
   if(check.name!==name||check.id!==id||check.resume!==resume)fail('changed');
+  try { screenLock=await navigator.wakeLock?.request('screen'); } catch {}
   const entries=ufwEntries(image),size=entries[0].len;
   const step=(key,n,bytes,pct)=>{
    if(key==='mode')return;
@@ -96,7 +98,7 @@ flash.onclick=async()=>{
   if(resume){if(!await up.resume(image,step,product))fail('failed')}
   else await up.install(image,product,step);
   bar.value=100;reset('done',product);
- }catch(e){report(e)}finally{lock(false)}
+ }catch(e){report(e)}finally{lock(false);screenLock?.release().catch(()=>{});}
 };
 document.addEventListener('languagechange31',()=>show());
 reset(isSecureContext&&navigator.requestMIDIAccess?'ready':'unsupported');

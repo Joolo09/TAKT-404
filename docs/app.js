@@ -1,15 +1,15 @@
 let lang='en',selected=0,busy=false;
 const tr=(a,b)=>lang==='ru'?b:a;
 const $=q=>document.querySelector(q),demo=$('#demo'),play=$('#play'),voice=$('#voice'),statusLine=$('#status');
-const digest='0d0f20ae9aae86e22e28ad7601da2bdfd0b009184c7c1f07729de63b675ec0b2';
+const digest='2dbc6fd40254d158a27932cbff6e08a444f333e5e06be5dffd42b66596ed74e0';
 $('#hash').textContent=digest;
 $('#download').onclick=async function(){
  this.disabled=true;statusLine.textContent=tr('Checking package…','Проверка файла…');
  try{
- const r=await fetch('TAKT-404-Alpha32.fwsc'),data=await r.arrayBuffer();
+ const r=await fetch('TAKT-404-Alpha33.fwsc'),data=await r.arrayBuffer();
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
  if(!r.ok||sha!==digest)throw Error();
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download='TAKT-404-Alpha32.fwsc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download='TAKT-404-Alpha33.fwsc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  statusLine.textContent=tr('SHA-256 verified · Download requested','SHA-256 совпадает · Загрузка запрошена');
  }catch{statusLine.textContent=tr('Verification failed. Retry over HTTPS or use the USB kit.','Проверка не удалась. Используй HTTPS или USB-комплект.')}finally{this.disabled=false}
 };

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAKT-404 — M-VAVE FM-1</title>
-<meta name="description" content="Play 16 pads, download TAKT-404 Alpha 32 or install it over USB MIDI on the M-VAVE FM-1.">
+<meta name="description" content="Play 16 pads, download TAKT-404 Alpha 33 or install it over USB MIDI on the M-VAVE FM-1.">
 <link rel="stylesheet" href="style.css">
 <header><a class="brand" href="#"><i></i>TAKT</a><nav><a href="#lesson" data-ru="Урок">Lesson</a><a href="#tour" data-ru="Экраны">Screen tour</a><a href="#install" data-ru="Установка">Install</a><a href="https://github.com/Joolo09/TAKT-404">GitHub</a><div class="langs"><button id="en">EN</button><button id="ru">RU</button></div></nav></header>
 <main><section class="hero"><div class="copy">
@@ -9,7 +9,7 @@
 <p data-ru="Преврати FM-1 в портативный семплер. Нарезай WAV с флешки, собирай трек на четырёх дорожках и играй с 49 эффектами.">Turn your FM-1 into a portable sampler. Chop WAVs from USB, sequence four tracks and perform with 49 effects.</p>
 <div class="actions"><a class="button" href="#install" data-ru="Прошить FM-1">Flash FM-1</a><button class="outline" id="play">Play demo</button></div>
 <button id="download" data-ru="Скачать .fwsc">Download .fwsc</button>
-<span class="meta">Alpha 32 / 602 KiB</span><div id="status" role="status"></div>
+<span class="meta">Alpha 33 / 602 KiB</span><div id="status" role="status"></div>
 </div>
 <div class="stage"><div class="box">
 <div class="face"><strong>TAKT-404</strong><small>POCKET–90</small></div>
@@ -24,25 +24,26 @@
 <div class="actions"><a class="button" download href="Marching.wav" data-ru="Луп WAV">Loop WAV</a><a class="button outline" download href="Marching-Kit.zip" data-ru="Кит ZIP">Kit ZIP</a></div></div>
 <video id="tutorial" controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border:1px solid #555" aria-label="Marching"></video>
 </section>
-<section id="install"><div><div class="tag">ALPHA 32 / FM-1_90100</div>
+<section id="install"><div><div class="tag">ALPHA 33 / FM-1_90100</div>
 <h2 data-ru="Прошивка по USB">USB installer</h2>
 <p data-ru="Только для M-VAVE FM-1. Неофициальная сборка проверена в симуляторе. Установка на приборе ещё не проверена.">M-VAVE FM-1 only. Unofficial build tested in a simulator. Installation on hardware is unverified.</p>
 <ol><li data-ru="Сохрани проекты и папку /TAKT404/ с флешки. Подготовь заводскую прошивку и способ восстановления.">Back up your projects and the /TAKT404/ folder. Have the stock firmware and a recovery plan ready.</li>
-<li data-ru="Отключи OTG и другие MIDI-устройства. Подключи один FM-1 напрямую по USB. Закрой программы, работающие с MIDI.">Remove the OTG drive and other MIDI devices. Connect one FM-1 directly over USB and close MIDI apps.</li>
-<li data-ru="Открой сайт в Chrome или Edge на компьютере. Разреши доступ MIDI и SysEx. Не отключай питание и USB до перезапуска.">Use desktop Chrome or Edge. Allow MIDI and SysEx access. Keep USB and power connected until restart.</li></ol></div>
+<li data-ru="Отключи флешку. На TAKT выбери USB → Port → PC. Подключи только FM-1 кабелем с передачей данных.">Unplug the drive. In TAKT, set USB → Port → PC. Connect only the FM-1 with a USB data cable.</li>
+<li data-ru="На Android открой сайт в Chrome и подключи OTG к телефону. Нужна поддержка Web MIDI и SysEx. Если их нет или у тебя iPhone, используй Chrome или Edge на компьютере.">On Android, use Chrome with the OTG adapter on the phone. Web MIDI and SysEx are required. On iPhone or if unsupported, use desktop Chrome or Edge.</li>
+<li data-ru="Разреши MIDI и SysEx. Оставь экран включённым и вкладку открытой. Не отключай питание и USB до завершения проверки.">Allow MIDI and SysEx. Keep the screen on, tab in front, USB connected and power stable until verification finishes.</li></ol></div>
 <div class="terminal">
 <div class="tag">WEB MIDI / USB</div>
 <p id="message" role="status"></p><progress value="0" max="100"></progress>
 <button id="connect" data-ru="Подключить FM-1" disabled>Connect FM-1</button>
 <div id="confirm" hidden><label><input id="ack" type="checkbox"> <span data-ru="Я проверил устройство, сделал резервную копию и понимаю риск потери данных.">I verified the device, made a backup and understand the risk of data loss.</span></label>
-<button id="flash" disabled data-ru="Установить Alpha 32">Install Alpha 32</button> <button id="cancel" data-ru="Отмена">Cancel</button></div>
+<button id="flash" disabled data-ru="Установить Alpha 33">Install Alpha 33</button> <button id="cancel" data-ru="Отмена">Cancel</button></div>
 <details><summary data-ru="Контрольная сумма SHA-256">Firmware SHA-256</summary><code id="hash"></code></details>
 <details><summary data-ru="Установка через Python">Install with Python</summary>
 <a download href="TAKT-404-USB.zip" data-ru="Скачать USB-комплект">Download USB kit</a>
 <p data-ru="Распакуй архив. Выполни команды из этой папки. При несовпадении модели остановись.">Unzip and run from the extracted folder. Stop if the model differs.</p>
 <pre>python3 -m pip install mido python-rtmidi
-python3 installer/fm1_install.py TAKT-404-Alpha32.fwsc</pre></details>
+python3 installer/fm1_install.py TAKT-404-Alpha33.fwsc</pre></details>
 </div></section>
 <section id="tour"><div class="detail"><div class="tag" data-ru="ИНТЕРФЕЙС FM-1">ON THE DEVICE</div><h2 data-ru="Экраны">Screen tour</h2><p data-ru="На главном экране нажми GLO. Выбери режим белой клавишей, считая слева.">Press GLO on the home screen. Count the white keys from the left to open a mode.</p><div id="tabs"></div><p id="tip" aria-live="polite"></p></div><div class="display"><img id="screen" alt="FM-1" width="240" height="240"></div></section></main>
-<footer>TAKT-404 / Alpha 32<a href="https://github.com/Joolo09/TAKT-404/releases/tag/alpha-32" data-ru="О релизе">Release notes</a><a href="https://github.com/Joolo09/TAKT-404/tree/main/licenses" data-ru="Лицензии">Credits &amp; licenses</a></footer>
+<footer>TAKT-404 / Alpha 33<a href="https://github.com/Joolo09/TAKT-404/releases/tag/alpha-33" data-ru="О релизе">Release notes</a><a href="https://github.com/Joolo09/TAKT-404/tree/main/licenses" data-ru="Лицензии">Credits &amp; licenses</a></footer>
 <audio id="demo" preload="none" src="POCKET90.wav"></audio><script src="app.js"></script><script type="module" src="usb.js"></script></html>
