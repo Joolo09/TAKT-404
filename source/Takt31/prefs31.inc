@@ -23,16 +23,25 @@ static void restore31(void) {
     plat_backlight(16-4*tk.nav30.dim);
     tk.nav30.saved=prefs31();
 }
-static void save31(void) {
-    uint32_t v=prefs31(),test=0;
+// Only commit the default preferences record. Apply it to the panel after
+// verification so failed writes leave even unsaved edits intact.
+static void save31(int reset) {
+    uint32_t v=reset?PREF_TAG31:prefs31(),test=0;
     if (tk.play || tk.rec || tk.arp || tk.keys || voices_on || busy_t) {
         app_say("Stop / release keys","");return;
     }
-    if (v==tk.nav30.saved) {app_say("No changes","");return;}
-    busy_t=1;
-    int ok=!plat_store_save(OBJ_PREFS31,&v,sizeof v) &&
-        plat_store_load(OBJ_PREFS31,&test,sizeof test)==sizeof test && test==v;
-    busy_t=0;
-    if (ok) tk.nav30.saved=v;
-    app_say(ok?"Settings saved":"Save failed","");
+    if (v!=tk.nav30.saved) {
+        busy_t=1;
+        int ok=!plat_store_save(OBJ_PREFS31,&v,sizeof v) &&
+            plat_store_load(OBJ_PREFS31,&test,sizeof test)==sizeof test && test==v;
+        busy_t=0;
+        if (!ok) {app_say("Save failed","");return;}
+        tk.nav30.saved=v;
+    } else if (!reset) {app_say("No changes","");return;}
+    if (reset) {
+        tk.nav30=(__typeof__(tk.nav30)){.open=SYSTEM31,.saved=v};
+        tk.k29.hold=0;
+        plat_backlight(16);
+    }
+    app_say(reset?"Settings reset":"Settings saved","");
 }

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-enum { LAUNCH30=1, GUIDE30, CONFIG30, SYSTEM31, INFO31 };
+enum { LAUNCH30=1, GUIDE30, CONFIG30, SYSTEM31, INFO31, RESET33 };
 #include "prefs31.inc"
 static const char *const entries30[]={
     "Piano Roll","FX Keys","Steps","Parts","Samples",
@@ -36,6 +36,7 @@ static void launch30(int i) {
 }
 static void option30(int i,int d) {
     if (tk.nav30.open==SYSTEM31) {
+        if (i==4) {tk.nav30.open=RESET33;return;}
         if (i==0) {
             tk.nav30.dim=(tk.nav30.dim+4-d%4)%4;
             plat_backlight(16-4*tk.nav30.dim);
@@ -55,6 +56,7 @@ static void menu_key30(int k) {
     tk.pads|=BIT_T(k);
     tk.redraw=1;
     tk.notice=0;
+    if (tk.nav30.open==RESET33) {tk.nav30.open=SYSTEM31;return;}
     if (tk.nav30.open==LAUNCH30) {
         if (w>=0 && w<12) launch30(w);
         else if (b>=0 && b<3) launch30(8+(b==1)-(b==2));
@@ -62,12 +64,13 @@ static void menu_key30(int k) {
     } else if (b>=0) tk.nav30.open=LAUNCH30;
     else if (tk.nav30.open==GUIDE30 && w<6) tk.nav30.tip=w;
     else if (tk.nav30.open==INFO31 && w<2) tk.nav30.tip=w;
-    else if ((tk.nav30.open==CONFIG30 || tk.nav30.open==SYSTEM31) && w<4) {
+    else if ((tk.nav30.open==CONFIG30 || tk.nav30.open==SYSTEM31) && w>=0 && w<(tk.nav30.open==SYSTEM31?5:4)) {
         tk.nav30.pick=w;
         option30(w,1);
     }
 }
 static int menu_turn30(int role,int d) {
+    if (tk.nav30.open==RESET33) {tk.nav30.open=SYSTEM31;return 1;}
     if (tk.nav30.open==GUIDE30) tk.nav30.tip=(tk.nav30.tip+6+d%6)%6;
     else if (tk.nav30.open==INFO31) tk.nav30.tip^=(d&1);
     else if ((tk.nav30.open==SYSTEM31 || tk.nav30.open==CONFIG30) && role>=EN_K1 && role<=EN_K4)
@@ -75,14 +78,19 @@ static int menu_turn30(int role,int d) {
     else if (tk.nav30.open==LAUNCH30 && role>=EN_K1 && role<=EN_K4) {
         tk.nav30.open=0;return 0;
     } else {
-        int n=tk.nav30.open==LAUNCH30?12:4;
+        int n=tk.nav30.open==LAUNCH30?12:tk.nav30.open==SYSTEM31?5:4;
         tk.nav30.pick=(tk.nav30.pick+n+d%n)%n;
     }
     return 1;
 }
 static int menu_button30(int b) {
+    if (tk.nav30.open==RESET33) {
+        tk.nav30.open=SYSTEM31;
+        if (b==B_SAVE) save31(1);
+        return 1;
+    }
     int settings=tk.nav30.open==CONFIG30 || tk.nav30.open==SYSTEM31;
-    if (settings && b==B_SAVE) {save31();return 1;}
+    if (settings && b==B_SAVE) {save31(0);return 1;}
     if (b==B_SEL) {
         if (tk.nav30.open==LAUNCH30) launch30(tk.nav30.pick);
         else if (settings) option30(tk.nav30.pick,1);

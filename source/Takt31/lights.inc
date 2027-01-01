@@ -25,8 +25,10 @@ static void update_lights13(uint32_t now) {
     const int live=tk.page==STEPS && sq.view==LIVE12;
     const int pads=tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25;
     const int sounds=pads || live || (tk.page==TRIM && !chop.parts && IS_PADS && CURRENT_MODE!=SLICE) || (tk.page==FXPAGE && IS_PADS && !tk.dj && !tk.k29.open);
-    if (tk.nav30.open) {
-        int n=tk.nav30.open==LAUNCH30?12:tk.nav30.open==GUIDE30?6:tk.nav30.open==INFO31?2:4;
+    if (tk.nav30.open==RESET33) {
+        led|=BIT_T(B_SAVE)|BIT_T(B_HOME);
+    } else if (tk.nav30.open) {
+        int n=tk.nav30.open==LAUNCH30?12:tk.nav30.open==GUIDE30?6:tk.nav30.open==INFO31?2:tk.nav30.open==SYSTEM31?5:4;
         for (int j=0;j<n;j++) mid|=BIT_T(whites[j]);
         keys|=BIT_T(whites[(tk.nav30.open==GUIDE30 || tk.nav30.open==INFO31)?tk.nav30.tip:tk.nav30.pick]);
         for (int j=0;j<3;j++) dim|=BIT_T(black[j]);

@@ -135,6 +135,11 @@ static const char *const group_text[] = {"Off", "1", "2", "3", "4", "5", "6", "7
 #include "sound_screen28.inc"
 #include "menu_screen30.inc"
 static void dials_t(void) {
+    if (tk.nav30.open==RESET33) {
+        mid_t(120,198,&FONT_B,"SAVE   Reset",PAPER);
+        mid_t(120,217,&FONT_XS,"HOME   Cancel",FAINT);
+        return;
+    }
     if (tk.nav30.open) {
         mid_t(120,198,&FONT_XS,tk.nav30.open==GUIDE30?"SELECT   Topic":"SELECT   /   SEL",PAPER);
         mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":
@@ -371,8 +376,8 @@ static void top_t(void) {
 #include "map_screen29.inc"
 static void title_t(void) {
     if (tk.nav30.open) {
-        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   31":tk.nav30.open==GUIDE30?
-              tips30[tk.nav30.tip][0]:tk.nav30.open==SYSTEM31?"SYSTEM":tk.nav30.open==INFO31?(tk.nav30.tip?"STATUS":"FIRMWARE"):"CONTROLS",PAPER);
+        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   33":tk.nav30.open==GUIDE30?
+              tips30[tk.nav30.tip][0]:(tk.nav30.open==SYSTEM31 || tk.nav30.open==RESET33)?"SYSTEM":tk.nav30.open==INFO31?(tk.nav30.tip?"STATUS":"FIRMWARE"):"CONTROLS",PAPER);
         return;
     }
     if (tk.k29.open) {map_title29();return;}

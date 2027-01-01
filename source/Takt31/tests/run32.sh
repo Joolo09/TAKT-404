@@ -7,7 +7,7 @@ python3 ../base/tools/build.py . --host
 out=build/host
 host=$out/takt-404_host
 for t in route32 live32 tempo; do "$host" tests/$t.txt "$out"; done
-for t in transport32 punch32 timing32 keys29 menu30 system31; do python3 tests/$t.py; done
+for t in transport32 punch32 timing32 keys29 menu30 system31 reset33; do python3 tests/$t.py; done
 for t in probe long edge fixture; do python3 tests/$t.py; done
 for t in controls drive visual poly compressed folders cue tracks signal kit bounce long listen full edge; do
     "$host" tests/$t.txt "$out"
