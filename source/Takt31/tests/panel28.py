@@ -10,8 +10,8 @@ reconnect=['usbdrive out','wait 350','expect connected28 0','expect cue 1','expe
     'usbdrive build/host/panel28.img','wait 1400','expect connected28 1','expect cue 1','expect loop28 1']
 run('cable28',lab+reconnect+['tap REC','expect dry27 1']+reconnect+[
     'tap HOME','expect lab27 0','expect cue 0',crc(x)])
-run('local28',loaded+['tap GLO','turn K4 -1','expect local28 0','tap HOME','tap OCT-','tap EDIT',
-    'expect sound28 1','tap SEL','wait 90','expect voices 0','tap HOME','tap GLO','turn K4 1','expect local28 1',
+run('local28',loaded+['tap GLO','tapkey w7','turn K4 -1','expect local28 0','tap HOME','tap OCT-','tap EDIT',
+    'expect sound28 1','tap SEL','wait 90','expect voices 0','tap HOME','tap GLO','tapkey w7','turn K4 1','expect local28 1',
     'tap HOME','tap OCT-','tap EDIT','tap SEL','wait 90','expect voices 1','tap HOME',crc(x)])
 # A file audition must stop on disconnect, unlike the independent RAM loop.
 run('cut_detach28',boot+['tap EDIT','tap SEQ','wait 850','expect loop28 1','usbdrive out',

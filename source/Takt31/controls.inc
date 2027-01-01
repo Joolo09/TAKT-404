@@ -336,6 +336,10 @@ static void button_t(int b) {
     if (tk.sound28.open) {sound_button28(b);return;}
     if (tk.ram28.open) {memory_button28(b);return;}
     if (tk.nav30.open && menu_button30(b)) return;
+    if (tk.page>=MIDISET && tk.page<=PANEL && b==B_SEL) {
+        tk.focus=(tk.focus+1)%4;
+        return;
+    }
     if (tk.gen25) {gen_button25(b);return;}
     if (tk.perf25 && button25(b)) return;
     if (tk.dj) {
@@ -540,13 +544,7 @@ static void button_t(int b) {
         }
         break;
     case B_GLO:
-        if (tk.page==MAIN && !tk.rec && !tk.roll) {
-            page_t(MIDISET);
-            tk.nav30.open=LAUNCH30;
-            tk.nav30.pick=0;
-            break;
-        }
-        page_t(tk.page == MIDISET ? USBSET : tk.page == USBSET ? PANEL : MIDISET);
+        open_menu34();
         break;
     case B_SEL:
         if (tk.page == FILES) {
@@ -633,12 +631,7 @@ static void button_t(int b) {
             silence_t();
             prepare_t(id);
             ramclip[id] = (Clip){0};
-            song.start[id] = 0;
-            assign_group(id, 0);
-            song.end[id] = 100;
-            song.mode[id] = SHOT;
-            mix15.level[id]=85;
-            mix15.tune[id]=0;
+            default_pad(id);
             changed_t[LANE(id)] = tk.dirty = 1;
             busy_t = 0;
             peaks_t();
@@ -1047,7 +1040,7 @@ static void poll_t(void) {
                 int file=!pr.open && tk.page==FILES && G(PORT) &&
                     (b==B_SEL || b==B_OCTDN || b==B_EDIT || b==B_ARP || b==B_REC || b==B_FX);
                 int chopAction=chop.parts && (b==B_SEL || b==B_SEQ || b==B_SAVE || b==B_LFO);
-                if ((project || file || chopAction || ((tk.ram28.open || part28.open) && b==B_SEL) || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
+                if (((tk.nav30.open && (b==B_SEL || b==B_SAVE)) || project || file || chopAction || ((tk.ram28.open || part28.open) && b==B_SEL) || ((tk.gen25 || sq.view==PIANO26) && b==B_EDIT)) && !tk.loading) {
                     ambiguous |= pending_turn22();
                     if (ambiguous) {
                         br.pendingDir=pr.confirm=tk.replace=0;
@@ -1092,18 +1085,12 @@ static void poll_t(void) {
     if (count || !lights13.valid || now-lights13.at>=4) update_lights13(now);
 }
 void app_init(void) {
-    remote32=(__typeof__(remote32)){0};
-    punch32.depth=morph32.valid=0;
+    defaults34();
     input13.enabled=0;
     gatePanic13=lights13.valid=0;
     for (int i=0;i<PADS;i++) attackStamp13[i]=plat_ms()-500;
     tk = (__typeof__(tk)){.page=MAIN};
-    pr = (__typeof__(pr)){0};
     jobs_t = 0;
-    deck_div = 2;
-    deck_cut = 0;
-    for (int i = 0; i < 4; i++)
-        deck_ctl[i] = deck_fields[i].def;
     ahead_valid = 0;
     prev_limit = smoothed = 1.f;
 #ifdef PLAT_HOST
@@ -1112,18 +1099,13 @@ void app_init(void) {
 #else
     (void)plat_cpu2_set(1);
 #endif
-    region=(__typeof__(region)){0};
-    cached24=cue.full28=offline24=0;
-    cue_level = tail_cue = 0;
     busy_t = capture = recorded = flush_t = 0;
     silence_t();
     song = (Project){0};
-    cue.opened = cue.armed = cue.failed = ear.loop28 = ear.playing = reset_seq = 0;
-    lab27=(__typeof__(lab27)){0};
-    chop=(__typeof__(chop)){0};
     rack_init();
     bank_init();
-    int size = plat_store_load(OBJ_SETTINGS, &studio, sizeof studio);
+    read_boot34();
+    int size = clean34 ? 0 : plat_store_load(OBJ_SETTINGS, &studio, sizeof studio);
     int extended=size==(int)sizeof studio;
     int bankRead=extended || size==(int)SESSION14;
     if ((bankRead || size==SESSION11) && song.magic == MAGIC_PAD)
@@ -1136,15 +1118,7 @@ void app_init(void) {
     if (song.magic != MAGIC_PAD)
         G(HUE) = 0;
     int fresh = size != expected || !valid_song();
-    if (fresh) {
-        rack_init();
-        song = (Project){0};
-        song.magic = MAGIC_FOLDERS;
-        for (int i = 0; i < NG; i++)
-            G(i) = globalpar[i].def;
-        for (int s = 0; s < 8; s++)
-            reset_patch(s);
-    }
+    if (fresh) factory_session();
     if (song.magic == MAGIC_T) {
         for (int i = 0; i < NP; i++) {
             song.p[0][i] = song.p[6][i];
@@ -1164,7 +1138,7 @@ void app_init(void) {
     if (song.magic != MAGIC_PAD) {
         for (int i = 0; i < PADS; i++) {
             int l = LANE(i);
-            song.mode[i] = (i >= 4 || fresh) ? SHOT : song.p[l][MODE];
+            song.mode[i] = (i >= 4) ? SHOT : song.p[l][MODE];
             song.start[i] = i >= 4 ? 0 : song.p[l][BEGIN];
             song.end[i] = i >= 4 ? 100 : song.p[l][END];
         }
@@ -1176,7 +1150,7 @@ void app_init(void) {
         }
         song.magic = MAGIC_PAD;
     }
-    if (fresh || !extended || !mix_valid(&mix15)) inherit_mix();
+    if (!fresh && (!extended || !mix_valid(&mix15))) inherit_mix();
     // Read layout preferences before placing the two flash pairs.
     restore_t(0);
     restore_t(1);
@@ -1200,8 +1174,7 @@ void app_init(void) {
 void app_ui_init(void) {
     restore31();
     if (tk.nav30.start && !pr.recovered) {
-        page_t(MIDISET);
-        tk.nav30.open=LAUNCH30;
+        open_menu34();
     }
     start_input13();
     if (pr.recovered)
@@ -1328,6 +1301,7 @@ int app_expect(const char *s, int *got) {
     CHECK("medium13",lights13.mid);
     CHECK("dim13",lights13.dim);
     CHECK("prefs31",prefs31()&1023);
+    CHECK("clean34",clean34);
     CHECK("menu30",tk.nav30.open);
     CHECK("map29",tk.k29.open);
     CHECK("bank29",tk.k29.bank);

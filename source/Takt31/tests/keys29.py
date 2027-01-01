@@ -68,7 +68,7 @@ run('recover29',boot+fx+['tapkey w0','tap ENV','key w2 down','wait 45','expect r
     'stallpanel 750','key w2 up']+['key w1 down','key w1 up']*70+['wait 600',
     'expect overflow13 1','expect stack29 0','expect held13 0','expect raw29 29',
     'tapkey w4','expect stack29 0','expect raw29 29'])
-run('local29',sample+['tap GLO','turn K4 -1','expect local28 0','tap HOME']+fx+
+run('local29',sample+['tap GLO','tapkey w7','turn K4 -1','expect local28 0','tap HOME']+fx+
     ['tapkey w15','wait 150','expect voices 0','expect held13 0'])
 run('undo29',boot+piano+['tap EDIT','expect step0 60','tap ARP','tapkey b5','expect step0 0',
     'tap ARP','tapkey b6','expect step0 60','expect cursor 0','expect jump29 0'])

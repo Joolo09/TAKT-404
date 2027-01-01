@@ -57,6 +57,7 @@ expect start 99
 expect end 100
 spin K1 -150
 tap GLO
+tapkey w7
 turn K2 2
 expect rx 2
 midi 90 3C 7F
@@ -69,11 +70,13 @@ midi TRS 81 3C 00
 wait 300
 expect voices 0
 tap GLO
+tapkey w12
 spin K2 -50
 expect usb_play_gain 0
 turn K3 1
 expect usb_audio_full 1
 tap GLO
+tapkey w13
 tap HOME
 tap SEQ
 tap REC

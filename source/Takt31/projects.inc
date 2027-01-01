@@ -194,6 +194,7 @@ static int project_write(int current, const int status[2]) {
     activity_t("Checking USB");
     return project_head(next) == D_READY && h->h.crc == work_t.disk[next].h.crc && project_stream(next, 0) == 1;
 }
+static int enable_startup34(void);
 static int save_startup(void) {
     if (store_t(0) || store_t(1))
         return 0;
@@ -212,9 +213,10 @@ static int save_startup(void) {
     if (plat_store_save(OBJ_SETTINGS, &studio, sizeof studio) ||
         plat_store_load(OBJ_SETTINGS, raw_t, sizeof raw_t) != (int)sizeof studio)
         return 0;
-    return cp_crc(0, raw_t, sizeof studio) == cp_crc(0, (const uint8_t *)&studio, sizeof studio);
+    return cp_crc(0, raw_t, sizeof studio) == cp_crc(0, (const uint8_t *)&studio, sizeof studio) && enable_startup34();
 }
 static int load_startup(void) {
+    if (clean34) return 0;
     Session *saved = (Session *)(void *)raw_t;
     int n = plat_store_load(OBJ_SETTINGS, raw_t, sizeof raw_t);
     if ((n != sizeof(Project) && n != SESSION11 && n != SESSION14 && n != sizeof(Session)) || saved->settings.magic != MAGIC_PAD ||
@@ -315,7 +317,7 @@ static void project_refresh(void) {
     cpy_t(pr.name, "PROJECT ", 9);
     slot_name(pr.name + 8);
     if (!pr.slot) {
-        cpy_t(pr.name, "STARTUP", sizeof pr.name);
+        cpy_t(pr.name, clean34?"EMPTY":"STARTUP", sizeof pr.name);
         return;
     }
     if (!project_drive())
@@ -463,6 +465,7 @@ static void project_button(int b) {
             return;
         }
     }
+    if (!writing && !pr.slot && clean34) {app_say("Empty startup","");return;}
     int ask = writing ? (pr.slot && (status[0] || status[1]) ? 1 : 0) : (tk.dirty ? 2 : 0);
     if (ask && pr.confirm != ask) {
         pr.confirm = ask;
@@ -477,6 +480,7 @@ static void project_button(int b) {
     if (writing) {
         if (pr.slot && !project_write(current, status))
             pr.result = P_ERROR;
+        else if (pr.slot && clean34) pr.result=P_WRITTEN;
         else if (!save_startup())
             pr.result = pr.slot ? P_USB_ONLY : P_ERROR;
         else

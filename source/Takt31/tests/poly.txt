@@ -57,6 +57,7 @@ expect voices 0
 turn ALGO 1
 expect mode 0
 tap GLO
+tapkey w7
 turn K1 1
 midi TRS 90 3c 7f
 wait 10

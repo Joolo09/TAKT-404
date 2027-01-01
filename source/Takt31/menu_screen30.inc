@@ -10,26 +10,28 @@ static const char *const tips30[6][6]={
 static void menu_body30(void) {
     int sel=tk.nav30.pick;
     if (tk.nav30.open==RESET33) {
-        mid_t(120,64,&FONT_B,"Reset settings?",PAPER);
-        mid_t(120,90,&FONT_XS,"System + Controls",PAPER);
-        mid_t(120,116,&FONT_XS,"Keep projects",FAINT);
-        mid_t(120,134,&FONT_XS,"and samples",FAINT);
+        int prefs=tk.nav30.tip;
+        mid_t(120,60,&FONT_B,prefs?"Settings only":"Full reset?",PAPER);
+        mid_t(120,85,&FONT_XS,prefs?"System + Controls":"Clear pads + songs",PAPER);
+        mid_t(120,104,&FONT_XS,prefs?"Keep Startup":"Empty Startup",PAPER);
+        mid_t(120,123,&FONT_XS,"Keep USB files",FAINT);
+        mid_t(120,144,&FONT_T,"SELECT   Change scope",FAINT);
         return;
     }
     if (tk.nav30.open==LAUNCH30) {
-        for (int j=0;j<12;j++) {
-            int x=j<6?23:123,y=54+j%6*15;
+        for (int j=0;j<MENU_COUNT;j++) {
+            int x=j<8?23:123,y=51+j%8*14;
             if (y+cv_oy>=24 || y+cv_oy+15<=0) continue;
-            if (j==sel) cv_rect(x,y,95,15,PAPER);
+            if (j==sel) cv_rect(x,y,95,14,PAPER);
             mid_t(x+10,y,&FONT_XS,padname[j],j==sel?INK:FAINT);
             fit_t(x+22,y,73,&FONT_XS,entries30[j],j==sel?INK:PAPER);
         }
-        mid_t(120,146,&FONT_XS,"WHITE KEYS   1-12",FAINT);
+
     } else if (tk.nav30.open==INFO31) {
         if (!tk.nav30.tip) {
             char code[9]={0};
             for (int j=0;j<8;j++) code[j]="0123456789ABCDEF"[(FM1B_BUILD>>(28-4*j))&15];
-            mid_t(120,58,&FONT_B,"TAKT-404   Alpha 33",PAPER);
+            mid_t(120,58,&FONT_B,"TAKT-404   Alpha 34",PAPER);
             mid_t(120,77,&FONT_XS,"M-VAVE   FM-1",FAINT);
             mid_t(120,95,&FONT_XS,"FM-1_90100",PAPER);
             mid_t(73,114,&FONT_XS,"Build",FAINT);
@@ -68,9 +70,6 @@ static void menu_body30(void) {
             mid_t(96,y,&FONT_XS,system?names[j]:opts[j],sel==j?INK:PAPER);
             mid_t(161,y,&FONT_XS,system?sys[j]:vals[j],sel==j?INK:PAPER);
         }
-        if (system) {
-            if (sel==4) cv_rect(48,139,144,16,PAPER);
-            mid_t(120,139,&FONT_XS,"05   Reset settings",sel==4?INK:PAPER);
-        } else mid_t(120,146,&FONT_T,"White 1-4   Change",FAINT);
+        mid_t(120,146,&FONT_T,"White 1-4   Change",FAINT);
     }
 }

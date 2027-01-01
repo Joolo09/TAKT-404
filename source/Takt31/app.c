@@ -233,9 +233,27 @@ void app_say(const char *a, const char *b) {
     tk.notice = plat_ms() + 1450;
     tk.redraw = 1;
 }
+static void default_pad(int id) {
+    song.start[id]=patch[BEGIN].def;
+    song.end[id]=patch[END].def;
+    song.mode[id]=SHOT;
+    mix15.level[id]=patch[LEVEL].def;
+    mix15.tune[id]=patch[TUNE].def;
+    assign_group(id,0);
+}
 static void reset_patch(int s) {
     for (int i = 0; i < NP; i++)
         song.p[s][i] = patch[i].def;
+}
+static void bank_init(void);
+static void factory_session(void) {
+    song=(Project){.magic=MAGIC_PAD,.bars=1,.previewGain=60};
+    for (int i=0;i<NG;i++) G(i)=globalpar[i].def;
+    for (int s=0;s<8;s++) reset_patch(s);
+    rack_init();
+    bank_init();
+    inherit_mix();
+    for (int i=0;i<PADS;i++) default_pad(i);
 }
 // Keep the previous settings layout so the two user slots from Alpha 1 can migrate.
 #define MAGIC_FOLDERS 0x544B4104u

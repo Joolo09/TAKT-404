@@ -27,12 +27,15 @@ tap ENV
 wait 40
 shot env.png
 tap GLO
+tapkey w7
 wait 40
 shot midi.png
 tap GLO
+tapkey w12
 wait 40
 shot usb.png
 tap GLO
+tapkey w13
 wait 40
 shot panel.png
 tap SEL

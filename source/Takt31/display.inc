@@ -142,7 +142,7 @@ static void dials_t(void) {
     }
     if (tk.nav30.open) {
         mid_t(120,198,&FONT_XS,tk.nav30.open==GUIDE30?"SELECT   Topic":"SELECT   /   SEL",PAPER);
-        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"GLO   USB     HOME   Exit":
+        mid_t(120,217,&FONT_T,tk.nav30.open==LAUNCH30?"White 1-15    HOME Exit":
               (tk.nav30.open==SYSTEM31 || tk.nav30.open==CONFIG30)?
               (prefs31()!=tk.nav30.saved?"SAVE   Apply     HOME   Menu":"Saved     HOME   Menu"):"HOME   Menu",FAINT);
         return;
@@ -376,8 +376,8 @@ static void top_t(void) {
 #include "map_screen29.inc"
 static void title_t(void) {
     if (tk.nav30.open) {
-        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   33":tk.nav30.open==GUIDE30?
-              tips30[tk.nav30.tip][0]:(tk.nav30.open==SYSTEM31 || tk.nav30.open==RESET33)?"SYSTEM":tk.nav30.open==INFO31?(tk.nav30.tip?"STATUS":"FIRMWARE"):"CONTROLS",PAPER);
+        mid_t(120,35,&FONT_B,tk.nav30.open==LAUNCH30?"MENU   34":tk.nav30.open==GUIDE30?
+              tips30[tk.nav30.tip][0]:(tk.nav30.open==SYSTEM31 || tk.nav30.open==RESET33)?(tk.nav30.open==RESET33?"RESET":"SYSTEM"):tk.nav30.open==INFO31?(tk.nav30.tip?"STATUS":"FIRMWARE"):"CONTROLS",PAPER);
         return;
     }
     if (tk.k29.open) {map_title29();return;}
@@ -406,7 +406,7 @@ static void title_t(void) {
     }
     if (tk.page==STEPS) { title12(); return; }
     const char *titles[] = {"CHROMATIC",    "SAMPLE EDIT", "ENVELOPE",  "EFFECTS", "MODULATION", "ARPEGGIO",
-                            "PATTERN", "MIDI",        "USB AUDIO", "SYSTEM",  "SAMPLES"};
+                            "PATTERN", "MIDI",        "USB AUDIO", "PANEL",  "SAMPLES"};
     const char *name = titles[tk.page];
     if (lab27.open) name="SAMPLE LAB";
     else if (chop.parts) name=chop.edit?"MARKERS":chop.parts==1?"COPY":"CHOP";
@@ -693,7 +693,7 @@ static void project_screen(void) {
         return;
     }
     mid_t(120, 94, text_w(&FONT_B, pr.name) > 194 ? &FONT_XS : &FONT_B, pr.name, PAPER);
-    const char *line = !pr.slot ? "Power-on memory" : !tk.connected ? "USB offline" :
+    const char *line = !pr.slot ? (clean34?"SAVE enables Startup":"Power-on memory") : !tk.connected ? "USB offline" :
                        pr.valid < 0 ? "Check file" : "Empty slot";
     if (pr.slot && pr.valid == 1) {
         char *p = num_t(meta, work_t.disk[pr.active].h.info.settings.g[BPM]);
@@ -869,14 +869,7 @@ static void middle_t(int head) {
         char b[16];
         mid_t(120, 75, &FONT_S, globalpar[i].name, FAINT);
         mid_t(120, 94, &FONT_L, fieldtext_t(1, i, G(i), b), a);
-        if (pg == PANEL) {
-            char load[40] = "CPU ";
-            char *end = num_t(load + 4, plat_cpu_pct());
-            *end++ = '%';
-            cpy_t(end, plat_cpu2_on() ? "   2C   XR " : "   1C   XR ", 16);
-            num_t(load+len_t(load),clamp((int)plat_xruns(),0,99999));
-            mid_t(120, 138, &FONT_XS, load, FAINT);
-        } else if (pg==MIDISET) {
+        if (pg==MIDISET) {
             mid_t(120,131,&FONT_XS,"ALGO   /   Remote",FAINT);
             mid_t(120,149,&FONT_B,modes32[remote32.mode],PAPER);
         } else
@@ -958,7 +951,7 @@ void app_frame(void) {
     if (tk.page==MAIN && IS_PADS && !tk.groupPad && !tk.perf25 && !tk.sound28.open &&
         !tk.ram28.open && !pressure_t && playhead!=prev && now-tk.drawn>=82)
         tk.redraw=1;
-    if ((tk.page == PANEL || (tk.nav30.open==INFO31 && tk.nav30.tip)) && now - tk.drawn >= 400)
+    if ((tk.nav30.open==INFO31 && tk.nav30.tip) && now - tk.drawn >= 400)
         tk.redraw = 1;
     if (last_hold != hold_mask)
         tk.redraw = 1;

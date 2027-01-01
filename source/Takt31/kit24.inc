@@ -66,9 +66,7 @@ static void import24(int confirm) {
     }
     for (int i=0;i<n;i++) {
         int id=ids[i];
-        song.mode[id]=SHOT;
-        mix15.level[id]=85; mix15.tune[id]=0;
-        assign_group(id,0);
+        default_pad(id);
         changed_t[LANE(id)]=1;
     }
     G(HUE)=0;

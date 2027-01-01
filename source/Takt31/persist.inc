@@ -210,13 +210,15 @@ static int decode_flash(int base, const uint8_t *p, unsigned bytes) {
     }
     return 1;
 }
+static int clean34;
 static void restore_t(int base) {
     const plat_file_t *f = stores_t + base;
     split28[base]=441*share28(&rack_t,base);
     for (int l = base; l < PADS; l += 2) {
-        changed_t[LANE(l)] = 0;
+        changed_t[LANE(l)] = clean34;
         ramclip[l] = (Clip){0};
     }
+    if (clean34) return;
     const uint8_t *latest = plat_file_data(f);
     if (!latest)
         return;
