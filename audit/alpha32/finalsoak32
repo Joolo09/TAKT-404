@@ -1,0 +1,8 @@
+  ok post == 7
+  ok voices == 6
+  ok consistent == 1
+  ok post == 7
+  ok voices == 0
+host: 1804497 ms simulated, 321 blits, render 5.0% of real time (host CPU)
+
+RSS bytes from second 2: min, max, final 2412544 2412544 2412544

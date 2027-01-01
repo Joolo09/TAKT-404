@@ -1,0 +1,12 @@
+16 calibration pads 220..520 Hz, min/max RMS dBFS -4.519954148335569 -4.265337873870183
+60 127 Hz 441.0 peak dBFS -6.802 HF>5k dBc -92.37 max delta at off 0.02872
+60 64 Hz 441.0 peak dBFS -12.755 HF>5k dBc -84.29 max delta at off 0.01443
+48 127 Hz 220.5 peak dBFS -6.794 HF>5k dBc -77.08 max delta at off 0.01437
+72 127 Hz 882.0 peak dBFS -6.829 HF>5k dBc -91.02 max delta at off 0.05719
+Tone/level sweep max sample delta 0.022979736328125
+Pitch LFO half-period samples [46. 54.]
+LFO dest 1 Hz 2.2022594105113638 L/R RMS delta 0.22740110761693147
+LFO dest 2 Hz 2.2022594105113638 L/R RMS delta 0.051301528532444074
+LFO dest 3 Hz 2.2022594105113638 L/R RMS delta 0.22857460635994234
+Gate ADSR peak time 0.006802721088435374 relative sustain 0.8213985354897012 release end 0.6802721088435374
+PASS: 13 WAV byte comparisons, no full scale samples

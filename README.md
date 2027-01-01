@@ -2,9 +2,15 @@
 
 **Unofficial sampler firmware for the M-VAVE FM-1.** Browse WAV files on a USB drive, play 16 pads, write chords in Piano Roll and perform with 49 effects across a four-track sequencer.
 
-[**Open the web installer · EN / RU**](https://joolo09.github.io/TAKT-404/) · [Download the interactive demo](https://github.com/Joolo09/TAKT-404/raw/refs/heads/main/TAKT-404-Demo.html) · [Firmware](TAKT-404-Alpha31.fwsc) · [USB installer kit](docs/TAKT-404-USB.zip) · [Alpha 31 release](https://github.com/Joolo09/TAKT-404/releases/tag/alpha-31)
+[**Open the web installer · EN / RU**](https://joolo09.github.io/TAKT-404/) · [Download the interactive demo](https://github.com/Joolo09/TAKT-404/raw/refs/heads/main/TAKT-404-Demo.html) · [Firmware](TAKT-404-Alpha32.fwsc) · [USB installer kit](docs/TAKT-404-USB.zip) · [Alpha 32 release](https://github.com/Joolo09/TAKT-404/releases/tag/alpha-32)
 
 ![TAKT-404 menu, display settings, firmware details and live diagnostics](Settings.png)
+
+## New in Alpha 32
+
+Capture two BUS 1 settings with **ARP → OCT− / OCT+** and blend them with **SELECT**. Toggle Auto Punch with **ARP → ENV**. In the MIDI menu, turn ALGO to enable CC or USB/TRS tempo follow. These performance settings are temporary. Free-running DJ loops now keep their position when you start a pattern.
+
+[Control guide and CC map (RU)](source/Takt31/LIVE32-RU.md) · [Test report (RU)](audit/alpha32/REPORT-RU.md) · [FX measurements](audit/alpha32/FX32.md) · [Previous Alpha 31 firmware](TAKT-404-Alpha31.fwsc)
 
 ## Marching · Sampling and drums
 
@@ -16,7 +22,7 @@ Slice the loop at 00:00. At 00:26, start with empty pads and import the four WAV
 
 Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap the pads or use the keyboard rows **1–4**, **Q–R**, **A–F** and **Z–V**. Play the POCKET-90 preview and explore five screens captured from the firmware simulator. The browser plays recorded audio and illustrates the controls. It does not emulate the DSP or flash your device.
 
-## Install Alpha 31
+## Install Alpha 32
 
 **Experimental build FM-1_90100 for the M-VAVE FM-1 only.** Tested in the simulator. Installation on physical hardware is unverified. Back up your projects and the USB drive’s `/TAKT404/` folder. Have stock firmware and a recovery plan ready.
 
@@ -24,8 +30,8 @@ Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap
 
 1. Open the [HTTPS installer](https://joolo09.github.io/TAKT-404/#install) in desktop Chrome or Edge. Disconnect the OTG drive and all other MIDI devices, close other MIDI apps and connect one FM-1 over USB.
 2. Select **Connect FM-1** and allow MIDI and SysEx. The installer checks the package hash, its product ID and the UFW checksums before detecting the device.
-3. Check the detected model, confirm your backup and select **Install Alpha 31**. Keep the tab open and the cable connected through the restart. Success requires a matching firmware identity after reboot.
-4. Only use **Resume** for an interrupted Alpha 31 installation with a compatible loader. The installer rejects incompatible M-VAVE loaders and M-VAVE Open firmware.
+3. Check the detected model, confirm your backup and select **Install Alpha 32**. Keep the tab open and the cable connected through the restart. Success requires a matching firmware identity after reboot.
+4. Only use **Resume** for an interrupted Alpha 32 installation with a compatible loader. The installer rejects incompatible M-VAVE loaders and M-VAVE Open firmware.
 
 ### Python fallback
 
@@ -36,7 +42,7 @@ Download **TAKT-404-Demo.html** and open the saved file in a modern browser. Tap
 
 ```sh
 python3 -m pip install mido python-rtmidi
-python3 installer/fm1_install.py TAKT-404-Alpha31.fwsc
+python3 installer/fm1_install.py TAKT-404-Alpha32.fwsc
 ```
 
 ## Find your way around

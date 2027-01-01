@@ -1,0 +1,5 @@
+seed 12 2200 actions in sequencer OK
+seed 404 2200 actions in sequencer OK
+seed 404 1200 actions with state and clip checks OK host: 70083 ms simulated, 9716 blits, render 0.4% of real time (host CPU)
+seed 876 1200 actions with state and clip checks OK host: 70461 ms simulated, 8573 blits, render 0.4% of real time (host CPU)
+seed 44100 1200 actions with state and clip checks OK host: 73078 ms simulated, 8343 blits, render 0.3% of real time (host CPU)

@@ -1,0 +1,37 @@
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+DELAY TRS [35, 35, 35, 35, 35, 35, 35, 35, 35]
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+timing32 1 checks passed
+DELAY key [163, 163, 291, 163, 163, 163, 163, 163, 291]
+timing32 1 checks passed
+timing32 1 checks passed
+DELAY tone 33 peak 0.2330322265625
+timing32 1 checks passed
+timing32 1 checks passed
+DELAY wet 32 peak 0.2330322265625
+timing32 1 checks passed
+timing32 1 checks passed
+DELAY switch 288 peak 0.233367919921875
+timing32 1 checks passed
+FFT False 3988Hz dBFS -18.585571909630744 peak >5kHz dBFS -101.21519292132525
+timing32 2 checks passed
+FFT True 3988Hz dBFS -18.586165860987037 peak >5kHz dBFS -100.90649920186814
+timing32 1 checks passed
+ALIAS False 8 kHz x4 -> 12.1 kHz dBFS -21.338297245278127
+timing32 2 checks passed
+ALIAS True 8 kHz x4 -> 12.1 kHz dBFS -67.14191327881014
